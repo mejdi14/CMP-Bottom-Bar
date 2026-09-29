@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
@@ -159,73 +156,66 @@ private fun RevealDemoIcon(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    if (item == RevealDemoItem.HOME) {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Text(
-                text = "⌘",
-                color = color,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Normal,
-            )
-        }
-        return
-    }
-
     Canvas(modifier) {
         val strokeWidth = 1.6.dp.toPx()
         val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
         when (item) {
-            RevealDemoItem.HOME -> Unit
-            RevealDemoItem.ABOUT -> {
+            RevealDemoItem.DISCOVER -> {
                 val path = Path().apply {
-                    moveTo(size.width * 0.12f, size.height * 0.2f)
-                    lineTo(size.width * 0.45f, size.height * 0.2f)
-                    lineTo(size.width * 0.64f, size.height * 0.78f)
-                    lineTo(size.width * 0.9f, size.height * 0.78f)
+                    moveTo(center.x, size.height * 0.08f)
+                    lineTo(size.width * 0.59f, size.height * 0.4f)
+                    lineTo(size.width * 0.92f, center.y)
+                    lineTo(size.width * 0.59f, size.height * 0.6f)
+                    lineTo(center.x, size.height * 0.92f)
+                    lineTo(size.width * 0.41f, size.height * 0.6f)
+                    lineTo(size.width * 0.08f, center.y)
+                    lineTo(size.width * 0.41f, size.height * 0.4f)
+                    close()
                 }
                 drawPath(path, color, style = stroke)
+                drawCircle(color, radius = 1.1.dp.toPx(), center = center)
             }
-            RevealDemoItem.PORTFOLIO -> {
-                drawLine(
-                    color = color,
-                    start = Offset(size.width * 0.12f, center.y),
-                    end = Offset(size.width * 0.88f, center.y),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(color, Offset(size.width * 0.12f, center.y), Offset(size.width * 0.3f, size.height * 0.32f), strokeWidth, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.12f, center.y), Offset(size.width * 0.3f, size.height * 0.68f), strokeWidth, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.88f, center.y), Offset(size.width * 0.7f, size.height * 0.32f), strokeWidth, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.88f, center.y), Offset(size.width * 0.7f, size.height * 0.68f), strokeWidth, StrokeCap.Round)
+            RevealDemoItem.CREATE -> {
+                drawLine(color, Offset(size.width * 0.2f, size.height * 0.8f), Offset(size.width * 0.7f, size.height * 0.3f), strokeWidth, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.3f, size.height * 0.9f), Offset(size.width * 0.8f, size.height * 0.4f), strokeWidth, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.7f, size.height * 0.3f), Offset(size.width * 0.8f, size.height * 0.4f), strokeWidth, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.2f, size.height * 0.8f), Offset(size.width * 0.16f, size.height * 0.94f), strokeWidth, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.16f, size.height * 0.94f), Offset(size.width * 0.3f, size.height * 0.9f), strokeWidth, StrokeCap.Round)
             }
-            RevealDemoItem.CONTACT -> {
+            RevealDemoItem.ORGANIZE -> {
                 drawRoundRect(
                     color = color,
-                    topLeft = Offset(size.width * 0.08f, size.height * 0.16f),
-                    size = Size(size.width * 0.84f, size.height * 0.68f),
+                    topLeft = Offset(size.width * 0.08f, size.height * 0.12f),
+                    size = Size(size.width * 0.58f, size.height * 0.58f),
                     cornerRadius = CornerRadius(2.5.dp.toPx()),
                     style = stroke,
                 )
-                repeat(3) { column ->
-                    repeat(2) { row ->
-                        drawCircle(
-                            color = color,
-                            radius = 1.15.dp.toPx(),
-                            center = Offset(
-                                x = size.width * (0.32f + column * 0.18f),
-                                y = size.height * (0.38f + row * 0.22f),
-                            ),
-                        )
-                    }
-                }
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(size.width * 0.34f, size.height * 0.3f),
+                    size = Size(size.width * 0.58f, size.height * 0.58f),
+                    cornerRadius = CornerRadius(2.5.dp.toPx()),
+                    style = stroke,
+                )
+            }
+            RevealDemoItem.VAULT -> {
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(size.width * 0.1f, size.height * 0.22f),
+                    size = Size(size.width * 0.8f, size.height * 0.64f),
+                    cornerRadius = CornerRadius(2.5.dp.toPx()),
+                    style = stroke,
+                )
+                drawLine(color, Offset(size.width * 0.1f, size.height * 0.42f), Offset(size.width * 0.9f, size.height * 0.42f), strokeWidth, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.41f, size.height * 0.58f), Offset(size.width * 0.59f, size.height * 0.58f), strokeWidth, StrokeCap.Round)
             }
         }
     }
 }
 
 private enum class RevealDemoItem(val label: String) {
-    HOME("Home"),
-    ABOUT("About"),
-    PORTFOLIO("Portfolio"),
-    CONTACT("Contact"),
+    DISCOVER("Discover"),
+    CREATE("Create"),
+    ORGANIZE("Organize"),
+    VAULT("Vault"),
 }

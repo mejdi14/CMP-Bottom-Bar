@@ -52,7 +52,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
     var itemHeight by remember { mutableStateOf(34f) }
     var panelWidth by remember { mutableStateOf(264f) }
     var animationDuration by remember { mutableStateOf(220f) }
-    var framework by remember { mutableStateOf("React") }
+    var framework by remember { mutableStateOf("Compose") }
     var glassmorphism by remember { mutableStateOf(true) }
     var innerShadows by remember { mutableStateOf(true) }
     var filmGrain by remember { mutableStateOf(false) }
@@ -102,7 +102,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
             )
             PlaygroundOptions(
                 label = "Panel",
-                options = listOf("Collapsed", "Style", "Effects", "Motion", "Code", "Theme"),
+                options = listOf("Collapsed") + MorphingDemoSection.entries.map(MorphingDemoSection::label),
                 selected = if (barState.isExpanded) {
                     MorphingDemoSection.entries[barState.selectedIndex ?: 0].label
                 } else {
@@ -150,8 +150,8 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
             label = MorphingDemoSection::label,
             panelWidth = { section, _ ->
                 when (section) {
-                    MorphingDemoSection.EFFECTS -> (panelWidth + 10f).dp
-                    MorphingDemoSection.CODE -> (panelWidth + 24f).dp
+                    MorphingDemoSection.TEXTURE -> (panelWidth + 10f).dp
+                    MorphingDemoSection.EXPORT -> (panelWidth + 24f).dp
                     else -> panelWidth.dp
                 }
             },
@@ -160,8 +160,8 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
             },
             panelContent = { section, _ ->
                 when (section) {
-                    MorphingDemoSection.STYLE -> MorphingStylePanel(config)
-                    MorphingDemoSection.EFFECTS -> MorphingEffectsPanel(
+                    MorphingDemoSection.PALETTE -> MorphingStylePanel(config)
+                    MorphingDemoSection.TEXTURE -> MorphingEffectsPanel(
                         config = config,
                         glassmorphism = glassmorphism,
                         onGlassmorphismChange = { glassmorphism = it },
@@ -172,7 +172,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
                         dynamicGlow = dynamicGlow,
                         onDynamicGlowChange = { dynamicGlow = it },
                     )
-                    MorphingDemoSection.MOTION -> MorphingMotionPanel(
+                    MorphingDemoSection.RHYTHM -> MorphingMotionPanel(
                         config = config,
                         springPhysics = springPhysics,
                         onSpringPhysicsChange = { springPhysics = it },
@@ -181,7 +181,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
                         infiniteLoop = infiniteLoop,
                         onInfiniteLoopChange = { infiniteLoop = it },
                     )
-                    MorphingDemoSection.CODE -> MorphingCodePanel(
+                    MorphingDemoSection.EXPORT -> MorphingCodePanel(
                         config = config,
                         framework = framework,
                         onFrameworkChange = { framework = it },
@@ -192,7 +192,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
                         gsap = gsap,
                         onGsapChange = { gsap = it },
                     )
-                    MorphingDemoSection.THEME -> MorphingThemePanel(
+                    MorphingDemoSection.DISPLAY -> MorphingThemePanel(
                         config = config,
                         darkMode = darkMode,
                         onDarkModeChange = { darkMode = it },
@@ -206,7 +206,7 @@ fun ExpandableDemo(modifier: Modifier = Modifier) {
 @Composable
 private fun MorphingStylePanel(config: ExpandableBarConfig) {
     MorphingPanelRow(
-        label = "Brand Identity",
+        label = "Accent Set",
         glyph = 0,
         config = config,
     ) {
@@ -221,7 +221,7 @@ private fun MorphingStylePanel(config: ExpandableBarConfig) {
         }
     }
     MorphingPanelRow(
-        label = "Typography",
+        label = "Type Scale",
         glyph = 1,
         config = config,
         showDivider = false,
@@ -248,10 +248,10 @@ private fun MorphingEffectsPanel(
     onDynamicGlowChange: (Boolean) -> Unit,
 ) {
     val rows = listOf(
-        MorphingToggleRow("Glassmorphism", 2, glassmorphism, onGlassmorphismChange),
-        MorphingToggleRow("Inner Shadows", 3, innerShadows, onInnerShadowsChange),
-        MorphingToggleRow("Film Grain", 4, filmGrain, onFilmGrainChange),
-        MorphingToggleRow("Dynamic Glow", 5, dynamicGlow, onDynamicGlowChange),
+        MorphingToggleRow("Frosted Surface", 2, glassmorphism, onGlassmorphismChange),
+        MorphingToggleRow("Soft Inset", 3, innerShadows, onInnerShadowsChange),
+        MorphingToggleRow("Paper Grain", 4, filmGrain, onFilmGrainChange),
+        MorphingToggleRow("Edge Bloom", 5, dynamicGlow, onDynamicGlowChange),
     )
     MorphingToggleRows(rows, config)
 }
@@ -267,9 +267,9 @@ private fun MorphingMotionPanel(
     onInfiniteLoopChange: (Boolean) -> Unit,
 ) {
     val rows = listOf(
-        MorphingToggleRow("Spring Physics", 6, springPhysics, onSpringPhysicsChange),
-        MorphingToggleRow("Hover Scale", 7, hoverScale, onHoverScaleChange),
-        MorphingToggleRow("Infinite Loop", 8, infiniteLoop, onInfiniteLoopChange),
+        MorphingToggleRow("Elastic Response", 6, springPhysics, onSpringPhysicsChange),
+        MorphingToggleRow("Pointer Lift", 7, hoverScale, onHoverScaleChange),
+        MorphingToggleRow("Ambient Loop", 8, infiniteLoop, onInfiniteLoopChange),
     )
     MorphingToggleRows(rows, config)
 }
@@ -292,7 +292,7 @@ private fun MorphingCodePanel(
             .background(config.hoverContainerColor, RoundedCornerShape(8.dp))
             .padding(3.dp),
     ) {
-        listOf("React", "Vue").forEach { option ->
+        listOf("Compose", "SwiftUI").forEach { option ->
             val selected = framework == option
             Text(
                 text = option,
@@ -314,9 +314,9 @@ private fun MorphingCodePanel(
     Spacer(Modifier.height(7.dp))
     MorphingToggleRows(
         rows = listOf(
-            MorphingToggleRow("Tailwind CSS", 9, tailwind, onTailwindChange),
-            MorphingToggleRow("Framer Motion", 10, framerMotion, onFramerMotionChange),
-            MorphingToggleRow("GSAP Engine", 11, gsap, onGsapChange),
+            MorphingToggleRow("Vector Assets", 9, tailwind, onTailwindChange),
+            MorphingToggleRow("Design Tokens", 10, framerMotion, onFramerMotionChange),
+            MorphingToggleRow("Motion Specs", 11, gsap, onGsapChange),
         ),
         config = config,
     )
@@ -329,7 +329,7 @@ private fun MorphingThemePanel(
     onDarkModeChange: (Boolean) -> Unit,
 ) {
     MorphingPanelRow(
-        label = "Dark Mode",
+        label = "Dark Canvas",
         glyph = 12,
         config = config,
         showDivider = false,
@@ -432,61 +432,59 @@ private fun MorphingDemoIcon(
         val color = visualState.contentColor
         val stroke = Stroke(width = 1.45.dp.toPx(), cap = StrokeCap.Round)
         when (section) {
-            MorphingDemoSection.STYLE -> {
-                drawCircle(color, radius = size.minDimension * 0.34f, style = stroke)
-                drawArc(
-                    color = color,
-                    startAngle = 205f,
-                    sweepAngle = 210f,
-                    useCenter = false,
-                    topLeft = Offset(size.width * 0.23f, size.height * 0.23f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.54f, size.height * 0.54f),
-                    style = stroke,
-                )
-                drawCircle(color, radius = 1.2.dp.toPx(), center = center)
+            MorphingDemoSection.PALETTE -> {
+                drawCircle(color, radius = size.minDimension * 0.18f, center = Offset(size.width * 0.31f, size.height * 0.34f), style = stroke)
+                drawCircle(color, radius = size.minDimension * 0.18f, center = Offset(size.width * 0.69f, size.height * 0.34f), style = stroke)
+                drawCircle(color, radius = size.minDimension * 0.18f, center = Offset(center.x, size.height * 0.7f), style = stroke)
+                drawLine(color, Offset(size.width * 0.42f, size.height * 0.46f), Offset(size.width * 0.5f, size.height * 0.57f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.58f, size.height * 0.46f), Offset(size.width * 0.5f, size.height * 0.57f), stroke.width, StrokeCap.Round)
             }
-            MorphingDemoSection.EFFECTS -> {
+            MorphingDemoSection.TEXTURE -> {
+                repeat(2) { column ->
+                    repeat(2) { row ->
+                        drawRoundRect(
+                            color = color,
+                            topLeft = Offset(
+                                x = size.width * (0.12f + column * 0.45f),
+                                y = size.height * (0.12f + row * 0.45f),
+                            ),
+                            size = androidx.compose.ui.geometry.Size(size.width * 0.31f, size.height * 0.31f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()),
+                            style = stroke,
+                        )
+                    }
+                }
+            }
+            MorphingDemoSection.RHYTHM -> {
                 val path = Path().apply {
-                    moveTo(center.x, size.height * 0.08f)
-                    lineTo(size.width * 0.59f, size.height * 0.39f)
-                    lineTo(size.width * 0.92f, center.y)
-                    lineTo(size.width * 0.59f, size.height * 0.61f)
-                    lineTo(center.x, size.height * 0.92f)
-                    lineTo(size.width * 0.41f, size.height * 0.61f)
-                    lineTo(size.width * 0.08f, center.y)
-                    lineTo(size.width * 0.41f, size.height * 0.39f)
-                    close()
+                    moveTo(size.width * 0.08f, size.height * 0.62f)
+                    cubicTo(size.width * 0.24f, size.height * 0.14f, size.width * 0.38f, size.height * 0.14f, center.x, size.height * 0.62f)
+                    cubicTo(size.width * 0.62f, size.height * 0.94f, size.width * 0.78f, size.height * 0.94f, size.width * 0.92f, size.height * 0.38f)
                 }
                 drawPath(path, color, style = stroke)
             }
-            MorphingDemoSection.MOTION -> {
-                val path = Path().apply {
-                    moveTo(size.width * 0.04f, center.y)
-                    lineTo(size.width * 0.27f, center.y)
-                    lineTo(size.width * 0.39f, size.height * 0.19f)
-                    lineTo(size.width * 0.57f, size.height * 0.82f)
-                    lineTo(size.width * 0.7f, center.y)
-                    lineTo(size.width * 0.96f, center.y)
+            MorphingDemoSection.EXPORT -> {
+                drawLine(color, Offset(center.x, size.height * 0.08f), Offset(center.x, size.height * 0.62f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(center.x, size.height * 0.08f), Offset(size.width * 0.31f, size.height * 0.28f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(center.x, size.height * 0.08f), Offset(size.width * 0.69f, size.height * 0.28f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.16f, size.height * 0.61f), Offset(size.width * 0.16f, size.height * 0.86f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.16f, size.height * 0.86f), Offset(size.width * 0.84f, size.height * 0.86f), stroke.width, StrokeCap.Round)
+                drawLine(color, Offset(size.width * 0.84f, size.height * 0.86f), Offset(size.width * 0.84f, size.height * 0.61f), stroke.width, StrokeCap.Round)
+            }
+            MorphingDemoSection.DISPLAY -> {
+                drawCircle(color, radius = size.minDimension * 0.23f, center = center, style = stroke)
+                repeat(8) { index ->
+                    val angle = index * kotlin.math.PI.toFloat() / 4f
+                    val startRadius = size.minDimension * 0.35f
+                    val endRadius = size.minDimension * 0.46f
+                    drawLine(
+                        color = color,
+                        start = Offset(center.x + kotlin.math.cos(angle) * startRadius, center.y + kotlin.math.sin(angle) * startRadius),
+                        end = Offset(center.x + kotlin.math.cos(angle) * endRadius, center.y + kotlin.math.sin(angle) * endRadius),
+                        strokeWidth = stroke.width,
+                        cap = StrokeCap.Round,
+                    )
                 }
-                drawPath(path, color, style = stroke)
-            }
-            MorphingDemoSection.CODE -> {
-                drawLine(color, Offset(size.width * 0.38f, size.height * 0.25f), Offset(size.width * 0.13f, center.y), stroke.width, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.13f, center.y), Offset(size.width * 0.38f, size.height * 0.75f), stroke.width, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.62f, size.height * 0.25f), Offset(size.width * 0.87f, center.y), stroke.width, StrokeCap.Round)
-                drawLine(color, Offset(size.width * 0.87f, center.y), Offset(size.width * 0.62f, size.height * 0.75f), stroke.width, StrokeCap.Round)
-            }
-            MorphingDemoSection.THEME -> {
-                drawArc(
-                    color = color,
-                    startAngle = 70f,
-                    sweepAngle = 245f,
-                    useCenter = false,
-                    topLeft = Offset(size.width * 0.16f, size.height * 0.12f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.7f, size.height * 0.76f),
-                    style = stroke,
-                )
-                drawLine(color, Offset(size.width * 0.54f, size.height * 0.15f), Offset(size.width * 0.68f, size.height * 0.29f), stroke.width, StrokeCap.Round)
             }
         }
     }
@@ -545,9 +543,9 @@ private data class MorphingToggleRow(
 )
 
 private enum class MorphingDemoSection(val label: String) {
-    STYLE("Style"),
-    EFFECTS("Effects"),
-    MOTION("Motion"),
-    CODE("Code"),
-    THEME("Theme"),
+    PALETTE("Palette"),
+    TEXTURE("Texture"),
+    RHYTHM("Rhythm"),
+    EXPORT("Export"),
+    DISPLAY("Display"),
 }
