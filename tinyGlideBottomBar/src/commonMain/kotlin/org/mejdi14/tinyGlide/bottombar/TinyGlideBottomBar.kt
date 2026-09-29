@@ -68,6 +68,11 @@ import org.mejdi14.tinyGlide.enum.TinyGlideOrientation
 import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
 import org.mejdi14.tinyGlide.helper.handleHoverAction
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
+import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun TinyGlideBottomBar(
@@ -89,6 +94,8 @@ fun TinyGlideBottomBar(
     childContent: TinyGlideItemContent = { item, _, visualState ->
         TinyGlideDefaultChildContent(item, visualState)
     },
+    visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
+    visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
 ) {
     val selectedIndex = state.selectedIndexState
     val lazyListState = rememberLazyListState()
@@ -103,6 +110,13 @@ fun TinyGlideBottomBar(
     }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val orientationModifier = Modifier.fillMaxSize()
+    val visibilityDirection = when (orientation) {
+        TinyGlideOrientation.HORIZONTAL -> BottomBarVisibilityDirection.DOWN
+        TinyGlideOrientation.VERTICAL -> when (verticalSide) {
+            TinyGlideVerticalSide.START -> BottomBarVisibilityDirection.START
+            TinyGlideVerticalSide.END -> BottomBarVisibilityDirection.END
+        }
+    }
 
     SideEffect {
         state.attach(bottomBarItems) { index ->
@@ -118,16 +132,22 @@ fun TinyGlideBottomBar(
         }
     }
 
-    Box(
-        parentModifier
-            .then(orientationModifier)
-            .padding(edgePadding)
-            .onGloballyPositioned { coordinates ->
-                containerPosition.value = coordinates.positionInRoot()
-                containerSize.value = coordinates.size
-            },
+    AnimatedBottomBarVisibility(
+        state = visibilityState,
+        modifier = parentModifier,
+        config = visibilityConfig,
+        direction = visibilityDirection,
     ) {
-        val parentItem: @Composable (Int, TinyGlideItem) -> Unit = { index, item ->
+        Box(
+            Modifier
+                .then(orientationModifier)
+                .padding(edgePadding)
+                .onGloballyPositioned { coordinates ->
+                    containerPosition.value = coordinates.positionInRoot()
+                    containerSize.value = coordinates.size
+                },
+        ) {
+            val parentItem: @Composable (Int, TinyGlideItem) -> Unit = { index, item ->
             val position = TinyGlideItemPosition(parentIndex = index)
             val isSelected = state.selectedKey == item.key
             val isExpanded = state.expandedKey == item.key
@@ -311,7 +331,7 @@ fun TinyGlideBottomBar(
             Spacer(spacingModifier)
         }
 
-        when (orientation) {
+            when (orientation) {
             TinyGlideOrientation.HORIZONTAL -> LazyRow(
                 state = lazyListState,
                 contentPadding = PaddingValues(horizontal = 12.dp),
@@ -351,33 +371,34 @@ fun TinyGlideBottomBar(
             }
         }
 
-        val selectedParentBounds = state.expandedKey
-            ?.let(itemBounds::get)
-            ?.let { rootBounds ->
-                Rect(
-                    left = rootBounds.left - containerPosition.value.x,
-                    top = rootBounds.top - containerPosition.value.y,
-                    right = rootBounds.right - containerPosition.value.x,
-                    bottom = rootBounds.bottom - containerPosition.value.y,
-                )
-            }
-        SubItemsComposable(
-            state = state,
-            selectedParentBounds = selectedParentBounds,
-            hoverExitJob = hoverExitJob,
-            isHovering = isHovering,
-            scope = scope,
-            tinyGlideActionListener = tinyGlideActionListener,
-            orientation = orientation,
-            verticalSide = verticalSide,
-            childrenPlacement = childrenPlacement,
-            edgePadding = edgePadding,
-            containerSize = containerSize.value,
-            closeOnItemSelect = closeOnItemSelect,
-            childrenLayout = childrenLayout,
-            customChildrenContent = customChildrenContent,
-            showCustomChildrenContent = showCustomChildrenContent,
-            childContent = childContent,
-        )
+            val selectedParentBounds = state.expandedKey
+                ?.let(itemBounds::get)
+                ?.let { rootBounds ->
+                    Rect(
+                        left = rootBounds.left - containerPosition.value.x,
+                        top = rootBounds.top - containerPosition.value.y,
+                        right = rootBounds.right - containerPosition.value.x,
+                        bottom = rootBounds.bottom - containerPosition.value.y,
+                    )
+                }
+            SubItemsComposable(
+                state = state,
+                selectedParentBounds = selectedParentBounds,
+                hoverExitJob = hoverExitJob,
+                isHovering = isHovering,
+                scope = scope,
+                tinyGlideActionListener = tinyGlideActionListener,
+                orientation = orientation,
+                verticalSide = verticalSide,
+                childrenPlacement = childrenPlacement,
+                edgePadding = edgePadding,
+                containerSize = containerSize.value,
+                closeOnItemSelect = closeOnItemSelect,
+                childrenLayout = childrenLayout,
+                customChildrenContent = customChildrenContent,
+                showCustomChildrenContent = showCustomChildrenContent,
+                childContent = childContent,
+            )
+        }
     }
 }

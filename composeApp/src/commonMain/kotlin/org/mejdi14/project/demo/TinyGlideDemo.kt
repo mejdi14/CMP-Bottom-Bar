@@ -66,6 +66,9 @@ import org.mejdi14.tinyGlide.enum.TinyGlideOrientation
 import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 import org.jetbrains.compose.resources.DrawableResource
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun TinyGlideDemo(modifier: Modifier = Modifier) {
@@ -89,8 +92,13 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
     var itemsPerLine by remember { mutableStateOf(3) }
     var customItem by remember { mutableStateOf("Slider") }
     var closeOnItemSelect by remember { mutableStateOf(true) }
+    var settingsVisible by remember { mutableStateOf(false) }
+    var visibilityAnimation by remember {
+        mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
+    }
     var customItemValue by remember { mutableStateOf(0.42f) }
     val tinyGlideState = rememberTinyGlideState()
+    val visibilityState = rememberBottomBarVisibilityState()
     val backgroundInteractionSource = remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
@@ -138,7 +146,9 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 onClick = tinyGlideState::dismiss,
             ),
     ) {
-        PlaygroundPanel(
+        PlaygroundSettings(
+            visible = settingsVisible,
+            onVisibleChange = { settingsVisible = it },
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(
@@ -153,6 +163,11 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                     bottom = if (orientation == TinyGlideOrientation.HORIZONTAL) 112.dp else 0.dp,
                 ),
         ) {
+            PlaygroundVisibilityControls(
+                state = visibilityState,
+                animation = visibilityAnimation,
+                onAnimationChange = { visibilityAnimation = it },
+            )
             PlaygroundOptions(
                 label = "Orientation",
                 options = listOf("Horizontal", "Vertical"),
@@ -328,6 +343,8 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 override fun onSubItemClickListener(item: TinyGlideItem, index: Pair<Int, Int>) = Unit
             },
             state = tinyGlideState,
+            visibilityState = visibilityState,
+            visibilityConfig = BottomBarVisibilityConfig(animation = visibilityAnimation),
             orientation = orientation,
             verticalSide = verticalSide,
             childrenPlacement = childrenPlacement,

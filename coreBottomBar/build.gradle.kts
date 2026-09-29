@@ -31,9 +31,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.resources)
+            implementation(libs.compose.animation)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

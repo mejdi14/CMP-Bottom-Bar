@@ -13,6 +13,8 @@ CMP Bottom Bar is a Compose Multiplatform library containing a shared bottom-bar
 | `expandableBottomBar` | Expandable bottom-bar experiment |
 | `gooeyBottomBar` | Gooey/blurred bottom-bar experiment |
 | `figmaBottomBar` | Compact grouped toolbar inspired by Figma |
+| `galleryBottomBar` | Scrollable artwork dock with an expanding selected item |
+| `morphingBottomBar` | Contextual control dock that morphs between compact navigation and tool panels |
 | `composeApp` | Multiplatform demo application |
 | `iosApp` | SwiftUI host for the iOS demo |
 
@@ -26,10 +28,33 @@ The development API keeps immutable item configuration separate from composable 
 - `BottomBarInteraction` defines whether an item is enabled and whether selection should select, toggle, or remain unchanged.
 - `BottomBarClickListener<T>` and `BottomBarHoverListener<T>` provide typed callbacks without unsafe casts or empty listener objects.
 - `BottomBarItemGroup<T>` keeps reusable group boundaries separate from style-specific divider rendering.
+- `BottomBarVisibilityState` controls every style through `show()`, `hide()`, and `toggle()`.
 - Selection indexes and selected state are owned by the rendering composable, not stored in item models.
 - Style-specific configuration, such as Basic bar additional items and hover text styling, lives in its corresponding style module.
 
 This API is a breaking change intended for the next `0.5.x` release line.
+
+## Visibility API
+
+Every style accepts the shared visibility state and animation configuration:
+
+```kotlin
+val visibilityState = rememberBottomBarVisibilityState()
+
+BasicBottomBar(
+    items = items,
+    visibilityState = visibilityState,
+    visibilityConfig = BottomBarVisibilityConfig(
+        animation = BottomBarVisibilityAnimation.FADE_SLIDE,
+    ),
+)
+
+visibilityState.hide()
+visibilityState.show()
+visibilityState.toggle()
+```
+
+Available animations are `NONE`, `FADE`, `SLIDE`, `SCALE`, `FADE_SLIDE`, and `SCALE_SLIDE`. Duration, slide distance, and scale are configurable in core.
 
 ## Basic bar API
 
@@ -65,6 +90,30 @@ implementation("io.github.mejdi14:cmp-bottombar-aztopia:0.4.3")
 ## Figma attribution
 
 The `figmaBottomBar` style is independently implemented and inspired by the toolbar interface of [Figma](https://www.figma.com/). Figma is a trademark of Figma, Inc. This project is not affiliated with or endorsed by Figma.
+
+## Morphing control dock API
+
+The morphing style keeps navigation and contextual controls in one animated surface. Consumers provide the item labels, icons, and panel content while the library handles selection, expansion, hover state, panel switching, visibility, and animated sizing.
+
+```kotlin
+val state = rememberMorphingBarState()
+
+MorphingBottomBar(
+    items = tools,
+    state = state,
+    label = Tool::label,
+    iconContent = { tool, visualState ->
+        ToolIcon(tool, visualState.contentColor)
+    },
+    panelContent = { tool, _ ->
+        ToolControls(tool)
+    },
+)
+```
+
+## Demo artwork attribution
+
+The Gallery Spotlight demo uses the [Lorelei avatar style](https://www.dicebear.com/styles/lorelei/) by Lisa Wischofsky through DiceBear. Lorelei is licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Build the project
 

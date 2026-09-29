@@ -11,6 +11,11 @@ import basic.mejdi14.component.data.BasicBarConfig
 import basic.mejdi14.component.data.BasicBarState
 import basic.mejdi14.component.data.BasicItem
 import basic.mejdi14.component.data.rememberBasicBarState
+import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun BasicBottomBar(
@@ -18,6 +23,8 @@ fun BasicBottomBar(
     modifier: Modifier = Modifier,
     config: BasicBarConfig = BasicBarConfig(),
     state: BasicBarState = rememberBasicBarState(),
+    visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
+    visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
     onItemClick: (item: BasicItem, index: Int?) -> Unit = { _, _ -> },
 ) {
     if (items.isEmpty()) return
@@ -55,29 +62,46 @@ fun BasicBottomBar(
         }
     }
 
-    if (config.position.isHorizontal) {
-        HorizontalBasicBar(
-            items = items,
-            selectedIndex = selectedIndex,
-            hoveredIndex = hoveredIndex,
-            indicatorOffset = indicatorOffset,
-            config = config,
-            modifier = modifier,
-            onHover = handleHover,
-            onItemClick = handleClick,
-            onAdditionalItemClick = handleAdditionalClick,
-        )
-    } else {
-        VerticalBasicBar(
-            items = items,
-            selectedIndex = selectedIndex,
-            hoveredIndex = hoveredIndex,
-            indicatorOffset = indicatorOffset,
-            config = config,
-            modifier = modifier,
-            onHover = handleHover,
-            onItemClick = handleClick,
-            onAdditionalItemClick = handleAdditionalClick,
-        )
+    val visibilityDirection = when (config.position) {
+        basic.mejdi14.component.data.BasicBarPosition.HorizontalBottom ->
+            BottomBarVisibilityDirection.DOWN
+        basic.mejdi14.component.data.BasicBarPosition.HorizontalTop ->
+            BottomBarVisibilityDirection.UP
+        basic.mejdi14.component.data.BasicBarPosition.VerticalLeft ->
+            BottomBarVisibilityDirection.START
+        basic.mejdi14.component.data.BasicBarPosition.VerticalRight ->
+            BottomBarVisibilityDirection.END
+    }
+    AnimatedBottomBarVisibility(
+        state = visibilityState,
+        modifier = modifier,
+        config = visibilityConfig,
+        direction = visibilityDirection,
+    ) {
+        if (config.position.isHorizontal) {
+            HorizontalBasicBar(
+                items = items,
+                selectedIndex = selectedIndex,
+                hoveredIndex = hoveredIndex,
+                indicatorOffset = indicatorOffset,
+                config = config,
+                modifier = Modifier,
+                onHover = handleHover,
+                onItemClick = handleClick,
+                onAdditionalItemClick = handleAdditionalClick,
+            )
+        } else {
+            VerticalBasicBar(
+                items = items,
+                selectedIndex = selectedIndex,
+                hoveredIndex = hoveredIndex,
+                indicatorOffset = indicatorOffset,
+                config = config,
+                modifier = Modifier,
+                onHover = handleHover,
+                onItemClick = handleClick,
+                onAdditionalItemClick = handleAdditionalClick,
+            )
+        }
     }
 }

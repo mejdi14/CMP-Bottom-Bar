@@ -1,11 +1,17 @@
 package org.mejdi14.project
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,15 +38,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.mejdi14.project.demo.AztopiaDemo
 import org.mejdi14.project.demo.BasicDemo
 import org.mejdi14.project.demo.ExpandableDemo
 import org.mejdi14.project.demo.FigmaDemo
 import org.mejdi14.project.demo.GooeyDemo
+import org.mejdi14.project.demo.GalleryDemo
+import org.mejdi14.project.demo.MorphingDemo
 import org.mejdi14.project.demo.TinyGlideDemo
 
 @Composable
@@ -67,117 +79,214 @@ fun App() {
 
 @Composable
 private fun DemoCatalog(onOpen: (DemoDestination) -> Unit) {
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxWidth < 700.dp
+        val horizontalPadding = when {
+            maxWidth < 520.dp -> 20.dp
+            maxWidth < 900.dp -> 36.dp
+            else -> 64.dp
+        }
         LazyColumn(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .widthIn(max = 720.dp)
-                .padding(horizontal = 24.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .widthIn(max = 1040.dp)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = horizontalPadding,
+                top = 24.dp,
+                end = horizontalPadding,
+                bottom = 56.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             item {
-                Text(
-                    text = "CMP Bottom Bar",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = PrimaryText,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "A collection of interactive bottom-bar styles for Compose Multiplatform.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = SecondaryText,
-                )
-                Spacer(Modifier.height(20.dp))
+                CatalogHeader(compact = compact)
             }
 
             items(DemoDestination.entries, key = DemoDestination::name) { destination ->
                 DemoCatalogItem(
                     destination = destination,
+                    compact = compact,
                     onClick = { onOpen(destination) },
                 )
             }
 
             item {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "${DemoDestination.entries.size} styles · Android · iOS · Desktop · Web",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TertiaryText,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 44.dp)
+                        .border(1.dp, OutlineColor, RoundedCornerShape(18.dp))
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "Built for Compose Multiplatform",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = PrimaryText,
+                    )
+                    Text(
+                        text = "Android · iOS · Desktop · Web",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TertiaryText,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DemoCatalogItem(
-    destination: DemoDestination,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(18.dp)
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, OutlineColor, shape)
-            .clickable(onClick = onClick),
-        color = Color.White,
-        shape = shape,
-    ) {
+private fun CatalogHeader(compact: Boolean) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(ItemSurface, RoundedCornerShape(13.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = (destination.ordinal + 1).toString().padStart(2, '0'),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = "CMP",
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 21.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PrimaryText,
                 )
+                Text(
+                    text = "BOTTOM BAR STUDIES",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.6.sp,
+                    color = TertiaryText,
+                )
             }
+
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .border(1.dp, OutlineColor, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "✦",
+                    fontSize = 17.sp,
+                    color = PrimaryText,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(if (compact) 56.dp else 88.dp))
+
+        Text(
+            text = "Navigation,\nwith feeling.",
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            color = PrimaryText,
+            fontFamily = FontFamily.Serif,
+            fontSize = if (compact) 46.sp else 60.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = if (compact) 47.sp else 61.sp,
+            letterSpacing = (-1.1).sp,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = "Eight bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = 620.dp),
+            color = SecondaryText,
+            fontSize = if (compact) 16.sp else 17.sp,
+            lineHeight = 25.sp,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(if (compact) 20.dp else 24.dp))
+    }
+}
+
+@Composable
+private fun DemoCatalogItem(
+    destination: DemoDestination,
+    compact: Boolean,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val titleOffset by animateDpAsState(if (hovered) 6.dp else 0.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .hoverable(interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+    ) {
+        HorizontalDivider(color = OutlineColor)
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = if (hovered) ItemSurface else Color.Transparent,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                .padding(
+                    horizontal = if (compact) 10.dp else 16.dp,
+                    vertical = if (compact) 22.dp else 28.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = (destination.ordinal + 1).toString().padStart(2, '0'),
+                modifier = Modifier
+                    .width(if (compact) 42.dp else 58.dp)
+                    .align(Alignment.Top),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = if (hovered) PrimaryText else TertiaryText,
+            )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                    .padding(start = titleOffset),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
+                    text = destination.mood,
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.15.sp,
+                    color = TertiaryText,
+                )
+                Text(
                     text = destination.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = if (compact) 27.sp else 32.sp,
                     fontWeight = FontWeight.Medium,
                     color = PrimaryText,
                 )
                 Text(
                     text = destination.description,
                     style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = 20.sp,
                     color = SecondaryText,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(ItemSurface, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "›",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = SecondaryText,
-                )
-            }
+            Text(
+                text = if (compact) "↗" else "OPEN  ↗",
+                modifier = Modifier.padding(start = 14.dp),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = if (compact) 0.sp else 1.sp,
+                color = PrimaryText,
+            )
         }
     }
 }
@@ -191,7 +300,7 @@ private fun DemoDetail(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White)
+                .background(AppBackground)
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -254,6 +363,8 @@ private fun DemoDetail(
                 DemoDestination.Expandable -> ExpandableDemo(Modifier.fillMaxSize())
                 DemoDestination.Gooey -> GooeyDemo(Modifier.fillMaxSize())
                 DemoDestination.Figma -> FigmaDemo(Modifier.fillMaxSize())
+                DemoDestination.Morphing -> MorphingDemo(Modifier.fillMaxSize())
+                DemoDestination.Gallery -> GalleryDemo(Modifier.fillMaxSize())
             }
         }
     }
@@ -261,53 +372,72 @@ private fun DemoDetail(
 
 private enum class DemoDestination(
     val title: String,
+    val mood: String,
     val description: String,
     val hint: String,
 ) {
     Basic(
         title = "Basic",
+        mood = "FOUNDATION · STEADY",
         description = "A flexible bar with multiple indicators and orientations.",
         hint = "Tune the bar, then select an item to test it.",
     ),
     TinyGlide(
         title = "Tiny Glide",
+        mood = "PLAYFUL · UNFOLDING",
         description = "A selectable bottom bar that expands into balanced rows.",
         hint = "Tune the motion, then hover or tap an item.",
     ),
     Aztopia(
         title = "Aztopia",
+        mood = "RADIAL · BLOOMING",
         description = "A centered action that expands into a circular menu.",
         hint = "Customize the actions, then open the circular menu.",
     ),
     Expandable(
         title = "Expandable",
+        mood = "LAYERED · GROWING",
         description = "A stacked navigation bar with synchronized selection.",
         hint = "Configure the rows, then select an icon.",
     ),
     Gooey(
         title = "Gooey",
+        mood = "FLUID · MERGING",
         description = "A fluid blurred selection treatment.",
         hint = "Shape the effect, then select a label.",
     ),
     Figma(
         title = "Figma Bottom Bar",
+        mood = "TOOLS · PRECISE",
         description = "A compact grouped toolbar inspired by Figma.",
         hint = "Select a tool or mode, then try the light and dark palettes.",
+    ),
+    Morphing(
+        title = "Morphing Control Dock",
+        mood = "CONTEXTUAL · TRANSFORMING",
+        description = "A compact toolbar that unfolds into a different control panel for every tool.",
+        hint = "Select a tool, switch panels, and try every live control.",
+    ),
+    Gallery(
+        title = "Gallery Spotlight",
+        mood = "EDITORIAL · FOCUSED",
+        description = "A scrollable artwork dock that lifts and frames the current selection.",
+        hint = "Choose a thumbnail and watch the dock recenter around it.",
     ),
 }
 
 private val DemoColorScheme = lightColorScheme(
-    primary = Color(0xFF18181B),
+    primary = Color(0xFF26251F),
     onPrimary = Color.White,
-    background = Color(0xFFF4F4F5),
-    onBackground = Color(0xFF18181B),
-    surface = Color.White,
-    onSurface = Color(0xFF18181B),
+    background = Color(0xFFF7F4EE),
+    onBackground = Color(0xFF26251F),
+    surface = Color(0xFFF7F4EE),
+    onSurface = Color(0xFF26251F),
 )
 
-private val AppBackground = Color(0xFFF4F4F5)
-private val ItemSurface = Color(0xFFF4F4F5)
-private val OutlineColor = Color(0xFFE4E4E7)
-private val PrimaryText = Color(0xFF18181B)
-private val SecondaryText = Color(0xFF52525B)
-private val TertiaryText = Color(0xFF71717A)
+private val AppBackground = Color(0xFFF7F4EE)
+private val ItemSurface = Color(0xFFEDE8DE)
+private val OutlineColor = Color(0xFFD9D2C7)
+private val PrimaryText = Color(0xFF26251F)
+private val SecondaryText = Color(0xFF666158)
+private val TertiaryText = Color(0xFF827B70)

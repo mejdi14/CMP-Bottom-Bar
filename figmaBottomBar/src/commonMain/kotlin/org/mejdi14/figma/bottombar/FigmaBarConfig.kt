@@ -19,24 +19,31 @@ data class FigmaBarConfig(
     val itemSize: Dp = 38.dp,
     val iconSize: Dp = 20.dp,
     val menuIndicatorSize: Dp = 8.dp,
+    val menuButtonWidth: Dp = 20.dp,
     val itemSpacing: Dp = 2.dp,
     val groupSpacing: Dp = 8.dp,
     val contentPadding: Dp = 6.dp,
     val dividerHeight: Dp = 26.dp,
     val dividerThickness: Dp = 1.dp,
     val elevation: Dp = 10.dp,
+    val menuContainerColor: Color = Color(0xFF2C2C2C),
+    val menuContentColor: Color = Color(0xFFF5F5F5),
+    val menuShape: Shape = RoundedCornerShape(12.dp),
+    val menuElevation: Dp = 12.dp,
 ) {
     init {
         require(itemSize > 0.dp) { "itemSize must be greater than zero." }
         require(iconSize > 0.dp) { "iconSize must be greater than zero." }
         require(iconSize <= itemSize) { "iconSize must not exceed itemSize." }
         require(menuIndicatorSize > 0.dp) { "menuIndicatorSize must be greater than zero." }
+        require(menuButtonWidth > 0.dp) { "menuButtonWidth must be greater than zero." }
         require(itemSpacing >= 0.dp) { "itemSpacing must not be negative." }
         require(groupSpacing >= 0.dp) { "groupSpacing must not be negative." }
         require(contentPadding >= 0.dp) { "contentPadding must not be negative." }
         require(dividerHeight > 0.dp) { "dividerHeight must be greater than zero." }
         require(dividerThickness > 0.dp) { "dividerThickness must be greater than zero." }
         require(elevation >= 0.dp) { "elevation must not be negative." }
+        require(menuElevation >= 0.dp) { "menuElevation must not be negative." }
     }
 
     companion object {

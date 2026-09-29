@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.mejdi14.gooey.GooeyBottomBar
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun GooeyDemo(modifier: Modifier = Modifier) {
@@ -21,6 +24,11 @@ fun GooeyDemo(modifier: Modifier = Modifier) {
     var separation by remember { mutableStateOf(18f) }
     var cornerRadius by remember { mutableStateOf(16f) }
     var accent by remember { mutableStateOf("Blue") }
+    var settingsVisible by remember { mutableStateOf(false) }
+    var visibilityAnimation by remember {
+        mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
+    }
+    val visibilityState = rememberBottomBarVisibilityState()
 
     val accentColor = when (accent) {
         "Purple" -> Color(0xFF7C3AED)
@@ -29,11 +37,18 @@ fun GooeyDemo(modifier: Modifier = Modifier) {
     }
 
     Box(modifier.fillMaxSize()) {
-        PlaygroundPanel(
+        PlaygroundSettings(
+            visible = settingsVisible,
+            onVisibleChange = { settingsVisible = it },
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(bottom = 92.dp),
         ) {
+            PlaygroundVisibilityControls(
+                state = visibilityState,
+                animation = visibilityAnimation,
+                onAnimationChange = { visibilityAnimation = it },
+            )
             PlaygroundSlider(
                 label = "Item width",
                 value = itemWidth,
@@ -74,6 +89,8 @@ fun GooeyDemo(modifier: Modifier = Modifier) {
             cornerRadius = cornerRadius.dp,
             selectedColor = accentColor,
             unselectedColor = Color(0xFF18181B),
+            visibilityState = visibilityState,
+            visibilityConfig = BottomBarVisibilityConfig(animation = visibilityAnimation),
         )
     }
 }

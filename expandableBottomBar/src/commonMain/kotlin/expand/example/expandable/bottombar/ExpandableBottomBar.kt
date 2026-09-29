@@ -41,6 +41,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.mejdi14.core.bottombar.data.BottomBarItem
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorPosition
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorShape
+import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun ExpandableBottomBar(
@@ -48,6 +53,8 @@ fun ExpandableBottomBar(
     parentModifier: Modifier,
     onIconClick: (BottomBarItem) -> Unit,
     config: ExpandableBarConfig = ExpandableBarConfig(),
+    visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
+    visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
 ) {
     if (bottomBarItems.isEmpty()) return
 
@@ -62,130 +69,137 @@ fun ExpandableBottomBar(
         }
     }
 
-    BoxWithConstraints(
-        modifier = parentModifier
-            .width(config.width)
-            .background(config.containerColor, config.shape)
-            .padding(config.outerPadding),
+    AnimatedBottomBarVisibility(
+        state = visibilityState,
+        modifier = parentModifier,
+        config = visibilityConfig,
+        direction = BottomBarVisibilityDirection.DOWN,
     ) {
-        val horizontalCellCount = rows.maxOf { it.size }
-        val smallestCellWidth = maxWidth / horizontalCellCount
-        val itemSize = expandableItemSize(config, smallestCellWidth)
-        val indicatorSize = expandableIndicatorSize(config, itemSize)
-        val selectedRow = selectedPosition?.first?.let(rows::get)
-        val selectedCellWidth = selectedRow?.let { maxWidth / it.size } ?: 0.dp
-        val targetIndicatorX = selectedPosition?.let { (_, columnIndex) ->
-            selectedCellWidth * columnIndex + (selectedCellWidth - indicatorSize.width) / 2
-        } ?: 0.dp
-        val targetIndicatorY = selectedPosition?.let { (rowIndex, _) ->
-            config.rowHeight * rowIndex + expandableIndicatorY(config, indicatorSize.height)
-        } ?: 0.dp
-        val indicatorX by animateDpAsState(
-            targetValue = targetIndicatorX,
-            label = "Expandable bottom bar indicator x",
-        )
-        val indicatorY by animateDpAsState(
-            targetValue = targetIndicatorY,
-            label = "Expandable bottom bar indicator y",
-        )
-
-        AnimatedVisibility(
-            visible = selectedPosition != null,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut(),
+        BoxWithConstraints(
+            modifier = Modifier
+                .width(config.width)
+                .background(config.containerColor, config.shape)
+                .padding(config.outerPadding),
         ) {
-            Box(
-                Modifier
-                    .offset(indicatorX, indicatorY)
-                    .size(indicatorSize.width, indicatorSize.height)
-                    .background(config.indicator.color, indicatorSize.clipShape),
+            val horizontalCellCount = rows.maxOf { it.size }
+            val smallestCellWidth = maxWidth / horizontalCellCount
+            val itemSize = expandableItemSize(config, smallestCellWidth)
+            val indicatorSize = expandableIndicatorSize(config, itemSize)
+            val selectedRow = selectedPosition?.first?.let(rows::get)
+            val selectedCellWidth = selectedRow?.let { maxWidth / it.size } ?: 0.dp
+            val targetIndicatorX = selectedPosition?.let { (_, columnIndex) ->
+                selectedCellWidth * columnIndex + (selectedCellWidth - indicatorSize.width) / 2
+            } ?: 0.dp
+            val targetIndicatorY = selectedPosition?.let { (rowIndex, _) ->
+                config.rowHeight * rowIndex + expandableIndicatorY(config, indicatorSize.height)
+            } ?: 0.dp
+            val indicatorX by animateDpAsState(
+                targetValue = targetIndicatorX,
+                label = "Expandable bottom bar indicator x",
             )
-        }
+            val indicatorY by animateDpAsState(
+                targetValue = targetIndicatorY,
+                label = "Expandable bottom bar indicator y",
+            )
 
-        Column {
-            rows.forEach { row ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(config.rowHeight),
-                ) {
-                    row.forEach { indexedItem ->
-                        val index = indexedItem.index
-                        val item = indexedItem.value
-                        val isSelected = currentSelectedIndex == index
-                        val interactionSource = remember(item, index) {
-                            MutableInteractionSource()
-                        }
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                        ) {
+            AnimatedVisibility(
+                visible = selectedPosition != null,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                Box(
+                    Modifier
+                        .offset(indicatorX, indicatorY)
+                        .size(indicatorSize.width, indicatorSize.height)
+                        .background(config.indicator.color, indicatorSize.clipShape),
+                )
+            }
+
+            Column {
+                rows.forEach { row ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(config.rowHeight),
+                    ) {
+                        row.forEach { indexedItem ->
+                            val index = indexedItem.index
+                            val item = indexedItem.value
+                            val isSelected = currentSelectedIndex == index
+                            val interactionSource = remember(item, index) {
+                                MutableInteractionSource()
+                            }
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .offset(y = expandableItemY(config, itemSize))
-                                    .size(itemSize)
-                                    .background(
-                                        if (isSelected) {
-                                            item.selectedBackgroundColor
-                                        } else {
-                                            item.backgroundColor
-                                        },
-                                        item.shape,
-                                    )
-                                    .semantics(mergeDescendants = true) {
-                                        item.icon.contentDescription?.let {
-                                            contentDescription = it
-                                        }
-                                        role = Role.Tab
-                                        selected = isSelected
-                                    }
-                                    .clickable(
-                                        enabled = item.interaction.enabled,
-                                        interactionSource = interactionSource,
-                                        indication = null,
-                                        role = Role.Tab,
-                                    ) {
-                                        if (
-                                            item.interaction.shouldDispatchClick(
-                                                currentSelectedIndex,
-                                                index,
-                                            )
-                                        ) {
-                                            selectedIndex = item.interaction.nextSelectedIndex(
-                                                currentSelectedIndex,
-                                                index,
-                                            )
-                                            onIconClick(item)
-                                        }
-                                    },
+                                    .weight(1f)
+                                    .fillMaxHeight(),
                             ) {
-                                val iconSize = (itemSize - item.icon.sizeReduction)
-                                    .coerceAtLeast(1.dp)
-                                val configuredTint = if (isSelected) {
-                                    item.icon.selectedTint
-                                } else {
-                                    item.icon.tint
-                                }
-                                Icon(
-                                    painter = painterResource(
-                                        if (isSelected) {
-                                            item.icon.selectedResource
-                                        } else {
-                                            item.icon.resource
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = expandableItemY(config, itemSize))
+                                        .size(itemSize)
+                                        .background(
+                                            if (isSelected) {
+                                                item.selectedBackgroundColor
+                                            } else {
+                                                item.backgroundColor
+                                            },
+                                            item.shape,
+                                        )
+                                        .semantics(mergeDescendants = true) {
+                                            item.icon.contentDescription?.let {
+                                                contentDescription = it
+                                            }
+                                            role = Role.Tab
+                                            selected = isSelected
+                                        }
+                                        .clickable(
+                                            enabled = item.interaction.enabled,
+                                            interactionSource = interactionSource,
+                                            indication = null,
+                                            role = Role.Tab,
+                                        ) {
+                                            if (
+                                                item.interaction.shouldDispatchClick(
+                                                    currentSelectedIndex,
+                                                    index,
+                                                )
+                                            ) {
+                                                selectedIndex = item.interaction.nextSelectedIndex(
+                                                    currentSelectedIndex,
+                                                    index,
+                                                )
+                                                onIconClick(item)
+                                            }
                                         },
-                                    ),
-                                    contentDescription = item.icon.contentDescription,
-                                    tint = if (configuredTint == Color.Unspecified) {
-                                        config.iconColor
+                                ) {
+                                    val iconSize = (itemSize - item.icon.sizeReduction)
+                                        .coerceAtLeast(1.dp)
+                                    val configuredTint = if (isSelected) {
+                                        item.icon.selectedTint
                                     } else {
-                                        configuredTint
-                                    },
-                                    modifier = item.icon.modifier.size(iconSize),
-                                )
+                                        item.icon.tint
+                                    }
+                                    Icon(
+                                        painter = painterResource(
+                                            if (isSelected) {
+                                                item.icon.selectedResource
+                                            } else {
+                                                item.icon.resource
+                                            },
+                                        ),
+                                        contentDescription = item.icon.contentDescription,
+                                        tint = if (configuredTint == Color.Unspecified) {
+                                            config.iconColor
+                                        } else {
+                                            configuredTint
+                                        },
+                                        modifier = item.icon.modifier.size(iconSize),
+                                    )
+                                }
                             }
                         }
                     }

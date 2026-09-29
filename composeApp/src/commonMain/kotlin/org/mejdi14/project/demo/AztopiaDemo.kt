@@ -28,6 +28,9 @@ import org.mejdi14.aztopia.helper.AztopiaTrio
 import org.mejdi14.aztopia.listeners.AztopiaActionListener
 import org.mejdi14.core.bottombar.data.BottomBarIcon
 import org.jetbrains.compose.resources.DrawableResource
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun AztopiaDemo(modifier: Modifier = Modifier) {
@@ -36,6 +39,11 @@ fun AztopiaDemo(modifier: Modifier = Modifier) {
     var actionRadius by remember { mutableStateOf(34f) }
     var itemCount by remember { mutableStateOf(4) }
     var palette by remember { mutableStateOf("Colorful") }
+    var settingsVisible by remember { mutableStateOf(false) }
+    var visibilityAnimation by remember {
+        mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
+    }
+    val visibilityState = rememberBottomBarVisibilityState()
 
     val colorful = palette == "Colorful"
     val items = remember(itemSize, itemCount, colorful) {
@@ -46,11 +54,18 @@ fun AztopiaDemo(modifier: Modifier = Modifier) {
     }
 
     Box(modifier.fillMaxSize()) {
-        PlaygroundPanel(
+        PlaygroundSettings(
+            visible = settingsVisible,
+            onVisibleChange = { settingsVisible = it },
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(bottom = 112.dp),
         ) {
+            PlaygroundVisibilityControls(
+                state = visibilityState,
+                animation = visibilityAnimation,
+                onAnimationChange = { visibilityAnimation = it },
+            )
             PlaygroundSlider(
                 label = "Navigation size",
                 value = itemSize,
@@ -92,6 +107,8 @@ fun AztopiaDemo(modifier: Modifier = Modifier) {
 
                 override fun onAnimatedCircularItemClickListener(index: Int) = Unit
             },
+            visibilityState = visibilityState,
+            visibilityConfig = BottomBarVisibilityConfig(animation = visibilityAnimation),
         )
     }
 }

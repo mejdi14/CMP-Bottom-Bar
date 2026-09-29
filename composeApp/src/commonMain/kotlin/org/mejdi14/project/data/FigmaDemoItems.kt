@@ -14,6 +14,7 @@ import kmp_bottom_bar.composeapp.generated.resources.figma_text
 import org.mejdi14.core.bottombar.data.BottomBarIcon
 import org.mejdi14.core.bottombar.data.BottomBarItemGroup
 import org.mejdi14.figma.bottombar.FigmaBarItem
+import org.jetbrains.compose.resources.DrawableResource
 
 val figmaDemoGroups = listOf(
     BottomBarItemGroup(
@@ -38,8 +39,39 @@ val figmaDemoGroups = listOf(
     ),
 )
 
+data class FigmaDemoMenuOption(
+    val label: String,
+    val shortcut: String,
+    val icon: DrawableResource,
+)
+
+val figmaDemoMenuOptions = mapOf(
+    "Move" to listOf(
+        FigmaDemoMenuOption("Move", "V", Res.drawable.figma_cursor),
+        FigmaDemoMenuOption("Scale", "K", Res.drawable.figma_frame),
+    ),
+    "Frame" to listOf(
+        FigmaDemoMenuOption("Frame", "F", Res.drawable.figma_frame),
+        FigmaDemoMenuOption("Section", "⇧ S", Res.drawable.figma_rectangle),
+        FigmaDemoMenuOption("Slice", "S", Res.drawable.figma_pen),
+    ),
+    "Shape" to listOf(
+        FigmaDemoMenuOption("Rectangle", "R", Res.drawable.figma_rectangle),
+        FigmaDemoMenuOption("Line", "L", Res.drawable.figma_frame),
+        FigmaDemoMenuOption("Arrow", "⇧ L", Res.drawable.figma_cursor),
+    ),
+    "Pen" to listOf(
+        FigmaDemoMenuOption("Pen", "P", Res.drawable.figma_pen),
+        FigmaDemoMenuOption("Pencil", "⇧ P", Res.drawable.figma_draw),
+    ),
+    "Comment" to listOf(
+        FigmaDemoMenuOption("Comment", "C", Res.drawable.figma_comment),
+        FigmaDemoMenuOption("Pin", "P", Res.drawable.figma_resources),
+    ),
+)
+
 private fun figmaItem(
-    resource: org.jetbrains.compose.resources.DrawableResource,
+    resource: DrawableResource,
     description: String,
     hasMenu: Boolean = false,
 ) = FigmaBarItem(

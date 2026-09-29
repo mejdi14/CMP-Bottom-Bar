@@ -24,6 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun GooeyBottomBar(
@@ -35,6 +40,8 @@ fun GooeyBottomBar(
     selectedColor: Color = Color(0xFF1279FF),
     unselectedColor: Color = Color.Black,
     labels: List<String> = listOf("Home", "Settings", "Career"),
+    visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
+    visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
 ) {
     require(separationDp >= 0f) { "separationDp cannot be negative" }
     require(itemWidth > 0.dp) { "itemWidth must be greater than zero" }
@@ -42,34 +49,41 @@ fun GooeyBottomBar(
     if (labels.isEmpty()) return
 
     val selectedIndex = remember { mutableStateOf(0) }
-    Box(modifier = modifier) {
-        GooeyItems(
-            labels = labels,
-            selectedIndex = selectedIndex,
-            separation = separationDp.dp,
-            itemWidth = itemWidth,
-            itemHeight = itemHeight,
-            selectedColor = selectedColor,
-            unselectedColor = unselectedColor,
-            cornerRadius = cornerRadius,
-            showLabels = false,
-            modifier = Modifier
-                .clip(RoundedCornerShape(cornerRadius))
-                .platformBlur(blurRadius = 55f, alphaMultiplier = 50f, alphaOffset = -5000f)
-                .padding(10.dp),
-        )
-        GooeyItems(
-            labels = labels,
-            selectedIndex = selectedIndex,
-            separation = separationDp.dp,
-            itemWidth = itemWidth,
-            itemHeight = itemHeight,
-            selectedColor = selectedColor,
-            unselectedColor = unselectedColor,
-            cornerRadius = cornerRadius,
-            showLabels = true,
-            modifier = Modifier.padding(10.dp),
-        )
+    AnimatedBottomBarVisibility(
+        state = visibilityState,
+        modifier = modifier,
+        config = visibilityConfig,
+        direction = BottomBarVisibilityDirection.DOWN,
+    ) {
+        Box {
+            GooeyItems(
+                labels = labels,
+                selectedIndex = selectedIndex,
+                separation = separationDp.dp,
+                itemWidth = itemWidth,
+                itemHeight = itemHeight,
+                selectedColor = selectedColor,
+                unselectedColor = unselectedColor,
+                cornerRadius = cornerRadius,
+                showLabels = false,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(cornerRadius))
+                    .platformBlur(blurRadius = 55f, alphaMultiplier = 50f, alphaOffset = -5000f)
+                    .padding(10.dp),
+            )
+            GooeyItems(
+                labels = labels,
+                selectedIndex = selectedIndex,
+                separation = separationDp.dp,
+                itemWidth = itemWidth,
+                itemHeight = itemHeight,
+                selectedColor = selectedColor,
+                unselectedColor = unselectedColor,
+                cornerRadius = cornerRadius,
+                showLabels = true,
+                modifier = Modifier.padding(10.dp),
+            )
+        }
     }
 }
 

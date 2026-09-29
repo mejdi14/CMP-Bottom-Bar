@@ -21,6 +21,9 @@ import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorConfig
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorPosition
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorShape
 import org.mejdi14.project.data.basicDemoItems
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
+import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
 fun BasicDemo(modifier: Modifier = Modifier) {
@@ -29,6 +32,11 @@ fun BasicDemo(modifier: Modifier = Modifier) {
     var indicatorShape by remember { mutableStateOf(BottomBarIndicatorShape.LINE) }
     var indicatorPosition by remember { mutableStateOf(BottomBarIndicatorPosition.END) }
     var barPosition by remember { mutableStateOf(BasicBarPosition.HorizontalBottom) }
+    var settingsVisible by remember { mutableStateOf(false) }
+    var visibilityAnimation by remember {
+        mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
+    }
+    val visibilityState = rememberBottomBarVisibilityState()
 
     val items = remember {
         basicDemoItems.take(5).map { item ->
@@ -46,11 +54,18 @@ fun BasicDemo(modifier: Modifier = Modifier) {
     }
 
     Box(modifier.fillMaxSize()) {
-        PlaygroundPanel(
+        PlaygroundSettings(
+            visible = settingsVisible,
+            onVisibleChange = { settingsVisible = it },
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(bottom = 76.dp),
         ) {
+            PlaygroundVisibilityControls(
+                state = visibilityState,
+                animation = visibilityAnimation,
+                onAnimationChange = { visibilityAnimation = it },
+            )
             PlaygroundSlider(
                 label = "Item size",
                 value = itemSize,
@@ -110,6 +125,8 @@ fun BasicDemo(modifier: Modifier = Modifier) {
                     color = Color.White,
                 ),
             ),
+            visibilityState = visibilityState,
+            visibilityConfig = BottomBarVisibilityConfig(animation = visibilityAnimation),
         ) { _, _ -> }
     }
 }

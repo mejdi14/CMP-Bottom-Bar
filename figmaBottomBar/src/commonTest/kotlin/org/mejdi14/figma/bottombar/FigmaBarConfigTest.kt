@@ -33,4 +33,14 @@ class FigmaBarConfigTest {
         assertEquals(3, state.selectedIndex(0))
         assertEquals(2, state.selectedIndex(1))
     }
+
+    @Test
+    fun openingAnotherMenuClosesTheCurrentMenu() {
+        val state = FigmaBarState()
+
+        state.toggleMenu(1)
+        state.toggleMenu(4)
+
+        assertEquals(4, state.expandedMenuIndex)
+    }
 }
