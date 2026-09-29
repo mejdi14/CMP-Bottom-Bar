@@ -1,4 +1,4 @@
-package org.mejdi14.morphing.bottombar
+package org.mejdi14.expandable.bottombar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-data class MorphingBarConfig(
+data class ExpandableBarConfig(
     val containerColor: Color = Color(0xFF1A1A1D),
     val contentColor: Color = Color(0xFFE8E8EC),
     val secondaryContentColor: Color = Color(0xFF8D8D98),
@@ -47,7 +47,7 @@ data class MorphingBarConfig(
     }
 
     companion object {
-        fun light() = MorphingBarConfig(
+        fun light() = ExpandableBarConfig(
             containerColor = Color(0xFFFFFFFF),
             contentColor = Color(0xFF30313A),
             secondaryContentColor = Color(0xFF777985),

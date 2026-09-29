@@ -1,4 +1,4 @@
-package org.mejdi14.morphing.bottombar
+package org.mejdi14.expandable.bottombar
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -56,11 +56,11 @@ import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 @Composable
-fun <T> MorphingBottomBar(
+fun <T> ExpandableBottomBar(
     items: List<T>,
     modifier: Modifier = Modifier,
-    state: MorphingBarState = rememberMorphingBarState(),
-    config: MorphingBarConfig = MorphingBarConfig(),
+    state: ExpandableBarState = rememberExpandableBarState(),
+    config: ExpandableBarConfig = ExpandableBarConfig(),
     visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
     visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
     key: ((T) -> Any)? = null,
@@ -69,12 +69,12 @@ fun <T> MorphingBottomBar(
     onItemSelected: (T, Int) -> Unit = { _, _ -> },
     onItemHover: (T, Int, Boolean) -> Unit = { _, _, _ -> },
     onExpandedChange: (Boolean) -> Unit = {},
-    iconContent: @Composable BoxScope.(T, MorphingBarItemVisualState) -> Unit,
+    iconContent: @Composable BoxScope.(T, ExpandableBarItemVisualState) -> Unit,
     panelContent: @Composable ColumnScope.(T, Int) -> Unit,
 ) {
     if (items.isEmpty()) return
 
-    val selectedIndex = normalizedMorphingBarIndex(state.selectedIndex, items.size)
+    val selectedIndex = normalizedExpandableBarIndex(state.selectedIndex, items.size)
     val expanded = state.isExpanded && selectedIndex != null
     val expandedWidth = selectedIndex?.let { panelWidth(items[it], it) }
     val animatedExpandedWidth by animateDpAsState(
@@ -159,7 +159,7 @@ fun <T> MorphingBottomBar(
                         modifier = if (expanded) Modifier.weight(1f) else Modifier,
                         contentAlignment = Alignment.Center,
                     ) {
-                        MorphingBottomBarItem(
+                        ExpandableBottomBarItem(
                             item = item,
                             index = index,
                             label = label(item),
@@ -185,17 +185,17 @@ fun <T> MorphingBottomBar(
 }
 
 @Composable
-private fun <T> MorphingBottomBarItem(
+private fun <T> ExpandableBottomBarItem(
     item: T,
     index: Int,
     label: String,
     selected: Boolean,
     expanded: Boolean,
-    state: MorphingBarState,
-    config: MorphingBarConfig,
+    state: ExpandableBarState,
+    config: ExpandableBarConfig,
     onClick: () -> Unit,
     onItemHover: (T, Int, Boolean) -> Unit,
-    iconContent: @Composable BoxScope.(T, MorphingBarItemVisualState) -> Unit,
+    iconContent: @Composable BoxScope.(T, ExpandableBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -247,7 +247,7 @@ private fun <T> MorphingBottomBarItem(
             .padding(horizontal = config.itemHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val visualState = MorphingBarItemVisualState(
+        val visualState = ExpandableBarItemVisualState(
             selected = selected,
             hovered = hovered,
             expanded = expanded,

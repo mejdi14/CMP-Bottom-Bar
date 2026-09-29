@@ -1,4 +1,4 @@
-package org.mejdi14.morphing.bottombar
+package org.mejdi14.expandable.bottombar
 
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
@@ -8,10 +8,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class MorphingBarTest {
+class ExpandableBarTest {
     @Test
     fun selectingAnItemExpandsItsPanel() {
-        val state = MorphingBarState()
+        val state = ExpandableBarState()
 
         state.select(2)
 
@@ -21,7 +21,7 @@ class MorphingBarTest {
 
     @Test
     fun togglingTheSelectedItemCollapsesThePanel() {
-        val state = MorphingBarState(initialSelectedIndex = 1, initiallyExpanded = true)
+        val state = ExpandableBarState(initialSelectedIndex = 1, initiallyExpanded = true)
 
         state.toggle(1)
 
@@ -31,7 +31,7 @@ class MorphingBarTest {
 
     @Test
     fun togglingAnotherItemSwitchesWithoutCollapsing() {
-        val state = MorphingBarState(initialSelectedIndex = 1, initiallyExpanded = true)
+        val state = ExpandableBarState(initialSelectedIndex = 1, initiallyExpanded = true)
 
         state.toggle(3)
 
@@ -41,16 +41,16 @@ class MorphingBarTest {
 
     @Test
     fun invalidSelectionIsNotRendered() {
-        assertNull(normalizedMorphingBarIndex(index = 5, itemCount = 5))
+        assertNull(normalizedExpandableBarIndex(index = 5, itemCount = 5))
     }
 
     @Test
     fun invalidDimensionsAreRejected() {
         assertFailsWith<IllegalArgumentException> {
-            MorphingBarConfig(itemHeight = 20.dp, iconSize = 24.dp)
+            ExpandableBarConfig(itemHeight = 20.dp, iconSize = 24.dp)
         }
         assertFailsWith<IllegalArgumentException> {
-            MorphingBarConfig(panelWidth = 0.dp)
+            ExpandableBarConfig(panelWidth = 0.dp)
         }
     }
 }

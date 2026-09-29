@@ -1,4 +1,4 @@
-package org.mejdi14.morphing.bottombar
+package org.mejdi14.expandable.bottombar
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 @Stable
-class MorphingBarState(
+class ExpandableBarState(
     initialSelectedIndex: Int? = null,
     initiallyExpanded: Boolean = false,
 ) {
@@ -49,12 +49,12 @@ class MorphingBarState(
 }
 
 @Composable
-fun rememberMorphingBarState(
+fun rememberExpandableBarState(
     initialSelectedIndex: Int? = null,
     initiallyExpanded: Boolean = false,
-): MorphingBarState = remember(initialSelectedIndex, initiallyExpanded) {
-    MorphingBarState(initialSelectedIndex, initiallyExpanded)
+): ExpandableBarState = remember(initialSelectedIndex, initiallyExpanded) {
+    ExpandableBarState(initialSelectedIndex, initiallyExpanded)
 }
 
-internal fun normalizedMorphingBarIndex(index: Int?, itemCount: Int): Int? =
+internal fun normalizedExpandableBarIndex(index: Int?, itemCount: Int): Int? =
     index?.takeIf { it in 0 until itemCount }

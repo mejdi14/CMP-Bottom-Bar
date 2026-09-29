@@ -51,7 +51,6 @@ import org.mejdi14.project.demo.ExpandableDemo
 import org.mejdi14.project.demo.FigmaDemo
 import org.mejdi14.project.demo.GooeyDemo
 import org.mejdi14.project.demo.GalleryDemo
-import org.mejdi14.project.demo.MorphingDemo
 import org.mejdi14.project.demo.TinyGlideDemo
 
 @Composable
@@ -363,7 +362,6 @@ private fun DemoDetail(
                 DemoDestination.Expandable -> ExpandableDemo(Modifier.fillMaxSize())
                 DemoDestination.Gooey -> GooeyDemo(Modifier.fillMaxSize())
                 DemoDestination.Figma -> FigmaDemo(Modifier.fillMaxSize())
-                DemoDestination.Morphing -> MorphingDemo(Modifier.fillMaxSize())
                 DemoDestination.Gallery -> GalleryDemo(Modifier.fillMaxSize())
             }
         }
@@ -396,9 +394,9 @@ private enum class DemoDestination(
     ),
     Expandable(
         title = "Expandable",
-        mood = "LAYERED · GROWING",
-        description = "A stacked navigation bar with synchronized selection.",
-        hint = "Configure the rows, then select an icon.",
+        mood = "CONTEXTUAL · TRANSFORMING",
+        description = "A compact toolbar that unfolds into a different control panel for every tool.",
+        hint = "Select a tool, switch panels, and try every live control.",
     ),
     Gooey(
         title = "Gooey",
@@ -411,12 +409,6 @@ private enum class DemoDestination(
         mood = "TOOLS · PRECISE",
         description = "A compact grouped toolbar inspired by Figma.",
         hint = "Select a tool or mode, then try the light and dark palettes.",
-    ),
-    Morphing(
-        title = "Morphing Control Dock",
-        mood = "CONTEXTUAL · TRANSFORMING",
-        description = "A compact toolbar that unfolds into a different control panel for every tool.",
-        hint = "Select a tool, switch panels, and try every live control.",
     ),
     Gallery(
         title = "Gallery Spotlight",

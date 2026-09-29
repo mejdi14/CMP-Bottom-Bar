@@ -1,8 +1,8 @@
-package org.mejdi14.morphing.bottombar
+package org.mejdi14.expandable.bottombar
 
 import androidx.compose.ui.graphics.Color
 
-data class MorphingBarItemVisualState(
+data class ExpandableBarItemVisualState(
     val selected: Boolean,
     val hovered: Boolean,
     val expanded: Boolean,

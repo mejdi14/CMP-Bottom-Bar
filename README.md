@@ -10,11 +10,10 @@ CMP Bottom Bar is a Compose Multiplatform library containing a shared bottom-bar
 | `basicBottomBar` | Horizontal and vertical basic bottom bars |
 | `tinyGlideBottomBar` | Animated bar with expandable sub-items |
 | `aztopiaBottomBar` | Animated circular Aztopia style |
-| `expandableBottomBar` | Expandable bottom-bar experiment |
+| `expandableBottomBar` | Contextual control dock that expands from compact navigation into tool panels |
 | `gooeyBottomBar` | Gooey/blurred bottom-bar experiment |
 | `figmaBottomBar` | Compact grouped toolbar inspired by Figma |
 | `galleryBottomBar` | Scrollable artwork dock with an expanding selected item |
-| `morphingBottomBar` | Contextual control dock that morphs between compact navigation and tool panels |
 | `composeApp` | Multiplatform demo application |
 | `iosApp` | SwiftUI host for the iOS demo |
 
@@ -91,14 +90,14 @@ implementation("io.github.mejdi14:cmp-bottombar-aztopia:0.4.3")
 
 The `figmaBottomBar` style is independently implemented and inspired by the toolbar interface of [Figma](https://www.figma.com/). Figma is a trademark of Figma, Inc. This project is not affiliated with or endorsed by Figma.
 
-## Morphing control dock API
+## Expandable control dock API
 
-The morphing style keeps navigation and contextual controls in one animated surface. Consumers provide the item labels, icons, and panel content while the library handles selection, expansion, hover state, panel switching, visibility, and animated sizing.
+The expandable style keeps navigation and contextual controls in one animated surface. Consumers provide the item labels, icons, and panel content while the library handles selection, expansion, hover state, panel switching, visibility, and animated sizing.
 
 ```kotlin
-val state = rememberMorphingBarState()
+val state = rememberExpandableBarState()
 
-MorphingBottomBar(
+ExpandableBottomBar(
     items = tools,
     state = state,
     label = Tool::label,
