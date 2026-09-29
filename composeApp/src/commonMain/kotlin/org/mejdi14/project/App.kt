@@ -51,6 +51,7 @@ import org.mejdi14.project.demo.ExpandableDemo
 import org.mejdi14.project.demo.FigmaDemo
 import org.mejdi14.project.demo.GooeyDemo
 import org.mejdi14.project.demo.GalleryDemo
+import org.mejdi14.project.demo.RevealDemo
 import org.mejdi14.project.demo.TinyGlideDemo
 
 @Composable
@@ -191,7 +192,7 @@ private fun CatalogHeader(compact: Boolean) {
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "Eight bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
+            text = "Nine bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .widthIn(max = 620.dp),
@@ -363,6 +364,7 @@ private fun DemoDetail(
                 DemoDestination.Gooey -> GooeyDemo(Modifier.fillMaxSize())
                 DemoDestination.Figma -> FigmaDemo(Modifier.fillMaxSize())
                 DemoDestination.Gallery -> GalleryDemo(Modifier.fillMaxSize())
+                DemoDestination.Reveal -> RevealDemo(Modifier.fillMaxSize())
             }
         }
     }
@@ -415,6 +417,12 @@ private enum class DemoDestination(
         mood = "EDITORIAL · FOCUSED",
         description = "A scrollable artwork dock that lifts and frames the current selection.",
         hint = "Choose a thumbnail and watch the dock recenter around it.",
+    ),
+    Reveal(
+        title = "Reveal",
+        mood = "RESPONSIVE · DISCLOSING",
+        description = "A compact command dock that stretches to reveal labels on hover or tap.",
+        hint = "Move across the icons to reveal each destination.",
     ),
 }
 

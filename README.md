@@ -14,6 +14,7 @@ CMP Bottom Bar is a Compose Multiplatform library containing a shared bottom-bar
 | `gooeyBottomBar` | Gooey/blurred bottom-bar experiment |
 | `figmaBottomBar` | Compact grouped toolbar inspired by Figma |
 | `galleryBottomBar` | Scrollable artwork dock with an expanding selected item |
+| `revealBottomBar` | Compact command dock that expands icons into labels |
 | `composeApp` | Multiplatform demo application |
 | `iosApp` | SwiftUI host for the iOS demo |
 
@@ -113,6 +114,23 @@ ExpandableBottomBar(
 ## Demo artwork attribution
 
 The Gallery Spotlight demo uses the [Lorelei avatar style](https://www.dicebear.com/styles/lorelei/) by Lisa Wischofsky through DiceBear. Lorelei is licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Reveal bar API
+
+The Reveal style keeps the group centered while the hovered or selected item expands. Hover is transient for desktop and web, while tap selection keeps the same interaction available on touch devices.
+
+```kotlin
+val state = rememberRevealBarState()
+
+RevealBottomBar(
+    items = destinations,
+    state = state,
+    label = Destination::label,
+    hasBadge = { _, index -> index == 0 },
+) { destination, visualState ->
+    DestinationIcon(destination, visualState.contentColor)
+}
+```
 
 ## Build the project
 
