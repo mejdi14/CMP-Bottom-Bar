@@ -15,6 +15,7 @@ CMP Bottom Bar is a Compose Multiplatform library containing a shared bottom-bar
 | `figmaBottomBar` | Compact grouped toolbar inspired by Figma |
 | `galleryBottomBar` | Scrollable artwork dock with an expanding selected item |
 | `revealBottomBar` | Compact command dock that expands icons into labels |
+| `glassBottomBar` | Translucent text navigation with chromatic hover states |
 | `composeApp` | Multiplatform demo application |
 | `iosApp` | SwiftUI host for the iOS demo |
 
@@ -129,6 +130,23 @@ RevealBottomBar(
     hasBadge = { _, index -> index == 0 },
 ) { destination, visualState ->
     DestinationIcon(destination, visualState.contentColor)
+}
+```
+
+## Glass bar API
+
+The Glass style combines a centered translucent capsule, per-item accent palettes, a selected pill, and animated hover indicators. Consumers provide the item content and can independently style every destination.
+
+```kotlin
+val state = rememberGlassBarState(initialSelectedIndex = 0)
+
+GlassBottomBar(
+    items = destinations,
+    state = state,
+    label = Destination::label,
+    colors = { destination, _ -> destination.glassColors },
+) { destination, visualState ->
+    Text(destination.label, color = visualState.contentColor)
 }
 ```
 

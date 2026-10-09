@@ -68,6 +68,7 @@ kotlin {
             implementation(project(":figmaBottomBar"))
             implementation(project(":galleryBottomBar"))
             implementation(project(":revealBottomBar"))
+            implementation(project(":glassBottomBar"))
             implementation(libs.kermit)
         }
         desktopMain.dependencies {

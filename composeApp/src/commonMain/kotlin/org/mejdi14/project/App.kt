@@ -51,6 +51,7 @@ import org.mejdi14.project.demo.ExpandableDemo
 import org.mejdi14.project.demo.FigmaDemo
 import org.mejdi14.project.demo.GooeyDemo
 import org.mejdi14.project.demo.GalleryDemo
+import org.mejdi14.project.demo.GlassDemo
 import org.mejdi14.project.demo.RevealDemo
 import org.mejdi14.project.demo.TinyGlideDemo
 
@@ -192,7 +193,7 @@ private fun CatalogHeader(compact: Boolean) {
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "Nine bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
+            text = "Ten bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .widthIn(max = 620.dp),
@@ -365,6 +366,7 @@ private fun DemoDetail(
                 DemoDestination.Figma -> FigmaDemo(Modifier.fillMaxSize())
                 DemoDestination.Gallery -> GalleryDemo(Modifier.fillMaxSize())
                 DemoDestination.Reveal -> RevealDemo(Modifier.fillMaxSize())
+                DemoDestination.Glass -> GlassDemo(Modifier.fillMaxSize())
             }
         }
     }
@@ -423,6 +425,12 @@ private enum class DemoDestination(
         mood = "RESPONSIVE · DISCLOSING",
         description = "A compact command dock that stretches to reveal labels on hover or tap.",
         hint = "Move across the icons to reveal each destination.",
+    ),
+    Glass(
+        title = "Chromatic Glass",
+        mood = "TRANSLUCENT · ATMOSPHERIC",
+        description = "A centered glass capsule with chromatic hover states and a precise active marker.",
+        hint = "Hover across the destinations to reveal their individual color worlds.",
     ),
 }
 
