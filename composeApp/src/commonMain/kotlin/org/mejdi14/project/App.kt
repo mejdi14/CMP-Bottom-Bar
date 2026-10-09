@@ -52,6 +52,7 @@ import org.mejdi14.project.demo.FigmaDemo
 import org.mejdi14.project.demo.GooeyDemo
 import org.mejdi14.project.demo.GalleryDemo
 import org.mejdi14.project.demo.GlassDemo
+import org.mejdi14.project.demo.MagnifyingDemo
 import org.mejdi14.project.demo.RevealDemo
 import org.mejdi14.project.demo.TinyGlideDemo
 
@@ -193,7 +194,7 @@ private fun CatalogHeader(compact: Boolean) {
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "Ten bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
+            text = "Eleven bottom-bar studies, each with its own rhythm. Open one, tune it, and make it yours.",
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .widthIn(max = 620.dp),
@@ -367,6 +368,7 @@ private fun DemoDetail(
                 DemoDestination.Gallery -> GalleryDemo(Modifier.fillMaxSize())
                 DemoDestination.Reveal -> RevealDemo(Modifier.fillMaxSize())
                 DemoDestination.Glass -> GlassDemo(Modifier.fillMaxSize())
+                DemoDestination.Magnifying -> MagnifyingDemo(Modifier.fillMaxSize())
             }
         }
     }
@@ -431,6 +433,12 @@ private enum class DemoDestination(
         mood = "TRANSLUCENT · ATMOSPHERIC",
         description = "A centered glass capsule with chromatic hover states and a precise active marker.",
         hint = "Hover across the destinations to reveal their individual color worlds.",
+    ),
+    Magnifying(
+        title = "Magnetic Dock",
+        mood = "TACTILE · RESPONSIVE",
+        description = "A cursor-reactive dock whose neighboring tiles rise and expand together.",
+        hint = "Move across the dock, launch a tile, and watch the surrounding motion follow.",
     ),
 }
 

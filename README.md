@@ -16,6 +16,7 @@ CMP Bottom Bar is a Compose Multiplatform library containing a shared bottom-bar
 | `galleryBottomBar` | Scrollable artwork dock with an expanding selected item |
 | `revealBottomBar` | Compact command dock that expands icons into labels |
 | `glassBottomBar` | Translucent text navigation with chromatic hover states |
+| `magnifyingBottomBar` | Cursor-reactive dock with cosine magnification and launch feedback |
 | `composeApp` | Multiplatform demo application |
 | `iosApp` | SwiftUI host for the iOS demo |
 
@@ -147,6 +148,21 @@ GlassBottomBar(
     colors = { destination, _ -> destination.glassColors },
 ) { destination, visualState ->
     Text(destination.label, color = visualState.contentColor)
+}
+```
+
+## Magnifying bar API
+
+The Magnifying style uses a cosine influence curve so the focused item and its neighbors grow smoothly without overlapping. Items stay anchored to the bottom edge, and consumers control their visuals, open state, and interaction callbacks.
+
+```kotlin
+MagnifyingBottomBar(
+    items = destinations,
+    label = Destination::label,
+    isOpen = { destination, _ -> destination in openDestinations },
+    onItemClick = { destination, _ -> launch(destination) },
+) { destination, visualState ->
+    DestinationTile(destination, visualState)
 }
 ```
 

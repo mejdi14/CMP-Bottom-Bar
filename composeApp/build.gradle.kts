@@ -69,6 +69,7 @@ kotlin {
             implementation(project(":galleryBottomBar"))
             implementation(project(":revealBottomBar"))
             implementation(project(":glassBottomBar"))
+            implementation(project(":magnifyingBottomBar"))
             implementation(libs.kermit)
         }
         desktopMain.dependencies {
