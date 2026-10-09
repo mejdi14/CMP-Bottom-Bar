@@ -26,12 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +44,6 @@ import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 import kotlin.math.PI
 import kotlin.math.cos
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun <T> MagnifyingBottomBar(
     items: List<T>,
@@ -123,13 +119,13 @@ fun <T> MagnifyingBottomBar(
             modifier = Modifier
                 .width(contentWidth)
                 .height(layoutHeight)
-                .onPointerEvent(PointerEventType.Move) { event ->
-                    pointerX = event.changes.firstOrNull()?.position?.x
-                }
-                .onPointerEvent(PointerEventType.Exit) {
-                    pointerX = null
-                    state.magnifiedIndex = null
-                },
+                .magnifyingPointerInput(
+                    onMove = { x -> pointerX = x },
+                    onExit = {
+                        pointerX = null
+                        state.magnifiedIndex = null
+                    },
+                ),
         ) {
             Box(
                 modifier = Modifier
