@@ -435,10 +435,10 @@ private enum class DemoDestination(
         hint = "Hover across the destinations to reveal their individual color worlds.",
     ),
     Magnifying(
-        title = "Magnetic Dock",
-        mood = "TACTILE · RESPONSIVE",
-        description = "A cursor-reactive dock whose neighboring tiles rise and expand together.",
-        hint = "Move across the dock, launch a tile, and watch the surrounding motion follow.",
+        title = "macOS Dock",
+        mood = "DESKTOP · MAGNETIC",
+        description = "A macOS-style application dock with fluid neighboring magnification.",
+        hint = "Move across the app icons, then click one to toggle its running indicator.",
     ),
 }
 
