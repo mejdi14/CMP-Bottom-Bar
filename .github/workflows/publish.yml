@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Validate untrusted tag text before passing the version to Gradle.
       - name: Validate release tag
@@ -39,10 +41,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Test, check ABI and build demo targets
+      - name: Test, check enabled Kotlin ABIs and build demo targets
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: >-
-          ./gradlew desktopTest :tinyGlideBottomBar:checkKotlinAbi
-          :composeApp:assembleDebug :composeApp:lintDebug :composeApp:compileKotlinWasmJs
+          ./gradlew -PVERSION_NAME="$RELEASE_VERSION" desktopTest checkKotlinAbi
+          :composeApp:assembleDebug lintDebug :composeApp:compileKotlinWasmJs
           :composeApp:compileKotlinIosArm64 :composeApp:compileKotlinIosSimulatorArm64
           :composeApp:linkDebugFrameworkIosArm64 :composeApp:linkDebugFrameworkIosSimulatorArm64
           --stacktrace

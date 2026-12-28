@@ -7,10 +7,17 @@ python3 -m unittest discover -s scripts -p 'test_release_version.py'
 scripts/validate-distribution.sh 0.5.0-rc.1
 ```
 
-The script publishes **only core, basic, tinyGlide and aztopia** into
-`build/release-validation-repo`, checks all 24 root/desktop/Android/Wasm/iOS
-POMs and Gradle metadata, sources and javadoc jars, and compiles four isolated
-consumers for each target. Each consumer depends on exactly one published Maven
+The script publishes **only core, basic, tinyGlide and aztopia** into a fresh
+temporary repository under `build/release-validation-repo`. It removes that
+directory on exit. Each run checks all 24 root/desktop/Android/Wasm/iOS POMs,
+Gradle variants and target links, binaries, sources and javadoc jars.
+Dependency checks cover public API and implementation scopes, including
+TinyGlide animation and the matching core version for each style. Common
+POMs use runtime scope and native POMs combine dependencies in compile scope.
+Validation stays active even under Python optimization.
+
+The script recompiles four isolated consumers for each target without
+reusing build cache results. Each consumer depends on exactly one published Maven
 coordinate. Exclusive repository content prevents fallback to Central for this
 library group; there are no project or explicit Compose/core dependencies.
 The root visibility lambda and TinyGlide transition functions exercise animation
@@ -25,7 +32,7 @@ repositories are needed for third-party dependencies.
 
 `.github/workflows/publish.yml` validates a `vMAJOR.MINOR.PATCH` tag (optionally a
 SemVer prerelease such as `-rc.1`, without snapshots or build metadata). It runs
-all desktop tests, TinyGlide ABI validation, demo Android/Wasm/both iOS
+all desktop tests, enabled Kotlin ABI checks, demo Android/Wasm/both iOS
 compilations and debug frameworks, local distribution sanity and isolated
 consumer compilations. It uses no secrets and publishes only into the build
 directory. The web tag workflow only builds the Wasm distribution.
@@ -36,20 +43,14 @@ pin in `gradle.properties`: AGP 8.13.2's bundled Kotlin 2.2 reader emits metadat
 errors for the pinned Kotlin 2.4 compiler even when lint exits successfully.
 The lint-only override is supported by the
 [Android Compose lint documentation](https://developer.android.com/develop/ui/compose/tooling/lint).
-It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI runs
-`:composeApp:lintDebug`, including dependency library analysis. Lint 9.5.1 was
+It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI selects
+`lintDebug` across the demo and libraries. Lint 9.5.1 was
 also evaluated but skipped two upstream Lifecycle checks; 9.1.1 reports neither
 metadata errors nor skipped checks on this source tree.
 
-The existing Gradle Central Portal configuration is retained for a future,
-explicit owner CLI release. This is separate from CI and local validation.
-Never place credentials in this checkout or command-line arguments.
-
-The four explicit `publishToMavenCentral` tasks stage the signed deployment for
-manual release in Central Portal. Experimental styles are excluded. Normal
-unsigned local builds remain available. Direct Central invocations also require
-a release version, `RELEASE_SIGNING_ENABLED=true` and Portal token properties;
-Gradle signing fails if no usable GPG key is available.
+See the [maintainer release guide](../../RELEASING.md) for the single owner
+staging command, credentials and manual Portal review. Local validation uses
+`--dry-run` for that task. It does not exercise signing or authenticate to Central.
 
 The DSL and task behavior are verified against the **pinned 0.35.0 source**:
 
