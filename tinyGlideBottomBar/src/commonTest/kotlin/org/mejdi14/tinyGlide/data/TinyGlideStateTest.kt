@@ -222,6 +222,23 @@ class TinyGlideStateTest {
     }
 
     @Test
+    fun disabledAndRemovedProgrammaticTargetsLeaveSelectionAndExpansionUntouched() {
+        val events = mutableListOf<String>()
+        val enabled = item("enabled")
+        val disabled = item("disabled").let { it.copy(interaction = it.interaction.copy(enabled = false)) }
+        val state = TinyGlideState(initialSelectedKey = enabled.key)
+        state.attach(listOf(enabled, disabled), actionListener = listener(events)) {}
+        state.select(1)
+        state.expand(disabled.key)
+        state.attach(listOf(enabled)) {}
+        state.select(disabled.key)
+        state.expand(1)
+        assertSame(enabled, state.selectedItem)
+        assertSame(enabled, state.expandedItem)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
     fun duplicateSiblingKeysAreRejected() {
         val state = TinyGlideState()
 

@@ -253,12 +253,14 @@ class TinyGlideState(
         return child to TinyGlideItemPosition(parentIndex, childIndex)
     }
 
+    /** Selects and expands an enabled parent. Invalid or disabled targets are ignored. */
     fun select(index: Int) {
-        val item = items.getOrNull(index) ?: return
+        val item = items.getOrNull(index)?.takeIf { it.interaction.enabled } ?: return
         updateSelection(item, index)
         updateExpandedItem(item, index)
     }
 
+    /** Selects the enabled parent with this key in the attached list. */
     fun select(key: String) {
         findIndex(key)?.let(::select)
     }
@@ -269,11 +271,13 @@ class TinyGlideState(
         updateExpandedItem(null, null)
     }
 
+    /** Expands an enabled parent without changing the selection. */
     fun expand(index: Int) {
-        val item = items.getOrNull(index) ?: return
+        val item = items.getOrNull(index)?.takeIf { it.interaction.enabled } ?: return
         updateExpandedItem(item, index)
     }
 
+    /** Expands the enabled parent with this key in the attached list. */
     fun expand(key: String) {
         findIndex(key)?.let(::expand)
     }
@@ -361,6 +365,7 @@ class TinyGlideState(
         }
     }
 
+    /** Clears transient input, expansion and selection, then reports the previous selection. */
     fun dismiss() {
         hoverExitJob = null
         val dismissedItem = selectedItemState.value
