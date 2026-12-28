@@ -1,0 +1,198 @@
+public final class org/mejdi14/aztopia/bottombar/AztopiaBottomBarKt {
+	public static final fun AztopiaBottomBar (Ljava/util/List;Lorg/mejdi14/aztopia/data/AztopiaAnimatedComposable;Landroidx/compose/ui/Modifier;Lorg/mejdi14/aztopia/listeners/AztopiaActionListener;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Lorg/mejdi14/aztopia/data/AztopiaState;Lorg/mejdi14/aztopia/data/AztopiaBarStyle;ZLorg/mejdi14/aztopia/data/AztopiaActionLabels;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class org/mejdi14/aztopia/bottombar/HoverAction_desktopKt {
+	public static final fun hoverEffect (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaActionLabels {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/mejdi14/aztopia/data/AztopiaActionLabels;
+	public static synthetic fun copy$default (Lorg/mejdi14/aztopia/data/AztopiaActionLabels;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lorg/mejdi14/aztopia/data/AztopiaActionLabels;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCollapse ()Ljava/lang/String;
+	public final fun getCollapsed ()Ljava/lang/String;
+	public final fun getExpand ()Ljava/lang/String;
+	public final fun getExpanded ()Ljava/lang/String;
+	public final fun getFirst ()Ljava/lang/String;
+	public final fun getSecond ()Ljava/lang/String;
+	public final fun getThird ()Ljava/lang/String;
+	public final fun getToggle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaAnimatedCircle {
+	public static final field $stable I
+	public synthetic fun <init> (JLorg/mejdi14/core/bottombar/data/BottomBarIcon;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLorg/mejdi14/core/bottombar/data/BottomBarIcon;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2 ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public final fun component3 ()Z
+	public final fun copy-ek8zF_U (JLorg/mejdi14/core/bottombar/data/BottomBarIcon;Z)Lorg/mejdi14/aztopia/data/AztopiaAnimatedCircle;
+	public static synthetic fun copy-ek8zF_U$default (Lorg/mejdi14/aztopia/data/AztopiaAnimatedCircle;JLorg/mejdi14/core/bottombar/data/BottomBarIcon;ZILjava/lang/Object;)Lorg/mejdi14/aztopia/data/AztopiaAnimatedCircle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackgroundColor-0d7_KjU ()J
+	public final fun getEnabled ()Z
+	public final fun getIcon ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaAnimatedComposable {
+	public static final field $stable I
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJLorg/mejdi14/aztopia/helper/AztopiaTrio;FIFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJLorg/mejdi14/aztopia/helper/AztopiaTrio;FIFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public final fun component2-D9Ej5fM ()F
+	public final fun component3-0d7_KjU ()J
+	public final fun component4 ()Lorg/mejdi14/aztopia/helper/AztopiaTrio;
+	public final fun component5-D9Ej5fM ()F
+	public final fun component6 ()I
+	public final fun component7-D9Ej5fM ()F
+	public final fun component8 ()Z
+	public final fun copy-DRHVT6U (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJLorg/mejdi14/aztopia/helper/AztopiaTrio;FIFZ)Lorg/mejdi14/aztopia/data/AztopiaAnimatedComposable;
+	public static synthetic fun copy-DRHVT6U$default (Lorg/mejdi14/aztopia/data/AztopiaAnimatedComposable;Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJLorg/mejdi14/aztopia/helper/AztopiaTrio;FIFZILjava/lang/Object;)Lorg/mejdi14/aztopia/data/AztopiaAnimatedComposable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimatedCircleItems ()Lorg/mejdi14/aztopia/helper/AztopiaTrio;
+	public final fun getBackgroundColor-0d7_KjU ()J
+	public final fun getCircularMovementRadius-D9Ej5fM ()F
+	public final fun getEnabled ()Z
+	public final fun getIcon ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public final fun getItemsOffsetOverlayFriction ()I
+	public final fun getSize-D9Ej5fM ()F
+	public final fun getSizeDifference-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaBarStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLandroidx/compose/ui/graphics/Shape;FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLandroidx/compose/ui/graphics/Shape;FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun component3-D9Ej5fM ()F
+	public final fun component4-D9Ej5fM ()F
+	public final fun copy-8DiM2jg (JLandroidx/compose/ui/graphics/Shape;FF)Lorg/mejdi14/aztopia/data/AztopiaBarStyle;
+	public static synthetic fun copy-8DiM2jg$default (Lorg/mejdi14/aztopia/data/AztopiaBarStyle;JLandroidx/compose/ui/graphics/Shape;FFILjava/lang/Object;)Lorg/mejdi14/aztopia/data/AztopiaBarStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionGap-D9Ej5fM ()F
+	public final fun getBackgroundColor-0d7_KjU ()J
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaItem : org/mejdi14/core/bottombar/data/BottomBarItem {
+	public static final field $stable I
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLjava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLjava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public final fun component10 ()Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component2-D9Ej5fM ()F
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun component6 ()Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public final fun component7-D9Ej5fM ()F
+	public final fun component8 ()F
+	public final fun component9-D9Ej5fM ()F
+	public final fun copy-Twgwzug (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;)Lorg/mejdi14/aztopia/data/AztopiaItem;
+	public static synthetic fun copy-Twgwzug$default (Lorg/mejdi14/aztopia/data/AztopiaItem;Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;FFFLorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;ILjava/lang/Object;)Lorg/mejdi14/aztopia/data/AztopiaItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBackgroundColor-0d7_KjU ()J
+	public fun getIcon ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public fun getInteraction ()Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public final fun getItemSeparationSpace-D9Ej5fM ()F
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getOnClick ()Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;
+	public final fun getOnSelectItemSizeChangeFriction ()F
+	public final fun getRadius-D9Ej5fM ()F
+	public fun getSelectedBackgroundColor-0d7_KjU ()J
+	public fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public fun getSize-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaState {
+	public static final field $stable I
+	public static final field Companion Lorg/mejdi14/aztopia/data/AztopiaState$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Integer;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clearSelection ()V
+	public final fun collapse ()V
+	public final fun expand ()V
+	public final fun getSelectedIndex ()Ljava/lang/Integer;
+	public final fun getSelectedKey ()Ljava/lang/String;
+	public final fun isExpanded ()Z
+	public final fun select (I)V
+	public final fun select (Ljava/lang/String;)V
+	public final fun toggle ()V
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaState$Companion {
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class org/mejdi14/aztopia/data/AztopiaStateKt {
+	public static final fun rememberAztopiaState (Ljava/lang/Integer;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)Lorg/mejdi14/aztopia/data/AztopiaState;
+}
+
+public final class org/mejdi14/aztopia/enum/AnimationType : java/lang/Enum {
+	public static final field FADE Lorg/mejdi14/aztopia/enum/AnimationType;
+	public static final field SCALE Lorg/mejdi14/aztopia/enum/AnimationType;
+	public static final field SLIDE Lorg/mejdi14/aztopia/enum/AnimationType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/aztopia/enum/AnimationType;
+	public static fun values ()[Lorg/mejdi14/aztopia/enum/AnimationType;
+}
+
+public final class org/mejdi14/aztopia/helper/AztopiaTrio {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun component3 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lorg/mejdi14/aztopia/helper/AztopiaTrio;
+	public static synthetic fun copy$default (Lorg/mejdi14/aztopia/helper/AztopiaTrio;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lorg/mejdi14/aztopia/helper/AztopiaTrio;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirst ()Ljava/lang/Object;
+	public final fun getSecond ()Ljava/lang/Object;
+	public final fun getThird ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class org/mejdi14/aztopia/listeners/AztopiaActionListener : org/mejdi14/core/bottombar/listener/BottomBarClickListener {
+	public abstract fun onAnimatedCircularItemClickListener (I)V
+}
+
+public abstract interface class org/mejdi14/aztopia/listeners/AztopiaAnimationListener {
+	public abstract fun onCloseDown ()V
+	public abstract fun onOpenUp ()V
+}
+
+public abstract interface class org/mejdi14/aztopia/listeners/HoverBehavior {
+	public abstract fun onHoverEnter (Lorg/mejdi14/aztopia/data/AztopiaItem;)V
+	public abstract fun onHoverExit (Lorg/mejdi14/aztopia/data/AztopiaItem;Lkotlinx/coroutines/CoroutineScope;Landroidx/compose/runtime/MutableState;)V
+}
+

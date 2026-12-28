@@ -1,0 +1,328 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.mejdi14:coreBottomBar>
+final enum class org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition : kotlin/Enum<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition> { // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition|null[0]
+    enum entry END // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.END|null[0]
+    enum entry START // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.START|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition> // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition> // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition.values|values#static(){}[0]
+}
+
+final enum class org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape : kotlin/Enum<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape> { // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape|null[0]
+    enum entry CIRCLE // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.CIRCLE|null[0]
+    enum entry DOT // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.DOT|null[0]
+    enum entry LINE // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.LINE|null[0]
+    enum entry SQUARE // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.SQUARE|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape> // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape> // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape.values|values#static(){}[0]
+}
+
+final enum class org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode : kotlin/Enum<org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode> { // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode|null[0]
+    enum entry NONE // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.NONE|null[0]
+    enum entry SELECT // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.SELECT|null[0]
+    enum entry TOGGLE // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.TOGGLE|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode> // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode> // org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode.values|values#static(){}[0]
+}
+
+final enum class org.mejdi14.core.bottombar.tooltip/TooltipSide : kotlin/Enum<org.mejdi14.core.bottombar.tooltip/TooltipSide> { // org.mejdi14.core.bottombar.tooltip/TooltipSide|null[0]
+    enum entry Above // org.mejdi14.core.bottombar.tooltip/TooltipSide.Above|null[0]
+    enum entry Below // org.mejdi14.core.bottombar.tooltip/TooltipSide.Below|null[0]
+    enum entry Left // org.mejdi14.core.bottombar.tooltip/TooltipSide.Left|null[0]
+    enum entry Right // org.mejdi14.core.bottombar.tooltip/TooltipSide.Right|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.tooltip/TooltipSide.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.tooltip/TooltipSide> // org.mejdi14.core.bottombar.tooltip/TooltipSide.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.tooltip/TooltipSide // org.mejdi14.core.bottombar.tooltip/TooltipSide.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.tooltip/TooltipSide> // org.mejdi14.core.bottombar.tooltip/TooltipSide.values|values#static(){}[0]
+}
+
+final enum class org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation : kotlin/Enum<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation> { // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation|null[0]
+    enum entry FADE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.FADE|null[0]
+    enum entry FADE_SLIDE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.FADE_SLIDE|null[0]
+    enum entry NONE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.NONE|null[0]
+    enum entry SCALE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.SCALE|null[0]
+    enum entry SCALE_SLIDE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.SCALE_SLIDE|null[0]
+    enum entry SLIDE // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.SLIDE|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation> // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation> // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation.values|values#static(){}[0]
+}
+
+final enum class org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection : kotlin/Enum<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection> { // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection|null[0]
+    enum entry DOWN // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.DOWN|null[0]
+    enum entry END // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.END|null[0]
+    enum entry START // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.START|null[0]
+    enum entry UP // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.UP|null[0]
+
+    final val entries // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection> // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection> // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection.values|values#static(){}[0]
+}
+
+abstract fun interface <#A: in kotlin/Any?> org.mejdi14.core.bottombar.listener/BottomBarClickListener { // org.mejdi14.core.bottombar.listener/BottomBarClickListener|null[0]
+    abstract fun onClick(#A, kotlin/Int?) // org.mejdi14.core.bottombar.listener/BottomBarClickListener.onClick|onClick(1:0;kotlin.Int?){}[0]
+}
+
+abstract fun interface <#A: in kotlin/Any?> org.mejdi14.core.bottombar.listener/BottomBarHoverListener { // org.mejdi14.core.bottombar.listener/BottomBarHoverListener|null[0]
+    abstract fun onHover(#A, kotlin/Boolean) // org.mejdi14.core.bottombar.listener/BottomBarHoverListener.onHover|onHover(1:0;kotlin.Boolean){}[0]
+}
+
+abstract interface org.mejdi14.core.bottombar.data/BottomBarItem { // org.mejdi14.core.bottombar.data/BottomBarItem|null[0]
+    abstract val icon // org.mejdi14.core.bottombar.data/BottomBarItem.icon|{}icon[0]
+        abstract fun <get-icon>(): org.mejdi14.core.bottombar.data/BottomBarIcon // org.mejdi14.core.bottombar.data/BottomBarItem.icon.<get-icon>|<get-icon>(){}[0]
+    open val backgroundColor // org.mejdi14.core.bottombar.data/BottomBarItem.backgroundColor|{}backgroundColor[0]
+        open fun <get-backgroundColor>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarItem.backgroundColor.<get-backgroundColor>|<get-backgroundColor>(){}[0]
+    open val interaction // org.mejdi14.core.bottombar.data/BottomBarItem.interaction|{}interaction[0]
+        open fun <get-interaction>(): org.mejdi14.core.bottombar.interaction/BottomBarInteraction // org.mejdi14.core.bottombar.data/BottomBarItem.interaction.<get-interaction>|<get-interaction>(){}[0]
+    open val selectedBackgroundColor // org.mejdi14.core.bottombar.data/BottomBarItem.selectedBackgroundColor|{}selectedBackgroundColor[0]
+        open fun <get-selectedBackgroundColor>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarItem.selectedBackgroundColor.<get-selectedBackgroundColor>|<get-selectedBackgroundColor>(){}[0]
+    open val shape // org.mejdi14.core.bottombar.data/BottomBarItem.shape|{}shape[0]
+        open fun <get-shape>(): androidx.compose.ui.graphics/Shape // org.mejdi14.core.bottombar.data/BottomBarItem.shape.<get-shape>|<get-shape>(){}[0]
+    open val size // org.mejdi14.core.bottombar.data/BottomBarItem.size|{}size[0]
+        open fun <get-size>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.data/BottomBarItem.size.<get-size>|<get-size>(){}[0]
+}
+
+final class <#A: out org.mejdi14.core.bottombar.data/BottomBarItem> org.mejdi14.core.bottombar.data/BottomBarItemGroup { // org.mejdi14.core.bottombar.data/BottomBarItemGroup|null[0]
+    constructor <init>(kotlin.collections/List<#A>, kotlin/String? = ...) // org.mejdi14.core.bottombar.data/BottomBarItemGroup.<init>|<init>(kotlin.collections.List<1:0>;kotlin.String?){}[0]
+
+    final val items // org.mejdi14.core.bottombar.data/BottomBarItemGroup.items|{}items[0]
+        final fun <get-items>(): kotlin.collections/List<#A> // org.mejdi14.core.bottombar.data/BottomBarItemGroup.items.<get-items>|<get-items>(){}[0]
+    final val key // org.mejdi14.core.bottombar.data/BottomBarItemGroup.key|{}key[0]
+        final fun <get-key>(): kotlin/String? // org.mejdi14.core.bottombar.data/BottomBarItemGroup.key.<get-key>|<get-key>(){}[0]
+
+    final fun component1(): kotlin.collections/List<#A> // org.mejdi14.core.bottombar.data/BottomBarItemGroup.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // org.mejdi14.core.bottombar.data/BottomBarItemGroup.component2|component2(){}[0]
+    final fun copy(kotlin.collections/List<#A> = ..., kotlin/String? = ...): org.mejdi14.core.bottombar.data/BottomBarItemGroup<#A> // org.mejdi14.core.bottombar.data/BottomBarItemGroup.copy|copy(kotlin.collections.List<1:0>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.data/BottomBarItemGroup.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.data/BottomBarItemGroup.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.data/BottomBarItemGroup.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.data/BottomBarIcon { // org.mejdi14.core.bottombar.data/BottomBarIcon|null[0]
+    constructor <init>(org.jetbrains.compose.resources/DrawableResource, org.jetbrains.compose.resources/DrawableResource = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., kotlin/String? = ..., androidx.compose.ui/Modifier = ..., androidx.compose.ui.unit/Dp = ...) // org.mejdi14.core.bottombar.data/BottomBarIcon.<init>|<init>(org.jetbrains.compose.resources.DrawableResource;org.jetbrains.compose.resources.DrawableResource;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;kotlin.String?;androidx.compose.ui.Modifier;androidx.compose.ui.unit.Dp){}[0]
+
+    final val contentDescription // org.mejdi14.core.bottombar.data/BottomBarIcon.contentDescription|{}contentDescription[0]
+        final fun <get-contentDescription>(): kotlin/String? // org.mejdi14.core.bottombar.data/BottomBarIcon.contentDescription.<get-contentDescription>|<get-contentDescription>(){}[0]
+    final val modifier // org.mejdi14.core.bottombar.data/BottomBarIcon.modifier|{}modifier[0]
+        final fun <get-modifier>(): androidx.compose.ui/Modifier // org.mejdi14.core.bottombar.data/BottomBarIcon.modifier.<get-modifier>|<get-modifier>(){}[0]
+    final val resource // org.mejdi14.core.bottombar.data/BottomBarIcon.resource|{}resource[0]
+        final fun <get-resource>(): org.jetbrains.compose.resources/DrawableResource // org.mejdi14.core.bottombar.data/BottomBarIcon.resource.<get-resource>|<get-resource>(){}[0]
+    final val selectedResource // org.mejdi14.core.bottombar.data/BottomBarIcon.selectedResource|{}selectedResource[0]
+        final fun <get-selectedResource>(): org.jetbrains.compose.resources/DrawableResource // org.mejdi14.core.bottombar.data/BottomBarIcon.selectedResource.<get-selectedResource>|<get-selectedResource>(){}[0]
+    final val selectedTint // org.mejdi14.core.bottombar.data/BottomBarIcon.selectedTint|{}selectedTint[0]
+        final fun <get-selectedTint>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarIcon.selectedTint.<get-selectedTint>|<get-selectedTint>(){}[0]
+    final val sizeReduction // org.mejdi14.core.bottombar.data/BottomBarIcon.sizeReduction|{}sizeReduction[0]
+        final fun <get-sizeReduction>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.data/BottomBarIcon.sizeReduction.<get-sizeReduction>|<get-sizeReduction>(){}[0]
+    final val tint // org.mejdi14.core.bottombar.data/BottomBarIcon.tint|{}tint[0]
+        final fun <get-tint>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarIcon.tint.<get-tint>|<get-tint>(){}[0]
+
+    final fun component1(): org.jetbrains.compose.resources/DrawableResource // org.mejdi14.core.bottombar.data/BottomBarIcon.component1|component1(){}[0]
+    final fun component2(): org.jetbrains.compose.resources/DrawableResource // org.mejdi14.core.bottombar.data/BottomBarIcon.component2|component2(){}[0]
+    final fun component3(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarIcon.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.data/BottomBarIcon.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // org.mejdi14.core.bottombar.data/BottomBarIcon.component5|component5(){}[0]
+    final fun component6(): androidx.compose.ui/Modifier // org.mejdi14.core.bottombar.data/BottomBarIcon.component6|component6(){}[0]
+    final fun component7(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.data/BottomBarIcon.component7|component7(){}[0]
+    final fun copy(org.jetbrains.compose.resources/DrawableResource = ..., org.jetbrains.compose.resources/DrawableResource = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., kotlin/String? = ..., androidx.compose.ui/Modifier = ..., androidx.compose.ui.unit/Dp = ...): org.mejdi14.core.bottombar.data/BottomBarIcon // org.mejdi14.core.bottombar.data/BottomBarIcon.copy|copy(org.jetbrains.compose.resources.DrawableResource;org.jetbrains.compose.resources.DrawableResource;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;kotlin.String?;androidx.compose.ui.Modifier;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.data/BottomBarIcon.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.data/BottomBarIcon.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.data/BottomBarIcon.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.dock/BottomBarDockStyle { // org.mejdi14.core.bottombar.dock/BottomBarDockStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color = ..., kotlin/Float = ..., kotlin/Float = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin/Float = ...) // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.<init>|<init>(androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
+
+    final val activeSlotAlpha // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotAlpha|{}activeSlotAlpha[0]
+        final fun <get-activeSlotAlpha>(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotAlpha.<get-activeSlotAlpha>|<get-activeSlotAlpha>(){}[0]
+    final val activeSlotBorderColor // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotBorderColor|{}activeSlotBorderColor[0]
+        final fun <get-activeSlotBorderColor>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotBorderColor.<get-activeSlotBorderColor>|<get-activeSlotBorderColor>(){}[0]
+    final val activeSlotBorderWidth // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotBorderWidth|{}activeSlotBorderWidth[0]
+        final fun <get-activeSlotBorderWidth>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.activeSlotBorderWidth.<get-activeSlotBorderWidth>|<get-activeSlotBorderWidth>(){}[0]
+    final val idleSlotAlpha // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.idleSlotAlpha|{}idleSlotAlpha[0]
+        final fun <get-idleSlotAlpha>(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.idleSlotAlpha.<get-idleSlotAlpha>|<get-idleSlotAlpha>(){}[0]
+    final val liftScale // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.liftScale|{}liftScale[0]
+        final fun <get-liftScale>(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.liftScale.<get-liftScale>|<get-liftScale>(){}[0]
+    final val slotColor // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.slotColor|{}slotColor[0]
+        final fun <get-slotColor>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.slotColor.<get-slotColor>|<get-slotColor>(){}[0]
+    final val snapDistance // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.snapDistance|{}snapDistance[0]
+        final fun <get-snapDistance>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.snapDistance.<get-snapDistance>|<get-snapDistance>(){}[0]
+
+    final fun component1(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component2|component2(){}[0]
+    final fun component3(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component4|component4(){}[0]
+    final fun component5(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component5|component5(){}[0]
+    final fun component6(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component6|component6(){}[0]
+    final fun component7(): kotlin/Float // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.component7|component7(){}[0]
+    final fun copy(androidx.compose.ui.graphics/Color = ..., kotlin/Float = ..., kotlin/Float = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin/Float = ...): org.mejdi14.core.bottombar.dock/BottomBarDockStyle // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.copy|copy(androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.dock/BottomBarDockStyle.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig { // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color = ..., org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape = ..., org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Shape = ...) // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.<init>|<init>(androidx.compose.ui.graphics.Color;org.mejdi14.core.bottombar.indicator.BottomBarIndicatorShape;org.mejdi14.core.bottombar.indicator.BottomBarIndicatorPosition;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Shape){}[0]
+
+    final val color // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.color.<get-color>|<get-color>(){}[0]
+    final val padding // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.padding|{}padding[0]
+        final fun <get-padding>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.padding.<get-padding>|<get-padding>(){}[0]
+    final val position // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.position|{}position[0]
+        final fun <get-position>(): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.position.<get-position>|<get-position>(){}[0]
+    final val shape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.shape|{}shape[0]
+        final fun <get-shape>(): androidx.compose.ui.graphics/Shape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.shape.<get-shape>|<get-shape>(){}[0]
+    final val shapeType // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.shapeType|{}shapeType[0]
+        final fun <get-shapeType>(): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.shapeType.<get-shapeType>|<get-shapeType>(){}[0]
+    final val thickness // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.thickness|{}thickness[0]
+        final fun <get-thickness>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.thickness.<get-thickness>|<get-thickness>(){}[0]
+
+    final fun component1(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component1|component1(){}[0]
+    final fun component2(): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component2|component2(){}[0]
+    final fun component3(): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component4|component4(){}[0]
+    final fun component5(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component5|component5(){}[0]
+    final fun component6(): androidx.compose.ui.graphics/Shape // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.component6|component6(){}[0]
+    final fun copy(androidx.compose.ui.graphics/Color = ..., org.mejdi14.core.bottombar.indicator/BottomBarIndicatorShape = ..., org.mejdi14.core.bottombar.indicator/BottomBarIndicatorPosition = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Shape = ...): org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.copy|copy(androidx.compose.ui.graphics.Color;org.mejdi14.core.bottombar.indicator.BottomBarIndicatorShape;org.mejdi14.core.bottombar.indicator.BottomBarIndicatorPosition;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Shape){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.indicator/BottomBarIndicatorConfig.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.interaction/BottomBarInteraction { // org.mejdi14.core.bottombar.interaction/BottomBarInteraction|null[0]
+    constructor <init>(kotlin/Boolean = ..., org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode = ..., kotlin/Boolean = ...) // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.<init>|<init>(kotlin.Boolean;org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode;kotlin.Boolean){}[0]
+
+    final val dispatchClickWhenSelected // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.dispatchClickWhenSelected|{}dispatchClickWhenSelected[0]
+        final fun <get-dispatchClickWhenSelected>(): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.dispatchClickWhenSelected.<get-dispatchClickWhenSelected>|<get-dispatchClickWhenSelected>(){}[0]
+    final val enabled // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.enabled|{}enabled[0]
+        final fun <get-enabled>(): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.enabled.<get-enabled>|<get-enabled>(){}[0]
+    final val selectionMode // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.selectionMode|{}selectionMode[0]
+        final fun <get-selectionMode>(): org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.selectionMode.<get-selectionMode>|<get-selectionMode>(){}[0]
+
+    final fun component1(): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.component1|component1(){}[0]
+    final fun component2(): org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.component3|component3(){}[0]
+    final fun copy(kotlin/Boolean = ..., org.mejdi14.core.bottombar.interaction/BottomBarSelectionMode = ..., kotlin/Boolean = ...): org.mejdi14.core.bottombar.interaction/BottomBarInteraction // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.copy|copy(kotlin.Boolean;org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.hashCode|hashCode(){}[0]
+    final fun nextSelectedIndex(kotlin/Int?, kotlin/Int): kotlin/Int? // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.nextSelectedIndex|nextSelectedIndex(kotlin.Int?;kotlin.Int){}[0]
+    final fun shouldDispatchClick(kotlin/Int?, kotlin/Int): kotlin/Boolean // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.shouldDispatchClick|shouldDispatchClick(kotlin.Int?;kotlin.Int){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.interaction/BottomBarInteraction.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig { // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Int = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.text/TextStyle = ...) // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.<init>|<init>(kotlin.Boolean;kotlin.Int;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle){}[0]
+
+    final val containerColor // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.containerColor|{}containerColor[0]
+        final fun <get-containerColor>(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.containerColor.<get-containerColor>|<get-containerColor>(){}[0]
+    final val durationMillis // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.durationMillis|{}durationMillis[0]
+        final fun <get-durationMillis>(): kotlin/Int // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.durationMillis.<get-durationMillis>|<get-durationMillis>(){}[0]
+    final val maxWidth // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.maxWidth|{}maxWidth[0]
+        final fun <get-maxWidth>(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.maxWidth.<get-maxWidth>|<get-maxWidth>(){}[0]
+    final val reducedMotion // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.reducedMotion|{}reducedMotion[0]
+        final fun <get-reducedMotion>(): kotlin/Boolean // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.reducedMotion.<get-reducedMotion>|<get-reducedMotion>(){}[0]
+    final val textStyle // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.textStyle|{}textStyle[0]
+        final fun <get-textStyle>(): androidx.compose.ui.text/TextStyle // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.textStyle.<get-textStyle>|<get-textStyle>(){}[0]
+
+    final fun component1(): kotlin/Boolean // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.component2|component2(){}[0]
+    final fun component3(): androidx.compose.ui.unit/Dp // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.graphics/Color // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.component4|component4(){}[0]
+    final fun component5(): androidx.compose.ui.text/TextStyle // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.component5|component5(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Int = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.text/TextStyle = ...): org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.copy|copy(kotlin.Boolean;kotlin.Int;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig { // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig|null[0]
+    constructor <init>(org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation = ..., kotlin/Int = ..., kotlin/Float = ..., kotlin/Float = ...) // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.<init>|<init>(org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation;kotlin.Int;kotlin.Float;kotlin.Float){}[0]
+
+    final val animation // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.animation|{}animation[0]
+        final fun <get-animation>(): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.animation.<get-animation>|<get-animation>(){}[0]
+    final val durationMillis // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.durationMillis|{}durationMillis[0]
+        final fun <get-durationMillis>(): kotlin/Int // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.durationMillis.<get-durationMillis>|<get-durationMillis>(){}[0]
+    final val initialScale // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.initialScale|{}initialScale[0]
+        final fun <get-initialScale>(): kotlin/Float // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.initialScale.<get-initialScale>|<get-initialScale>(){}[0]
+    final val slideDistanceFraction // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.slideDistanceFraction|{}slideDistanceFraction[0]
+        final fun <get-slideDistanceFraction>(): kotlin/Float // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.slideDistanceFraction.<get-slideDistanceFraction>|<get-slideDistanceFraction>(){}[0]
+
+    final fun component1(): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.component2|component2(){}[0]
+    final fun component3(): kotlin/Float // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.component3|component3(){}[0]
+    final fun component4(): kotlin/Float // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.component4|component4(){}[0]
+    final fun copy(org.mejdi14.core.bottombar.visibility/BottomBarVisibilityAnimation = ..., kotlin/Int = ..., kotlin/Float = ..., kotlin/Float = ...): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.copy|copy(org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation;kotlin.Int;kotlin.Float;kotlin.Float){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig.toString|toString(){}[0]
+}
+
+final class org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState { // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState|null[0]
+    constructor <init>(kotlin/Boolean = ...) // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.<init>|<init>(kotlin.Boolean){}[0]
+
+    final var isVisible // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.isVisible|{}isVisible[0]
+        final fun <get-isVisible>(): kotlin/Boolean // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.isVisible.<get-isVisible>|<get-isVisible>(){}[0]
+
+    final fun hide() // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.hide|hide(){}[0]
+    final fun show() // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.show|show(){}[0]
+    final fun toggle() // org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState.toggle|toggle(){}[0]
+}
+
+final val io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop|#static{}io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop[0]
+final val io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop|#static{}io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop[0]
+final val io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop|#static{}io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop[0]
+final val io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop|#static{}io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop[0]
+final val io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop|#static{}io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop[0]
+final val org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop // org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop|#static{}org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop[0]
+final val org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop // org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop|#static{}org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop[0]
+final val org.mejdi14.core.bottombar.dock/org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop // org.mejdi14.core.bottombar.dock/org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop|#static{}org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop[0]
+final val org.mejdi14.core.bottombar.indicator/org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop // org.mejdi14.core.bottombar.indicator/org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop|#static{}org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop[0]
+final val org.mejdi14.core.bottombar.interaction/org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop // org.mejdi14.core.bottombar.interaction/org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop|#static{}org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop[0]
+final val org.mejdi14.core.bottombar.tooltip/hasMorphTooltipHost // org.mejdi14.core.bottombar.tooltip/hasMorphTooltipHost|{}hasMorphTooltipHost[0]
+    final fun <get-hasMorphTooltipHost>(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/Boolean // org.mejdi14.core.bottombar.tooltip/hasMorphTooltipHost.<get-hasMorphTooltipHost>|<get-hasMorphTooltipHost>(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final val org.mejdi14.core.bottombar.tooltip/org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop // org.mejdi14.core.bottombar.tooltip/org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop|#static{}org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop[0]
+final val org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop // org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop|#static{}org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop[0]
+final val org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop // org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop|#static{}org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).org.mejdi14.core.bottombar.tooltip/morphTooltipAnchor(kotlin/String?, androidx.compose.foundation.interaction/InteractionSource, org.mejdi14.core.bottombar.tooltip/TooltipSide?, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // org.mejdi14.core.bottombar.tooltip/morphTooltipAnchor|morphTooltipAnchor@androidx.compose.ui.Modifier(kotlin.String?;androidx.compose.foundation.interaction.InteractionSource;org.mejdi14.core.bottombar.tooltip.TooltipSide?;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun <#A: kotlin/Any> org.mejdi14.core.bottombar.dock/BottomBarDockHost(#A, kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Unit>, kotlin/Function1<#A, androidx.compose.ui/Alignment>, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Shape, androidx.compose.ui.graphics/Color, androidx.compose.ui/Modifier?, org.mejdi14.core.bottombar.dock/BottomBarDockStyle?, androidx.compose.ui.unit/Dp, kotlin/Function1<#A, kotlin/String>?, kotlin/Function1<kotlin/Boolean, kotlin/Unit>?, kotlin/Function4<#A, androidx.compose.foundation/BorderStroke?, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, kotlin/Function4<#A, androidx.compose.ui/Modifier, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int) // org.mejdi14.core.bottombar.dock/BottomBarDockHost|BottomBarDockHost(0:0;kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Unit>;kotlin.Function1<0:0,androidx.compose.ui.Alignment>;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;androidx.compose.ui.Modifier?;org.mejdi14.core.bottombar.dock.BottomBarDockStyle?;androidx.compose.ui.unit.Dp;kotlin.Function1<0:0,kotlin.String>?;kotlin.Function1<kotlin.Boolean,kotlin.Unit>?;kotlin.Function4<0:0,androidx.compose.foundation.BorderStroke?,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;kotlin.Function4<0:0,androidx.compose.ui.Modifier,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){0§<kotlin.Any>}[0]
+final fun io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop_getter(): kotlin/Int // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop_getter|io_github_mejdi14_corebottombar_generated_resources_Res_array$stableprop_getter(){}[0]
+final fun io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop_getter(): kotlin/Int // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop_getter|io_github_mejdi14_corebottombar_generated_resources_Res_drawable$stableprop_getter(){}[0]
+final fun io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop_getter(): kotlin/Int // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop_getter|io_github_mejdi14_corebottombar_generated_resources_Res_font$stableprop_getter(){}[0]
+final fun io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop_getter(): kotlin/Int // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop_getter|io_github_mejdi14_corebottombar_generated_resources_Res_plurals$stableprop_getter(){}[0]
+final fun io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop_getter(): kotlin/Int // io.github.mejdi14.corebottombar.generated.resources/io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop_getter|io_github_mejdi14_corebottombar_generated_resources_Res_string$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop_getter|org_mejdi14_core_bottombar_data_BottomBarIcon$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.data/org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop_getter|org_mejdi14_core_bottombar_data_BottomBarItemGroup$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.dock/org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.dock/org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop_getter|org_mejdi14_core_bottombar_dock_BottomBarDockStyle$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.indicator/org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.indicator/org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop_getter|org_mejdi14_core_bottombar_indicator_BottomBarIndicatorConfig$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.interaction/org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.interaction/org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop_getter|org_mejdi14_core_bottombar_interaction_BottomBarInteraction$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.tooltip/MorphTooltipHost(androidx.compose.ui/Modifier?, org.mejdi14.core.bottombar.tooltip/MorphTooltipConfig?, kotlin/Boolean, kotlin/Boolean, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // org.mejdi14.core.bottombar.tooltip/MorphTooltipHost|MorphTooltipHost(androidx.compose.ui.Modifier?;org.mejdi14.core.bottombar.tooltip.MorphTooltipConfig?;kotlin.Boolean;kotlin.Boolean;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun org.mejdi14.core.bottombar.tooltip/org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.tooltip/org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop_getter|org_mejdi14_core_bottombar_tooltip_MorphTooltipConfig$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.visibility/AnimatedBottomBarVisibility(org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState, androidx.compose.ui/Modifier?, org.mejdi14.core.bottombar.visibility/BottomBarVisibilityConfig?, org.mejdi14.core.bottombar.visibility/BottomBarVisibilityDirection?, kotlin/Function3<androidx.compose.animation/AnimatedVisibilityScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // org.mejdi14.core.bottombar.visibility/AnimatedBottomBarVisibility|AnimatedBottomBarVisibility(org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState;androidx.compose.ui.Modifier?;org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig?;org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection?;kotlin.Function3<androidx.compose.animation.AnimatedVisibilityScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop_getter|org_mejdi14_core_bottombar_visibility_BottomBarVisibilityConfig$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop_getter(): kotlin/Int // org.mejdi14.core.bottombar.visibility/org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop_getter|org_mejdi14_core_bottombar_visibility_BottomBarVisibilityState$stableprop_getter(){}[0]
+final fun org.mejdi14.core.bottombar.visibility/rememberBottomBarVisibilityState(kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState // org.mejdi14.core.bottombar.visibility/rememberBottomBarVisibilityState|rememberBottomBarVisibilityState(kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun org.mejdi14.core.bottombar.visibility/rememberSaveableBottomBarVisibilityState(kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): org.mejdi14.core.bottombar.visibility/BottomBarVisibilityState // org.mejdi14.core.bottombar.visibility/rememberSaveableBottomBarVisibilityState|rememberSaveableBottomBarVisibilityState(kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

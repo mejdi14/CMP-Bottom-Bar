@@ -1,0 +1,263 @@
+public final class org/mejdi14/core/bottombar/data/BottomBarIcon {
+	public static final field $stable I
+	public synthetic fun <init> (Lorg/jetbrains/compose/resources/DrawableResource;Lorg/jetbrains/compose/resources/DrawableResource;JJLjava/lang/String;Landroidx/compose/ui/Modifier;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/jetbrains/compose/resources/DrawableResource;Lorg/jetbrains/compose/resources/DrawableResource;JJLjava/lang/String;Landroidx/compose/ui/Modifier;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/jetbrains/compose/resources/DrawableResource;
+	public final fun component2 ()Lorg/jetbrains/compose/resources/DrawableResource;
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Landroidx/compose/ui/Modifier;
+	public final fun component7-D9Ej5fM ()F
+	public final fun copy-WauDm2o (Lorg/jetbrains/compose/resources/DrawableResource;Lorg/jetbrains/compose/resources/DrawableResource;JJLjava/lang/String;Landroidx/compose/ui/Modifier;F)Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public static synthetic fun copy-WauDm2o$default (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;Lorg/jetbrains/compose/resources/DrawableResource;Lorg/jetbrains/compose/resources/DrawableResource;JJLjava/lang/String;Landroidx/compose/ui/Modifier;FILjava/lang/Object;)Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentDescription ()Ljava/lang/String;
+	public final fun getModifier ()Landroidx/compose/ui/Modifier;
+	public final fun getResource ()Lorg/jetbrains/compose/resources/DrawableResource;
+	public final fun getSelectedResource ()Lorg/jetbrains/compose/resources/DrawableResource;
+	public final fun getSelectedTint-0d7_KjU ()J
+	public final fun getSizeReduction-D9Ej5fM ()F
+	public final fun getTint-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class org/mejdi14/core/bottombar/data/BottomBarItem {
+	public fun getBackgroundColor-0d7_KjU ()J
+	public abstract fun getIcon ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public fun getInteraction ()Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public fun getSelectedBackgroundColor-0d7_KjU ()J
+	public fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public fun getSize-D9Ej5fM ()F
+}
+
+public final class org/mejdi14/core/bottombar/data/BottomBarItem$DefaultImpls {
+	public static fun getBackgroundColor-0d7_KjU (Lorg/mejdi14/core/bottombar/data/BottomBarItem;)J
+	public static fun getInteraction (Lorg/mejdi14/core/bottombar/data/BottomBarItem;)Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public static fun getSelectedBackgroundColor-0d7_KjU (Lorg/mejdi14/core/bottombar/data/BottomBarItem;)J
+	public static fun getShape (Lorg/mejdi14/core/bottombar/data/BottomBarItem;)Landroidx/compose/ui/graphics/Shape;
+	public static fun getSize-D9Ej5fM (Lorg/mejdi14/core/bottombar/data/BottomBarItem;)F
+}
+
+public final class org/mejdi14/core/bottombar/data/BottomBarItemGroup {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lorg/mejdi14/core/bottombar/data/BottomBarItemGroup;
+	public static synthetic fun copy$default (Lorg/mejdi14/core/bottombar/data/BottomBarItemGroup;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lorg/mejdi14/core/bottombar/data/BottomBarItemGroup;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItems ()Ljava/util/List;
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/dock/BottomBarDockHostKt {
+	public static final fun BottomBarDockHost-3XtEz8M (Ljava/lang/Object;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLandroidx/compose/ui/graphics/Shape;JLandroidx/compose/ui/Modifier;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class org/mejdi14/core/bottombar/dock/BottomBarDockStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JFFJFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JFFJFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-D9Ej5fM ()F
+	public final fun component6-D9Ej5fM ()F
+	public final fun component7 ()F
+	public final fun copy-K_HnE1g (JFFJFFF)Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public static synthetic fun copy-K_HnE1g$default (Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;JFFJFFFILjava/lang/Object;)Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveSlotAlpha ()F
+	public final fun getActiveSlotBorderColor-0d7_KjU ()J
+	public final fun getActiveSlotBorderWidth-D9Ej5fM ()F
+	public final fun getIdleSlotAlpha ()F
+	public final fun getLiftScale ()F
+	public final fun getSlotColor-0d7_KjU ()J
+	public final fun getSnapDistance-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig {
+	public static final field $stable I
+	public synthetic fun <init> (JLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;FFLandroidx/compose/ui/graphics/Shape;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;FFLandroidx/compose/ui/graphics/Shape;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2 ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public final fun component3 ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+	public final fun component4-D9Ej5fM ()F
+	public final fun component5-D9Ej5fM ()F
+	public final fun component6 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun copy-d1NZys4 (JLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;FFLandroidx/compose/ui/graphics/Shape;)Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;
+	public static synthetic fun copy-d1NZys4$default (Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;JLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;FFLandroidx/compose/ui/graphics/Shape;ILjava/lang/Object;)Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getPosition ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getShapeType ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public final fun getThickness-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition : java/lang/Enum {
+	public static final field END Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+	public static final field START Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorPosition;
+}
+
+public final class org/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape : java/lang/Enum {
+	public static final field CIRCLE Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public static final field DOT Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public static final field LINE Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public static final field SQUARE Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorShape;
+}
+
+public final class org/mejdi14/core/bottombar/interaction/BottomBarInteraction {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZLorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;Z)V
+	public synthetic fun <init> (ZLorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public final fun component3 ()Z
+	public final fun copy (ZLorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;Z)Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public static synthetic fun copy$default (Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;ZLorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;ZILjava/lang/Object;)Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDispatchClickWhenSelected ()Z
+	public final fun getEnabled ()Z
+	public final fun getSelectionMode ()Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public fun hashCode ()I
+	public final fun nextSelectedIndex (Ljava/lang/Integer;I)Ljava/lang/Integer;
+	public final fun shouldDispatchClick (Ljava/lang/Integer;I)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/interaction/BottomBarSelectionMode : java/lang/Enum {
+	public static final field NONE Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public static final field SELECT Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public static final field TOGGLE Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/interaction/BottomBarSelectionMode;
+}
+
+public abstract interface class org/mejdi14/core/bottombar/listener/BottomBarClickListener {
+	public abstract fun onClick (Ljava/lang/Object;Ljava/lang/Integer;)V
+}
+
+public abstract interface class org/mejdi14/core/bottombar/listener/BottomBarHoverListener {
+	public abstract fun onHover (Ljava/lang/Object;Z)V
+}
+
+public final class org/mejdi14/core/bottombar/tooltip/MorphTooltipConfig {
+	public static final field $stable I
+	public synthetic fun <init> (ZIFJLandroidx/compose/ui/text/TextStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZIFJLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3-D9Ej5fM ()F
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun copy-qhTmNto (ZIFJLandroidx/compose/ui/text/TextStyle;)Lorg/mejdi14/core/bottombar/tooltip/MorphTooltipConfig;
+	public static synthetic fun copy-qhTmNto$default (Lorg/mejdi14/core/bottombar/tooltip/MorphTooltipConfig;ZIFJLandroidx/compose/ui/text/TextStyle;ILjava/lang/Object;)Lorg/mejdi14/core/bottombar/tooltip/MorphTooltipConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainerColor-0d7_KjU ()J
+	public final fun getDurationMillis ()I
+	public final fun getMaxWidth-D9Ej5fM ()F
+	public final fun getReducedMotion ()Z
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/tooltip/MorphTooltipKt {
+	public static final fun MorphTooltipHost (Landroidx/compose/ui/Modifier;Lorg/mejdi14/core/bottombar/tooltip/MorphTooltipConfig;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getHasMorphTooltipHost (Landroidx/compose/runtime/Composer;I)Z
+	public static final fun morphTooltipAnchor-FJfuzF0 (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/foundation/interaction/InteractionSource;Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;FLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+}
+
+public final class org/mejdi14/core/bottombar/tooltip/TooltipSide : java/lang/Enum {
+	public static final field Above Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+	public static final field Below Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+	public static final field Left Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+	public static final field Right Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/tooltip/TooltipSide;
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation : java/lang/Enum {
+	public static final field FADE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static final field FADE_SLIDE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static final field NONE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static final field SCALE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static final field SCALE_SLIDE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static final field SLIDE Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimationKt {
+	public static final fun AnimatedBottomBarVisibility (Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;Landroidx/compose/ui/Modifier;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;IFF)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;IFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public final fun component2 ()I
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun copy (Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;IFF)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;
+	public static synthetic fun copy$default (Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;IFFILjava/lang/Object;)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimation ()Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityAnimation;
+	public final fun getDurationMillis ()I
+	public final fun getInitialScale ()F
+	public final fun getSlideDistanceFraction ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection : java/lang/Enum {
+	public static final field DOWN Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+	public static final field END Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+	public static final field START Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+	public static final field UP Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+	public static fun values ()[Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityDirection;
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun hide ()V
+	public final fun isVisible ()Z
+	public final fun show ()V
+	public final fun toggle ()V
+}
+
+public final class org/mejdi14/core/bottombar/visibility/BottomBarVisibilityStateKt {
+	public static final fun rememberBottomBarVisibilityState (ZLandroidx/compose/runtime/Composer;II)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;
+	public static final fun rememberSaveableBottomBarVisibilityState (ZLandroidx/compose/runtime/Composer;II)Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;
+}
+

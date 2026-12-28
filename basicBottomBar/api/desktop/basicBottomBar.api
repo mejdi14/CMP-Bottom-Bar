@@ -1,0 +1,222 @@
+public final class basic/mejdi14/component/bottombar/BasicBottomBarKt {
+	public static final fun BasicBottomBar (Ljava/util/List;Landroidx/compose/ui/Modifier;Lbasic/mejdi14/component/data/BasicBarConfig;Lbasic/mejdi14/component/data/BasicBarState;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Lbasic/mejdi14/component/data/BasicBarDockState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class basic/mejdi14/component/bottombar/HoverEffect_desktopKt {
+	public static final fun hoverEffect (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+}
+
+public final class basic/mejdi14/component/data/BasicBarAdditionalItems {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lbasic/mejdi14/component/data/BasicItem;Lbasic/mejdi14/component/data/BasicItem;)V
+	public synthetic fun <init> (Lbasic/mejdi14/component/data/BasicItem;Lbasic/mejdi14/component/data/BasicItem;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lbasic/mejdi14/component/data/BasicItem;
+	public final fun component2 ()Lbasic/mejdi14/component/data/BasicItem;
+	public final fun copy (Lbasic/mejdi14/component/data/BasicItem;Lbasic/mejdi14/component/data/BasicItem;)Lbasic/mejdi14/component/data/BasicBarAdditionalItems;
+	public static synthetic fun copy$default (Lbasic/mejdi14/component/data/BasicBarAdditionalItems;Lbasic/mejdi14/component/data/BasicItem;Lbasic/mejdi14/component/data/BasicItem;ILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarAdditionalItems;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndItem ()Lbasic/mejdi14/component/data/BasicItem;
+	public final fun getStartItem ()Lbasic/mejdi14/component/data/BasicItem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarBadge {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun copy-0YGnOg8 (Ljava/lang/String;Ljava/lang/String;JJ)Lbasic/mejdi14/component/data/BasicBarBadge;
+	public static synthetic fun copy-0YGnOg8$default (Lbasic/mejdi14/component/data/BasicBarBadge;Ljava/lang/String;Ljava/lang/String;JJILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarBadge;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackgroundColor-0d7_KjU ()J
+	public final fun getContentColor-0d7_KjU ()J
+	public final fun getContentDescription ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarConfig {
+	public static final field $stable I
+	public synthetic fun <init> (FFFFLbasic/mejdi14/component/data/BasicBarIconStyle;JJLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;Landroidx/compose/ui/graphics/Shape;Lbasic/mejdi14/component/data/BasicBarAdditionalItems;Lbasic/mejdi14/component/data/BasicBarPosition;Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;Lbasic/mejdi14/component/data/BasicBarDockConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFLbasic/mejdi14/component/data/BasicBarIconStyle;JJLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;Landroidx/compose/ui/graphics/Shape;Lbasic/mejdi14/component/data/BasicBarAdditionalItems;Lbasic/mejdi14/component/data/BasicBarPosition;Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;Lbasic/mejdi14/component/data/BasicBarDockConfig;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-D9Ej5fM ()F
+	public final fun component10 ()Lbasic/mejdi14/component/data/BasicBarAdditionalItems;
+	public final fun component11 ()Lbasic/mejdi14/component/data/BasicBarPosition;
+	public final fun component12 ()Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;
+	public final fun component13 ()Lbasic/mejdi14/component/data/BasicBarDockConfig;
+	public final fun component2-D9Ej5fM ()F
+	public final fun component3-D9Ej5fM ()F
+	public final fun component4-D9Ej5fM ()F
+	public final fun component5 ()Lbasic/mejdi14/component/data/BasicBarIconStyle;
+	public final fun component6-0d7_KjU ()J
+	public final fun component7-0d7_KjU ()J
+	public final fun component8 ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;
+	public final fun component9 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun copy-l0bwyM4 (FFFFLbasic/mejdi14/component/data/BasicBarIconStyle;JJLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;Landroidx/compose/ui/graphics/Shape;Lbasic/mejdi14/component/data/BasicBarAdditionalItems;Lbasic/mejdi14/component/data/BasicBarPosition;Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;Lbasic/mejdi14/component/data/BasicBarDockConfig;)Lbasic/mejdi14/component/data/BasicBarConfig;
+	public static synthetic fun copy-l0bwyM4$default (Lbasic/mejdi14/component/data/BasicBarConfig;FFFFLbasic/mejdi14/component/data/BasicBarIconStyle;JJLorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;Landroidx/compose/ui/graphics/Shape;Lbasic/mejdi14/component/data/BasicBarAdditionalItems;Lbasic/mejdi14/component/data/BasicBarPosition;Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;Lbasic/mejdi14/component/data/BasicBarDockConfig;ILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalItems ()Lbasic/mejdi14/component/data/BasicBarAdditionalItems;
+	public final fun getContainerColor-0d7_KjU ()J
+	public final fun getContentPadding-D9Ej5fM ()F
+	public final fun getDock ()Lbasic/mejdi14/component/data/BasicBarDockConfig;
+	public final fun getHoverColor-0d7_KjU ()J
+	public final fun getHoverTextStyle ()Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;
+	public final fun getIconStyle ()Lbasic/mejdi14/component/data/BasicBarIconStyle;
+	public final fun getIndicator ()Lorg/mejdi14/core/bottombar/indicator/BottomBarIndicatorConfig;
+	public final fun getItemSize-D9Ej5fM ()F
+	public final fun getItemSpacing-D9Ej5fM ()F
+	public final fun getOuterPadding-D9Ej5fM ()F
+	public final fun getPosition ()Lbasic/mejdi14/component/data/BasicBarPosition;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarDockConfig {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public final fun component3-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun copy-t9lfQc4 (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;)Lbasic/mejdi14/component/data/BasicBarDockConfig;
+	public static synthetic fun copy-t9lfQc4$default (Lbasic/mejdi14/component/data/BasicBarDockConfig;Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarDockConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPositions ()Ljava/util/Set;
+	public final fun getPuckColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun getStyle ()Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarDockKt {
+	public static final fun rememberBasicBarDockState (Lbasic/mejdi14/component/data/BasicBarPosition;Landroidx/compose/runtime/Composer;II)Lbasic/mejdi14/component/data/BasicBarDockState;
+}
+
+public final class basic/mejdi14/component/data/BasicBarDockState {
+	public static final field $stable I
+	public static final field Companion Lbasic/mejdi14/component/data/BasicBarDockState$Companion;
+	public fun <init> ()V
+	public fun <init> (Lbasic/mejdi14/component/data/BasicBarPosition;)V
+	public synthetic fun <init> (Lbasic/mejdi14/component/data/BasicBarPosition;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun dockTo (Lbasic/mejdi14/component/data/BasicBarPosition;)V
+	public final fun getPosition ()Lbasic/mejdi14/component/data/BasicBarPosition;
+	public final fun isDragging ()Z
+}
+
+public final class basic/mejdi14/component/data/BasicBarDockState$Companion {
+}
+
+public final class basic/mejdi14/component/data/BasicBarHoverTextStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/text/TextStyle;FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/text/TextStyle;FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Landroidx/compose/ui/Modifier;
+	public final fun component2 ()Landroidx/compose/ui/Modifier;
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun component6 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun component7-D9Ej5fM ()F
+	public final fun component8-D9Ej5fM ()F
+	public final fun component9-D9Ej5fM ()F
+	public final fun copy-5Kk-ZEk (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/text/TextStyle;FFF)Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;
+	public static synthetic fun copy-5Kk-ZEk$default (Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/text/TextStyle;FFFILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarHoverTextStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainerColor-0d7_KjU ()J
+	public final fun getContainerModifier ()Landroidx/compose/ui/Modifier;
+	public final fun getContentColor-0d7_KjU ()J
+	public final fun getContentPadding-D9Ej5fM ()F
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTextModifier ()Landroidx/compose/ui/Modifier;
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarIconStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun copy--OWjLjI (JJ)Lbasic/mejdi14/component/data/BasicBarIconStyle;
+	public static synthetic fun copy--OWjLjI$default (Lbasic/mejdi14/component/data/BasicBarIconStyle;JJILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicBarIconStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSelectedTint-0d7_KjU ()J
+	public final fun getTint-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class basic/mejdi14/component/data/BasicBarPosition : java/lang/Enum {
+	public static final field HorizontalBottom Lbasic/mejdi14/component/data/BasicBarPosition;
+	public static final field HorizontalTop Lbasic/mejdi14/component/data/BasicBarPosition;
+	public static final field VerticalLeft Lbasic/mejdi14/component/data/BasicBarPosition;
+	public static final field VerticalRight Lbasic/mejdi14/component/data/BasicBarPosition;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isHorizontal ()Z
+	public static fun valueOf (Ljava/lang/String;)Lbasic/mejdi14/component/data/BasicBarPosition;
+	public static fun values ()[Lbasic/mejdi14/component/data/BasicBarPosition;
+}
+
+public final class basic/mejdi14/component/data/BasicBarState {
+	public static final field $stable I
+	public static final field Companion Lbasic/mejdi14/component/data/BasicBarState$Companion;
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getSelectedIndex ()Ljava/lang/Integer;
+	public final fun getSelectedKey ()Ljava/lang/String;
+	public final fun select (Ljava/lang/Integer;)V
+	public final fun selectKey (Ljava/lang/String;)V
+}
+
+public final class basic/mejdi14/component/data/BasicBarState$Companion {
+}
+
+public final class basic/mejdi14/component/data/BasicBarStateKt {
+	public static final fun rememberBasicBarState (Ljava/lang/Integer;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Lbasic/mejdi14/component/data/BasicBarState;
+}
+
+public final class basic/mejdi14/component/data/BasicItem : org/mejdi14/core/bottombar/data/BottomBarItem {
+	public static final field $stable I
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;Ljava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;Lbasic/mejdi14/component/data/BasicBarBadge;Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;Ljava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;Lbasic/mejdi14/component/data/BasicBarBadge;Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;Ljava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public final fun component10 ()Lbasic/mejdi14/component/data/BasicBarBadge;
+	public final fun component11 ()Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;
+	public final fun component2-D9Ej5fM ()F
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Landroidx/compose/ui/graphics/Shape;
+	public final fun component6 ()Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy-9spGiwc (Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;Ljava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;Lbasic/mejdi14/component/data/BasicBarBadge;Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;)Lbasic/mejdi14/component/data/BasicItem;
+	public static synthetic fun copy-9spGiwc$default (Lbasic/mejdi14/component/data/BasicItem;Lorg/mejdi14/core/bottombar/data/BottomBarIcon;FJJLandroidx/compose/ui/graphics/Shape;Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;Ljava/lang/String;Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;Ljava/lang/String;Lbasic/mejdi14/component/data/BasicBarBadge;Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;ILjava/lang/Object;)Lbasic/mejdi14/component/data/BasicItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBackgroundColor-0d7_KjU ()J
+	public final fun getBadge ()Lbasic/mejdi14/component/data/BasicBarBadge;
+	public final fun getHoverText ()Ljava/lang/String;
+	public fun getIcon ()Lorg/mejdi14/core/bottombar/data/BottomBarIcon;
+	public fun getInteraction ()Lorg/mejdi14/core/bottombar/interaction/BottomBarInteraction;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getOnClick ()Lorg/mejdi14/core/bottombar/listener/BottomBarClickListener;
+	public final fun getOnHover ()Lorg/mejdi14/core/bottombar/listener/BottomBarHoverListener;
+	public fun getSelectedBackgroundColor-0d7_KjU ()J
+	public fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public fun getSize-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

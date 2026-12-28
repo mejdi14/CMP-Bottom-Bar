@@ -1,0 +1,3 @@
+# Kotlin ABI dumps separate JVM classes with a blank line, including the last class.
+*BottomBar/api/android/*.api whitespace=-blank-at-eof
+*BottomBar/api/desktop/*.api whitespace=-blank-at-eof
