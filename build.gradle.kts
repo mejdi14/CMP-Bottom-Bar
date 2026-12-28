@@ -71,10 +71,12 @@ subprojects {
     val distributed = name in distributedLibraries
     pluginManager.withPlugin("com.vanniktech.maven.publish") {
         if (distributed) {
+            val run = providers.gradleProperty("releaseValidationRun").getOrElse("local")
+            require(run.matches(Regex("local|run\\.[A-Za-z0-9]+"))) { "Invalid validation directory name." }
             extensions.configure<PublishingExtension> {
                 repositories.maven {
                     name = "ReleaseValidation"
-                    url = rootProject.layout.buildDirectory.dir("release-validation-repo").get().asFile.toURI()
+                    url = rootProject.layout.buildDirectory.dir("release-validation-repo/$run").get().asFile.toURI()
                 }
             }
             if (ownerStaging) {

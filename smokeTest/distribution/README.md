@@ -7,10 +7,17 @@ python3 -m unittest discover -s scripts -p 'test_release_version.py'
 scripts/validate-distribution.sh 0.5.0-rc.1
 ```
 
-The script publishes **only core, basic, tinyGlide and aztopia** into
-`build/release-validation-repo`, checks all 24 root/desktop/Android/Wasm/iOS
-POMs and Gradle metadata, sources and javadoc jars, and compiles four isolated
-consumers for each target. Each consumer depends on exactly one published Maven
+The script publishes **only core, basic, tinyGlide and aztopia** into a fresh
+temporary repository under `build/release-validation-repo`. It removes that
+directory on exit. Each run checks all 24 root/desktop/Android/Wasm/iOS POMs,
+Gradle variants and target links, binaries, sources and javadoc jars.
+Dependency checks cover public API and implementation scopes, including
+TinyGlide animation and the matching core version for each style. Common
+POMs use runtime scope and native POMs combine dependencies in compile scope.
+Validation stays active even under Python optimization.
+
+The script recompiles four isolated consumers for each target without
+reusing build cache results. Each consumer depends on exactly one published Maven
 coordinate. Exclusive repository content prevents fallback to Central for this
 library group; there are no project or explicit Compose/core dependencies.
 The root visibility lambda and TinyGlide transition functions exercise animation
