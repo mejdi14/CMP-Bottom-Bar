@@ -6,7 +6,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class BottomBarDockHostTest {
     private enum class Edge { Bottom, Left, Right }
@@ -56,7 +58,60 @@ class BottomBarDockHostTest {
     }
 
     @Test
+    fun removedAndDisposedDestinationsCannotDispatch() {
+        val edges = mutableListOf(Edge.Bottom, Edge.Left, Edge.Right)
+        val geometry = DockGeometry<Edge>()
+        val calls = mutableListOf<Edge>()
+        val drag = DockDrag(Edge.Bottom, Offset(40f, 300f)) { if (!it) edges.remove(Edge.Left) }
+        drag.slots.putAll(slots)
+        val drop = requireNotNull(drag.finish(drag.target(0f)))
+        assertFalse(geometry.dispatch(drop, Edge.Bottom, edges, calls::add))
+        assertFalse(geometry.dispatch(Edge.Bottom, Edge.Bottom, edges, calls::add))
+        assertTrue(geometry.dispatch(Edge.Right, Edge.Bottom, edges, calls::add))
+        geometry.dispose()
+        assertFalse(geometry.dispatch(Edge.Right, Edge.Bottom, edges, calls::add))
+        assertEquals(listOf(Edge.Right), calls)
+    }
+
+    @Test
+    fun disposalAndPointerCancellationEndEachDragOnce() {
+        val changes = mutableListOf<Boolean>()
+        val geometry = DockGeometry<Edge>()
+        val drag = DockDrag(Edge.Bottom, Offset.Zero, changes::add)
+        geometry.drag = drag
+        geometry.dispose()
+        assertNull(drag.finish(Edge.Right))
+        assertFalse(drag.dragging)
+        assertNull(geometry.drag)
+        assertEquals(Edge.Bottom, drag.settlingAt)
+        assertEquals(listOf(true, false), changes)
+    }
+
+    @Test
+    fun interruptedSettleCannotReuseBoundsOrEndTheNextDrag() {
+        val changes = mutableListOf<Boolean>()
+        val first = DockDrag(Edge.Bottom, Offset(40f, 300f), changes::add)
+        first.slots.putAll(slots)
+        assertEquals(Edge.Left, first.finish(first.target(0f)))
+        val second = DockDrag(Edge.Left, Offset(560f, 300f), changes::add)
+        assertNull(second.target(64f))
+        second.slots.putAll(slots)
+        assertEquals(Edge.Right, second.target(64f))
+        second.slots[Edge.Right] = Rect.Zero
+        assertNull(second.target(64f))
+        assertNull(first.finish(null))
+        assertTrue(second.dragging)
+        assertNull(second.finish(null))
+        assertEquals(listOf(true, false, true, false), changes)
+    }
+
+    @Test
     fun dockStyleRejectsInvalidValues() {
+        for (invalid in listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
+            assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(activeSlotBorderWidth = invalid.dp) }
+            assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(snapDistance = invalid.dp) }
+            assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(liftScale = invalid) }
+        }
         assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(idleSlotAlpha = 1.5f) }
         assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(activeSlotAlpha = -0.1f) }
         assertFailsWith<IllegalArgumentException> { BottomBarDockStyle(activeSlotBorderWidth = (-1).dp) }
