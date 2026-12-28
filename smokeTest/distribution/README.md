@@ -12,8 +12,14 @@ temporary repository under `build/release-validation-repo`. It removes that
 directory on exit. Each run checks all 24 root/desktop/Android/Wasm/iOS POMs,
 Gradle variants and target links, binaries, sources and javadoc jars.
 Dependency checks cover public API and implementation scopes, including
-TinyGlide animation and the matching core version for each style. Common
-POMs use runtime scope and native POMs combine dependencies in compile scope.
+TinyGlide animation and the matching core version for each style. The three
+styles use Compose Material internally. Direct Material 3 dependencies fail
+validation in both POMs and Gradle metadata for all four libraries.
+
+Common POMs use runtime scope. Android and desktop POMs use compile scope for
+API dependencies and runtime scope for implementation dependencies. Wasm and
+iOS POMs combine both in compile scope. Gradle metadata still separates API
+and runtime variants for Wasm, Android and desktop.
 Validation stays active even under Python optimization.
 
 The script recompiles four isolated consumers for each target without
@@ -32,7 +38,7 @@ repositories are needed for third-party dependencies.
 
 `.github/workflows/publish.yml` validates a `vMAJOR.MINOR.PATCH` tag (optionally a
 SemVer prerelease such as `-rc.1`, without snapshots or build metadata). It runs
-all desktop tests, enabled Kotlin ABI checks, demo Android/Wasm/both iOS
+all desktop tests, all four Kotlin ABI checks, demo Android/Wasm/both iOS
 compilations and debug frameworks, local distribution sanity and isolated
 consumer compilations. It uses no secrets and publishes only into the build
 directory. The web tag workflow only builds the Wasm distribution.

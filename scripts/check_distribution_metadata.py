@@ -23,7 +23,8 @@ CORE = (GROUP, "cmp-bottombar-core")
 ANIMATION = ("org.jetbrains.compose.animation", "animation")
 RESOURCES = ("org.jetbrains.compose.components", "components-resources")
 COMPOSE = {RESOURCES} | {("org.jetbrains.compose." + name, name) for name in ("runtime", "foundation", "ui")}
-MATERIAL = {("org.jetbrains.compose." + name, name) for name in ("material", "material3")}
+MATERIAL = ("org.jetbrains.compose.material", "material")
+MATERIAL3_GROUPS = {"org.jetbrains.compose.material3", "androidx.compose.material3"}
 
 
 def require(condition, message):
@@ -54,6 +55,7 @@ def check_pom(path, artifact, version, target, api, implementation):
     scopes = {}
     for dep in pom.findall("m:dependencies/m:dependency", NS):
         group, module, required = (dep.findtext(f"m:{field}", namespaces=NS) for field in fields)
+        require(group not in MATERIAL3_GROUPS, f"{artifact}: unexpected Material 3 POM dependency {module}")
         if group == GROUP:
             require(CORE in api and module == CORE[1] + target and required == version,
                     f"{artifact}: unexpected POM dependency {module}:{required}")
@@ -62,8 +64,8 @@ def check_pom(path, artifact, version, target, api, implementation):
 
     for dependency in api | implementation:
         coordinate = pom_coordinate(dependency, target)
-        # Common POMs are runtime-only. Native merges implementation into compile scope.
-        compile_scope = target and (dependency in api or target.startswith("-ios"))
+        # Only the JVM and Android POMs split API from implementation.
+        compile_scope = target and (dependency in api or target not in ("-desktop", "-android"))
         expected = "compile" if compile_scope else "runtime"
         require(scopes.get(coordinate) == expected, f"{artifact}: expected {coordinate} in {expected} scope")
 
@@ -113,6 +115,7 @@ def check_module(directory, root, target, version, api, implementation):
         dependencies = set()
         for dep in variant.get("dependencies", []):
             coordinate = (dep["group"], dep["module"])
+            require(dep["group"] not in MATERIAL3_GROUPS, f"{label}: unexpected Material 3 dependency {coordinate}")
             if dep["group"] == GROUP:
                 require(CORE in api and coordinate == CORE and dep["version"]["requires"] == version,
                         f"{label}: unexpected Gradle dependency {dep}")
@@ -148,7 +151,7 @@ def check(repository: Path, version: str) -> None:
         api = COMPOSE | {ANIMATION} if style == "core" else {CORE}
         if style == "tinyGlide":
             api.add(ANIMATION)
-        implementation = set() if style == "core" else COMPOSE | MATERIAL
+        implementation = set() if style == "core" else COMPOSE | {MATERIAL}
         for target in TARGETS:
             artifact = root + target
             directory = group_dir / artifact / version
