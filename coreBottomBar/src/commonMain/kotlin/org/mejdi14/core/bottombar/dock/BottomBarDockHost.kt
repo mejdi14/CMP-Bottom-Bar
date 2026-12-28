@@ -398,7 +398,8 @@ private fun <P : Any> Modifier.dockDragGesture(
     val currentOnEnd by rememberUpdatedState(onEnd)
     return pointerInput(geometry, position) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            // An exiting visibility host can consume the press before it reaches the handle.
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
             val endedEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 while (true) {
                     val change = awaitPointerEvent(PointerEventPass.Initial)
