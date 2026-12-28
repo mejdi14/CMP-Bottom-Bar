@@ -15,7 +15,13 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 
@@ -35,6 +41,10 @@ enum class BottomBarVisibilityDirection {
     END,
 }
 
+/**
+ * Motion for showing and hiding a bar. Slide distance is a finite, non-negative
+ * fraction of the bar's width or height. Scale must be finite and positive.
+ */
 data class BottomBarVisibilityConfig(
     val animation: BottomBarVisibilityAnimation = BottomBarVisibilityAnimation.FADE_SLIDE,
     val durationMillis: Int = 240,
@@ -43,11 +53,19 @@ data class BottomBarVisibilityConfig(
 ) {
     init {
         require(durationMillis >= 0) { "durationMillis must not be negative." }
-        require(slideDistanceFraction >= 0f) { "slideDistanceFraction must not be negative." }
-        require(initialScale > 0f) { "initialScale must be greater than zero." }
+        require(slideDistanceFraction.isFinite() && slideDistanceFraction >= 0f) {
+            "slideDistanceFraction must be finite and non-negative."
+        }
+        require(initialScale.isFinite() && initialScale > 0f) { "initialScale must be finite and positive." }
     }
 }
 
+/**
+ * Slides toward the logical [direction] in the current layout direction. While
+ * exiting, removes descendant semantics, prevents focus and consumes new pointer
+ * and key input. Custom handlers that ignore consumption or own an earlier press
+ * should also check [BottomBarVisibilityState.isVisible] before dispatch.
+ */
 @Composable
 fun AnimatedBottomBarVisibility(
     state: BottomBarVisibilityState,
@@ -56,22 +74,38 @@ fun AnimatedBottomBarVisibility(
     direction: BottomBarVisibilityDirection = BottomBarVisibilityDirection.DOWN,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
-    val resolvedDirection = when {
-        direction == BottomBarVisibilityDirection.START &&
-            layoutDirection == LayoutDirection.Rtl -> BottomBarVisibilityDirection.END
-        direction == BottomBarVisibilityDirection.END &&
-            layoutDirection == LayoutDirection.Rtl -> BottomBarVisibilityDirection.START
-        else -> direction
-    }
+    val visible = state.isVisible
+    val resolvedDirection = direction.resolve(LocalLayoutDirection.current)
     AnimatedVisibility(
-        visible = state.isVisible,
-        modifier = modifier,
+        visible = visible,
+        modifier = if (visible) modifier else modifier.blockExitingBarInput(),
         enter = bottomBarEnterTransition(config, resolvedDirection),
         exit = bottomBarExitTransition(config, resolvedDirection),
         content = content,
     )
 }
+
+internal fun BottomBarVisibilityDirection.resolve(layoutDirection: LayoutDirection): BottomBarVisibilityDirection =
+    when {
+        layoutDirection == LayoutDirection.Ltr -> this
+        this == BottomBarVisibilityDirection.START -> BottomBarVisibilityDirection.END
+        this == BottomBarVisibilityDirection.END -> BottomBarVisibilityDirection.START
+        else -> this
+    }
+
+// Install only during exit. A permanent pointer handler would capture taps in
+// the empty space around bars that use a full-screen container.
+private fun Modifier.blockExitingBarInput(): Modifier = this
+    .clearAndSetSemantics { hideFromAccessibility() }
+    .focusProperties { canFocus = false }
+    .onPreviewKeyEvent { true }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        }
+    }
 
 private fun bottomBarEnterTransition(
     config: BottomBarVisibilityConfig,

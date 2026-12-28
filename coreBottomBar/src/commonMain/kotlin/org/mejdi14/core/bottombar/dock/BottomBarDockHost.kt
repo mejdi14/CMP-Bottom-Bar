@@ -17,28 +17,34 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.isFinite
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -67,7 +73,13 @@ import kotlin.math.sqrt
  * The host fills the bounds [modifier] gives it. [bar] draws the bar for a position and
  * must put the `dockHandle` modifier it is given on the part people press to lift it.
  * The host lays [bar] and each ghost out at [alignment] of their position. On drop the puck
- * settles inside the slot, at least [puckSettleInset] from its edges.
+ * settles inside the slot, at least [puckSettleInset] from its edges where space permits.
+ *
+ * [positions] lists allowed destinations. The current [position] always has a return
+ * slot. Changing the allowed edges, layout direction or current position during a
+ * drag cancels it. Only a release over a currently measured destination or a valid
+ * accessibility action calls [onDock]. Each drag sends true and then false to the
+ * same [onDraggingChange] listener, including on cancellation and disposal.
  */
 @Composable
 fun <P : Any> BottomBarDockHost(
@@ -87,50 +99,53 @@ fun <P : Any> BottomBarDockHost(
     puck: @Composable BoxScope.() -> Unit,
     bar: @Composable (position: P, dockHandle: Modifier) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
+    require(puckSize.value.isFinite() && puckSize > 0.dp) { "puckSize must be finite and positive" }
+    require(puckSettleInset.value.isFinite() && puckSettleInset >= 0.dp) {
+        "puckSettleInset must be finite and non-negative"
+    }
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val geometry = remember { DockGeometry<P>() }
-    val slotPositions = remember(positions, position) {
-        if (position in positions) positions else positions + position
+    // Take a snapshot even when callers edit a snapshot state list in place.
+    val edges = positions.distinct()
+    val slotPositions = if (position in edges) edges else edges + position
+    val geometry = remember(edges, LocalLayoutDirection.current) { DockGeometry<P>() }
+    DisposableEffect(geometry) {
+        onDispose { geometry.dispose() }
     }
-
-    val lift = remember { Animatable(0f) }
-    val puckOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
-    val puckScale = remember { Animatable(1f) }
-    val puckAlpha = remember { Animatable(0f) }
-    var dragging by remember { mutableStateOf(false) }
-    var target by remember { mutableStateOf<P?>(null) }
-    val showSlots by remember { derivedStateOf { dragging || lift.value > 0f } }
+    val drag = geometry.drag
+    val dragging = drag?.dragging == true
+    SideEffect {
+        // Accept the parent's normal position update during settling.
+        if (drag != null && position != drag.origin && position != drag.settlingAt) {
+            drag.finish(null)
+            geometry.drag = null
+        }
+    }
 
     val snapPx = with(density) { style.snapDistance.toPx() }
     val puckHalfPx = with(density) { (puckSize / 2).toPx() }
     val settleInsetPx = with(density) { puckSettleInset.toPx() }
-    val currentPosition by rememberUpdatedState(position)
-    val currentOnDock by rememberUpdatedState(onDock)
-    val currentOnDraggingChange by rememberUpdatedState(onDraggingChange)
-
-    fun setDragging(value: Boolean) {
-        if (dragging == value) return
-        dragging = value
-        currentOnDraggingChange(value)
+    val target by remember(drag, snapPx) { derivedStateOf { drag?.target(snapPx) } }
+    val dispatch by rememberUpdatedState<(P) -> Boolean> { destination ->
+        geometry.dispatch(destination, position, positions, onDock)
     }
 
-    fun settle(destination: P?) {
-        setDragging(false)
-        val home = if (destination != null && destination != currentPosition) {
-            currentOnDock(destination)
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            destination
+    // A replacement drag cancels all four animations, including the delayed fade.
+    val lift = remember(drag) { Animatable(0f) }
+    val puckScale = remember(drag) { Animatable(0.8f) }
+    val puckAlpha = remember(drag) { Animatable(1f) }
+    val puckOffset = remember(drag, dragging) { Animatable(drag?.point ?: Offset.Zero, Offset.VectorConverter) }
+    LaunchedEffect(drag, dragging) {
+        if (drag == null) return@LaunchedEffect
+        if (dragging) {
+            launch { puckScale.animateTo(style.liftScale, spring(dampingRatio = 0.55f, stiffness = 400f)) }
+            lift.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
         } else {
-            currentPosition
-        }
-        val slot = geometry.slots[home]
-        scope.launch {
+            val slot = drag.slots[drag.settlingAt]
             coroutineScope {
                 if (slot != null) launch {
                     puckOffset.animateTo(
-                        slot.settlePoint(puckOffset.value, settleInsetPx),
+                        slot.settlePoint(drag.point, settleInsetPx),
                         spring(dampingRatio = 0.8f, stiffness = 500f),
                     )
                 }
@@ -141,46 +156,43 @@ fun <P : Any> BottomBarDockHost(
                 }
                 launch { lift.animateTo(0f, tween(320, easing = FastOutSlowInEasing)) }
             }
-            if (!dragging) target = null
+            if (geometry.drag === drag) geometry.drag = null
         }
     }
 
-    fun rootPoint(local: Offset): Offset? {
-        val root = geometry.root ?: return null
-        val handle = geometry.handle ?: return null
-        if (!root.isAttached || !handle.isAttached) return null
-        return root.localPositionOf(handle, local)
-    }
-
     val gesture = Modifier.dockDragGesture(
+        geometry = geometry,
+        position = position,
         onStart = { local ->
-            val point = rootPoint(local)
-            if (point != null) {
-                setDragging(true)
-                target = currentPosition
+            geometry.rootPoint(local)?.let { point ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                scope.launch { puckOffset.snapTo(point) }
-                scope.launch {
-                    puckAlpha.snapTo(1f)
-                    puckScale.snapTo(0.8f)
-                    puckScale.animateTo(style.liftScale, spring(dampingRatio = 0.55f, stiffness = 400f))
-                }
-                scope.launch { lift.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
+                DockDrag(position, point, onDraggingChange).also { geometry.drag = it }
             }
         },
-        onDrag = { local ->
-            val point = if (dragging) rootPoint(local) else null
-            if (point != null) {
-                val next = bottomBarDockTarget(point, geometry.slots, snapPx)
-                if (next != target) {
-                    target = next
-                    if (next != null) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        onDrag = { active, local ->
+            val point = geometry.rootPoint(local)
+            if (point == null) {
+                active.finish(null)
+            } else {
+                val previous = active.target(snapPx)
+                active.point = point
+                val next = active.target(snapPx)
+                if (next != null && next != previous) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
-                scope.launch { puckOffset.snapTo(point) }
             }
         },
-        onEnd = { if (dragging) settle(target) },
-        onCancel = { if (dragging) settle(null) },
+        onEnd = { active, local ->
+            val point = geometry.rootPoint(local)
+            val destination = if (point != null && active.origin == position && geometry.drag === active) {
+                active.point = point
+                active.target(snapPx)
+            } else {
+                null
+            }
+            val drop = active.finish(destination)
+            if (drop != null && dispatch(drop)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        },
     )
     val dockHandle = Modifier
         .onGloballyPositioned { geometry.handle = it }
@@ -190,16 +202,15 @@ fun <P : Any> BottomBarDockHost(
                 .filter { it != position }
                 .map { destination ->
                     CustomAccessibilityAction(accessibilityLabel(destination)) {
-                        currentOnDock(destination)
-                        true
+                        dispatch(destination)
                     }
                 }
         }
 
     Box(modifier.fillMaxSize().onGloballyPositioned { geometry.root = it }) {
-        if (showSlots) {
+        if (drag != null) {
             slotPositions.forEach { slotPosition ->
-                key(slotPosition) {
+                key(drag, slotPosition) {
                     val active = target == slotPosition
                     val slotAlpha by animateFloatAsState(
                         targetValue = if (active) style.activeSlotAlpha else style.idleSlotAlpha,
@@ -211,8 +222,10 @@ fun <P : Any> BottomBarDockHost(
                             .align(alignment(slotPosition))
                             .onGloballyPositioned { coordinates ->
                                 val root = geometry.root
-                                if (root != null && root.isAttached) {
-                                    geometry.slots[slotPosition] = root.localBoundingBoxOf(coordinates)
+                                if (root != null && root.isAttached && coordinates.isAttached) {
+                                    drag.slots[slotPosition] = root.localBoundingBoxOf(coordinates)
+                                } else {
+                                    drag.slots.remove(slotPosition)
                                 }
                             }
                             .graphicsLayer { alpha = lift.value * slotAlpha }
@@ -244,11 +257,11 @@ fun <P : Any> BottomBarDockHost(
             bar(position, dockHandle)
         }
 
-        if (showSlots) {
+        if (drag != null) {
             Box(
                 Modifier
                     .absoluteOffset {
-                        val offset = puckOffset.value
+                        val offset = if (dragging) drag.point else puckOffset.value
                         IntOffset(
                             (offset.x - puckHalfPx).roundToInt(),
                             (offset.y - puckHalfPx).roundToInt(),
@@ -286,6 +299,7 @@ internal fun <P> bottomBarDockTarget(
     var bestEdge = Float.MAX_VALUE
     var bestCentre = Float.MAX_VALUE
     for ((position, rect) in slots) {
+        if (rect.isEmpty || !rect.isFinite) continue
         val dx = maxOf(rect.left - point.x, 0f, point.x - rect.right)
         val dy = maxOf(rect.top - point.y, 0f, point.y - rect.bottom)
         val edge = sqrt(dx * dx + dy * dy)
@@ -307,10 +321,63 @@ internal fun Rect.settlePoint(point: Offset, inset: Float): Offset {
     return Offset(clampAxis(point.x, left, right), clampAxis(point.y, top, bottom))
 }
 
-private class DockGeometry<P> {
+/** Slot bounds and the dragging notification belong to a single long press. */
+internal class DockDrag<P : Any>(
+    val origin: P,
+    start: Offset,
+    private val onDraggingChange: (Boolean) -> Unit,
+) {
+    val slots = mutableStateMapOf<P, Rect>()
+    var point by mutableStateOf(start)
+    var dragging by mutableStateOf(true)
+        private set
+    var settlingAt by mutableStateOf(origin)
+        private set
+
+    init {
+        onDraggingChange(true)
+    }
+
+    fun target(snapDistancePx: Float): P? =
+        if (dragging) bottomBarDockTarget(point, slots, snapDistancePx) else settlingAt
+
+    /** Returns a changed destination only once. Cancellation always settles at home. */
+    fun finish(destination: P?): P? {
+        if (!dragging) return null
+        settlingAt = destination ?: origin
+        dragging = false
+        onDraggingChange(false)
+        return destination?.takeUnless { it == origin }
+    }
+}
+
+internal class DockGeometry<P : Any> {
     var root: LayoutCoordinates? = null
     var handle: LayoutCoordinates? = null
-    val slots = HashMap<P, Rect>()
+    var drag by mutableStateOf<DockDrag<P>?>(null)
+    private var disposed = false
+
+    /** Check the live list again after the drag listener or a delayed accessibility action. */
+    fun dispatch(destination: P, position: P, positions: List<P>, onDock: (P) -> Unit): Boolean {
+        if (disposed || destination == position || destination !in positions) return false
+        onDock(destination)
+        return true
+    }
+
+    fun rootPoint(local: Offset): Offset? {
+        val root = root ?: return null
+        val handle = handle ?: return null
+        if (disposed || !root.isAttached || !handle.isAttached) return null
+        return root.localPositionOf(handle, local).takeIf { it.isFinite }
+    }
+
+    fun dispose() {
+        disposed = true
+        drag?.finish(null)
+        drag = null
+        root = null
+        handle = null
+    }
 }
 
 /**
@@ -319,19 +386,20 @@ private class DockGeometry<P> {
  * stand down; a press that moves before the timeout is left to them.
  */
 @Composable
-private fun Modifier.dockDragGesture(
-    onStart: (Offset) -> Unit,
-    onDrag: (Offset) -> Unit,
-    onEnd: () -> Unit,
-    onCancel: () -> Unit,
+private fun <P : Any> Modifier.dockDragGesture(
+    geometry: DockGeometry<P>,
+    position: P,
+    onStart: (Offset) -> DockDrag<P>?,
+    onDrag: (DockDrag<P>, Offset) -> Unit,
+    onEnd: (DockDrag<P>, Offset) -> Unit,
 ): Modifier {
     val currentOnStart by rememberUpdatedState(onStart)
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnEnd by rememberUpdatedState(onEnd)
-    val currentOnCancel by rememberUpdatedState(onCancel)
-    return pointerInput(Unit) {
+    return pointerInput(geometry, position) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            // An exiting visibility host can consume the press before it reaches the handle.
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
             val endedEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 while (true) {
                     val change = awaitPointerEvent(PointerEventPass.Initial)
@@ -343,21 +411,22 @@ private fun Modifier.dockDragGesture(
             }
             if (endedEarly != null) return@awaitEachGesture
 
-            currentOnStart(down.position)
-            var released = false
+            val active = currentOnStart(down.position) ?: return@awaitEachGesture
             try {
-                while (true) {
+                while (active.dragging) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    // A synthetic cancellation can arrive as an already consumed up.
+                    val released = change.changedToUp()
                     event.changes.forEach { it.consume() }
                     if (!change.pressed) {
-                        released = true
+                        if (released) currentOnEnd(active, change.position)
                         break
                     }
-                    currentOnDrag(change.position)
+                    currentOnDrag(active, change.position)
                 }
             } finally {
-                if (released) currentOnEnd() else currentOnCancel()
+                active.finish(null)
             }
         }
     }

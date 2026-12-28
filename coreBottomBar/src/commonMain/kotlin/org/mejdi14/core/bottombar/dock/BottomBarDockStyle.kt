@@ -4,7 +4,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** How drag-to-dock looks and feels: ghost slots, their highlight, and the lifted puck. */
+/**
+ * Controls ghost slots, their highlight and the lifted puck. All dimensions and
+ * scales must be finite. Zero snap distance requires a hit inside the slot.
+ */
 data class BottomBarDockStyle(
     /** Colour of the ghost slots that preview where the bar can be dropped. */
     val slotColor: Color = Color(0xFF71717A),
@@ -23,8 +26,12 @@ data class BottomBarDockStyle(
     init {
         require(idleSlotAlpha in 0f..1f) { "idleSlotAlpha must be between 0 and 1" }
         require(activeSlotAlpha in 0f..1f) { "activeSlotAlpha must be between 0 and 1" }
-        require(activeSlotBorderWidth >= 0.dp) { "activeSlotBorderWidth cannot be negative" }
-        require(snapDistance >= 0.dp) { "snapDistance cannot be negative" }
-        require(liftScale > 0f) { "liftScale must be greater than zero" }
+        require(activeSlotBorderWidth.value.isFinite() && activeSlotBorderWidth >= 0.dp) {
+            "activeSlotBorderWidth must be finite and non-negative"
+        }
+        require(snapDistance.value.isFinite() && snapDistance >= 0.dp) {
+            "snapDistance must be finite and non-negative"
+        }
+        require(liftScale.isFinite() && liftScale > 0f) { "liftScale must be finite and positive" }
     }
 }
