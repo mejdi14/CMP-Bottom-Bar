@@ -1,33 +1,36 @@
 package org.mejdi14.aztopia.bottombar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import org.mejdi14.aztopia.data.AztopiaActionLabels
 import org.mejdi14.aztopia.data.AztopiaAnimatedComposable
+import org.mejdi14.aztopia.data.AztopiaBarStyle
 import org.mejdi14.aztopia.data.AztopiaItem
+import org.mejdi14.aztopia.data.AztopiaState
+import org.mejdi14.aztopia.data.rememberAztopiaState
 import org.mejdi14.aztopia.listeners.AztopiaActionListener
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
-
+/**
+ * Bottom navigation with even indices on the start side and odd indices on the end side.
+ * Each side scrolls independently. Align [baseModifier] to the bottom and allow height
+ * for the expanded actions. On narrow screens the toggle occupies its own row.
+ *
+ * Hoist [state] to read or change selection and expansion. Navigation updates selection,
+ * then calls the item's listener followed by [aztopiaActionListener] with a zero-based
+ * index. Quick actions use indices 1 through 3 and leave the menu open.
+ * [reducedMotion] skips both menu and visibility animations.
+ */
 @Composable
 fun AztopiaBottomBar(
     bottomBarItems: List<AztopiaItem>,
@@ -36,60 +39,89 @@ fun AztopiaBottomBar(
     aztopiaActionListener: AztopiaActionListener,
     visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
     visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
+    state: AztopiaState = rememberAztopiaState(),
+    style: AztopiaBarStyle = AztopiaBarStyle(),
+    reducedMotion: Boolean = false,
+    actionLabels: AztopiaActionLabels = AztopiaActionLabels(),
 ) {
-    val spreadOut = remember { mutableStateOf(false) }
-    val selectedIndex = remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(bottomBarItems.size) {
-        if (selectedIndex.value != null && selectedIndex.value !in bottomBarItems.indices) {
-            selectedIndex.value = null
-        }
+    val items = bottomBarItems.toList()
+    val keys = mutableSetOf<String>()
+    items.forEach { item ->
+        item.key?.let { require(it.isNotBlank() && keys.add(it)) { "Aztopia keys must be nonblank and unique" } }
     }
+    val selectedIndex = state.resolve(items)
+    val visible = visibilityState.isVisible
+    val enabled = visible && aztopiaAnimatedComposable.enabled
+    val expanded = state.isExpanded && enabled
+    SideEffect {
+        state.updateSelection(selectedIndex, selectedIndex?.let { items[it].key })
+        if (!enabled) state.collapse()
+    }
+
     AnimatedBottomBarVisibility(
         state = visibilityState,
         modifier = baseModifier,
-        config = visibilityConfig,
+        config = if (reducedMotion) visibilityConfig.copy(animation = BottomBarVisibilityAnimation.NONE)
+        else visibilityConfig,
         direction = BottomBarVisibilityDirection.DOWN,
     ) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth().height(100.dp)
-                .background(Color.White, shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)),
-        ) {
-            val parentMaxWidth = maxWidth
-            val parentMaxHeight = maxHeight
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().height(parentMaxHeight - 30.dp),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                ) {
-                    bottomBarItems.withIndex().filter { it.index % 2 == 0 }
-                        .forEach { (index, item) ->
-                            AztopiaIcon(item, index, selectedIndex, aztopiaActionListener)
-                        }
+        AztopiaLayout(
+            modifier = if (visible) Modifier else Modifier.clearAndSetSemantics {},
+            style = style,
+            menu = aztopiaAnimatedComposable,
+            items = items,
+            navigation = { side ->
+                NavigationLane(items, side, selectedIndex, visible) { index ->
+                    val item = items[index]
+                    val current = state.resolve(items)
+                    if (visibilityState.isVisible && item.interaction.shouldDispatchClick(current, index)) {
+                        val next = item.interaction.nextSelectedIndex(current, index)
+                        state.updateSelection(next, next?.let { items[it].key })
+                        item.onClick.onClick(item, index)
+                        aztopiaActionListener.onClick(item, index)
+                    }
                 }
+            },
+            toggle = {
+                AztopiaToggle(aztopiaAnimatedComposable, enabled, expanded, reducedMotion, actionLabels) {
+                    if (visibilityState.isVisible && aztopiaAnimatedComposable.enabled) state.toggle()
+                }
+            },
+            actions = {
+                if (expanded) {
+                    AztopiaAnimatedCircles(aztopiaAnimatedComposable, actionLabels, reducedMotion) { index ->
+                        if (visibilityState.isVisible && state.isExpanded && aztopiaAnimatedComposable.enabled) {
+                            aztopiaActionListener.onAnimatedCircularItemClickListener(index)
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
 
-                Spacer(Modifier.width(60.dp))
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                ) {
-                    bottomBarItems.withIndex().filter { it.index % 2 != 0 }
-                        .forEach { (index, item) ->
-                            AztopiaIcon(item, index, selectedIndex, aztopiaActionListener)
-                        }
-                }
-            }
-            AztopiaAnimatedCircles(
-                aztopiaAnimatedComposable,
-                parentMaxWidth,
-                parentMaxHeight,
-                spreadOut,
-                aztopiaActionListener,
-            )
+@Composable
+private fun NavigationLane(
+    items: List<AztopiaItem>,
+    side: Int,
+    selectedIndex: Int?,
+    visible: Boolean,
+    onClick: (Int) -> Unit,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+        userScrollEnabled = visible,
+    ) {
+        items(
+            count = (items.size + 1 - side) / 2,
+            key = { slot ->
+                val index = slot * 2 + side
+                items[index].key ?: index
+            },
+        ) { slot ->
+            val index = slot * 2 + side
+            AztopiaIcon(items[index], selectedIndex == index, visible) { onClick(index) }
         }
     }
 }
