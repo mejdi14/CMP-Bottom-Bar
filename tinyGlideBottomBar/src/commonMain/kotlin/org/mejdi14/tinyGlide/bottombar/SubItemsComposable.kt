@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.mejdi14.tinyGlide.animation.getEnterTransition
 import org.mejdi14.tinyGlide.animation.getExitTransition
 import org.mejdi14.tinyGlide.data.TinyGlideChildrenLayout
@@ -63,7 +62,7 @@ import org.mejdi14.tinyGlide.data.TinyGlideState
 import org.mejdi14.tinyGlide.enum.TinyGlideChildrenPlacement
 import org.mejdi14.tinyGlide.enum.TinyGlideOrientation
 import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
-import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
+import org.mejdi14.tinyGlide.helper.scheduleHoverExit
 
 private data class TinyGlideRenderedGroup(
     val item: TinyGlideItem,
@@ -75,9 +74,9 @@ private data class TinyGlideRenderedGroup(
 internal fun SubItemsComposable(
     state: TinyGlideState,
     selectedParentBounds: Rect?,
-    isHovering: MutableState<Boolean>,
+    parents: List<TinyGlideItem>,
+    input: TinyGlideInput,
     scope: CoroutineScope,
-    tinyGlideActionListener: TinyGlideActionListener,
     orientation: TinyGlideOrientation,
     verticalSide: TinyGlideVerticalSide,
     childrenPlacement: TinyGlideChildrenPlacement,
@@ -89,10 +88,10 @@ internal fun SubItemsComposable(
     showCustomChildrenContent: (TinyGlideItem) -> Boolean,
     childContent: TinyGlideItemContent,
 ) {
-    val currentItem = state.expandedItem
-    val currentParentIndex = state.expandedIndex
+    val currentParentIndex = parents.indexOfFirst { it.key == state.expandedKey }
+    val currentItem = parents.getOrNull(currentParentIndex)
     val requestedGroup = if (
-        currentItem != null && currentParentIndex != null && selectedParentBounds != null
+        currentItem != null && selectedParentBounds != null
     ) {
         TinyGlideRenderedGroup(currentItem, currentParentIndex, selectedParentBounds)
     } else {
@@ -101,7 +100,7 @@ internal fun SubItemsComposable(
     var displayedGroup by remember { mutableStateOf(requestedGroup) }
     var outgoingGroup by remember { mutableStateOf<TinyGlideRenderedGroup?>(null) }
     var displayedVisible by remember { mutableStateOf(requestedGroup != null) }
-    LaunchedEffect(requestedGroup?.item, requestedGroup?.parentIndex) {
+    LaunchedEffect(requestedGroup?.item?.key) {
         if (requestedGroup == null) {
             displayedVisible = false
             outgoingGroup = null
@@ -130,8 +129,8 @@ internal fun SubItemsComposable(
             }
         }
     }
-    LaunchedEffect(requestedGroup?.parentBounds) {
-        if (displayedGroup?.item?.key == requestedGroup?.item?.key) {
+    SideEffect {
+        if (requestedGroup != null && displayedGroup?.item?.key == requestedGroup.item.key) {
             displayedGroup = requestedGroup
         }
     }
@@ -143,9 +142,8 @@ internal fun SubItemsComposable(
                 contentVisible = false,
                 initiallyVisible = true,
                 state = state,
-                isHovering = isHovering,
+                input = input,
                 scope = scope,
-                tinyGlideActionListener = tinyGlideActionListener,
                 orientation = orientation,
                 verticalSide = verticalSide,
                 childrenPlacement = childrenPlacement,
@@ -162,13 +160,12 @@ internal fun SubItemsComposable(
     displayedGroup?.let { group ->
         key("displayed", group.item.key) {
             TinyGlideChildrenGroup(
-                group = group,
-                contentVisible = displayedVisible,
+                group = requestedGroup?.takeIf { it.item.key == group.item.key } ?: group,
+                contentVisible = displayedVisible && requestedGroup?.item?.key == group.item.key,
                 initiallyVisible = displayedVisible,
                 state = state,
-                isHovering = isHovering,
+                input = input,
                 scope = scope,
-                tinyGlideActionListener = tinyGlideActionListener,
                 orientation = orientation,
                 verticalSide = verticalSide,
                 childrenPlacement = childrenPlacement,
@@ -190,9 +187,8 @@ private fun TinyGlideChildrenGroup(
     contentVisible: Boolean,
     initiallyVisible: Boolean,
     state: TinyGlideState,
-    isHovering: MutableState<Boolean>,
+    input: TinyGlideInput,
     scope: CoroutineScope,
-    tinyGlideActionListener: TinyGlideActionListener,
     orientation: TinyGlideOrientation,
     verticalSide: TinyGlideVerticalSide,
     childrenPlacement: TinyGlideChildrenPlacement,
@@ -207,7 +203,14 @@ private fun TinyGlideChildrenGroup(
     val renderedItem = group.item
     val displayedParentIndex = group.parentIndex
     val displayedParentBounds = group.parentBounds
-    val subItems = renderedItem.subTinyGlideItems
+    val subItems = renderedItem.subTinyGlideItems.toList()
+    val interactive = contentVisible && input.isVisible && renderedItem.interaction.enabled
+    val menu = remember(input, renderedItem.key, interactive) {
+        if (interactive) input.Menu(renderedItem.key) else null
+    }
+    DisposableEffect(menu) {
+        onDispose { menu?.dispose() }
+    }
     val layoutDirection = LocalLayoutDirection.current
     val resolvedPlacement = resolveTinyGlideChildrenPlacement(
         placement = childrenPlacement,
@@ -331,26 +334,16 @@ private fun TinyGlideChildrenGroup(
     }
 
     Box(
-        modifier = if (contentVisible && renderedItem.interaction.enabled &&
-            state.expandedItem?.let { it.key == renderedItem.key && it.interaction.enabled } == true
-        ) {
+        modifier = if (menu != null) {
             positionedModifier.hoverEffect { onHover ->
-                val item = renderedItem
-                isHovering.value = onHover
-                if (onHover) {
-                    state.hoverExitJob = null
-                    state.dispatchItemHover(item, true)
-                } else {
-                    state.hoverExitJob = scope.launch {
-                        delay(item.hoverCancelDurationMillis)
-                        if (!isHovering.value && state.focusedItem == null) {
-                            state.dispatchItemHover(item, false)
-                            state.updateExpandedItem(
-                                state.selectedItem,
-                                state.selectedIndex,
-                            )
-                        }
-                    }
+                val current = menu.currentParent(displayedParentIndex) ?: return@hoverEffect
+                state.updateGroupHover(current, onHover)
+                if (!onHover) {
+                    state.scheduleHoverExit(
+                        scope = scope,
+                        item = current,
+                        isCurrent = { menu.currentParent(displayedParentIndex) != null },
+                    )
                 }
             }
         } else {
@@ -366,14 +359,8 @@ private fun TinyGlideChildrenGroup(
             ),
         ) {
             val childItem: @Composable (Int, TinyGlideItem) -> Unit = { childIndex, item ->
-                // Exit animations retain item snapshots; consult live state before dispatching.
-                val isEnabled = {
-                    contentVisible && state.expandedItem?.let { parent ->
-                        parent.key == renderedItem.key && parent.interaction.enabled &&
-                            parent.subTinyGlideItems.any { it.key == item.key && it.interaction.enabled }
-                    } == true
-                }
-                val enabled = isEnabled()
+                val enabled = menu != null && item.interaction.enabled
+                val currentChild = { menu?.child(displayedParentIndex, item.key, childIndex) }
                 val position = TinyGlideItemPosition(
                     parentIndex = displayedParentIndex,
                     childIndex = childIndex,
@@ -406,19 +393,8 @@ private fun TinyGlideChildrenGroup(
                 } else {
                     Modifier.height(item.itemSeparationSpace)
                 }
-                val activate = {
-                    if (isEnabled()) {
-                        item.onClick.onClick(item, childIndex)
-                        tinyGlideActionListener.onSubItemClickListener(
-                            item,
-                            Pair(displayedParentIndex, childIndex),
-                        )
-                        if (closeOnItemSelect) {
-                            state.hoverExitJob = null
-                            isHovering.value = false
-                            state.dismiss()
-                        }
-                    }
+                val activate: () -> Unit = {
+                    menu?.activate(displayedParentIndex, item.key, childIndex, closeOnItemSelect)
                 }
                 val itemsPerLine = childrenLayout.itemsPerLine.coerceAtMost(subItems.size)
                 val moveFocus = { nextIndex: Int? ->
@@ -432,9 +408,11 @@ private fun TinyGlideChildrenGroup(
                             }
                             .firstOrNull { subItems[it].interaction.enabled }
                     } else null
-                    if (enabled && target != null) {
-                        childFocusRequesters[subItems[target].key]?.requestFocus()
-                        true
+                    val targetKey = target?.let { subItems[it].key }
+                    if (target != null && targetKey != null &&
+                        menu?.child(displayedParentIndex, targetKey, target) != null
+                    ) {
+                        childFocusRequesters[targetKey]?.requestFocus() == true
                     } else {
                         false
                     }
@@ -457,41 +435,32 @@ private fun TinyGlideChildrenGroup(
                         .size(animatedChildWidth, animatedChildHeight)
                         .background(item.backgroundColor, item.shape)
                         .hoverEffect { onHover ->
-                            if (enabled) {
-                                state.dispatchItemHover(item, onHover, parentKey = renderedItem.key)
-                                if (onHover) {
-                                    state.updateHoveredItem(item, position)
-                                } else if (
-                                    state.hoveredItem?.key == item.key &&
-                                    state.hoveredPosition == position
-                                ) {
-                                    state.updateHoveredItem(null, null)
-                                }
+                            val current = currentChild() ?: return@hoverEffect
+                            state.dispatchItemHover(current, onHover, parentKey = renderedItem.key)
+                            if (onHover) {
+                                state.hoverExitJob = null
+                                state.updateHoveredItem(current, position)
+                            } else if (
+                                state.hoveredItem?.key == current.key && state.hoveredPosition == position
+                            ) {
+                                state.updateHoveredItem(null, null)
                             }
                         }
                         .focusRequester(childFocusRequesters.getValue(item.key))
                         .onFocusChanged { focusState ->
-                            if (focusState.isFocused && enabled) {
+                            val current = currentChild() ?: return@onFocusChanged
+                            if (focusState.isFocused) {
                                 state.hoverExitJob = null
-                                state.updateFocusedItem(item, position)
+                                state.updateFocusedItem(current, position)
                             } else if (
-                                state.focusedItem?.key == item.key &&
-                                state.focusedPosition == position
+                                state.focusedItem?.key == current.key && state.focusedPosition == position
                             ) {
                                 state.updateFocusedItem(null, null)
-                                state.hoverExitJob = scope.launch {
-                                    delay(item.hoverCancelDurationMillis)
-                                    if (state.focusedItem == null && state.hoveredItem == null) {
-                                        state.updateExpandedItem(
-                                            state.selectedItem,
-                                            state.selectedIndex,
-                                        )
-                                    }
-                                }
+                                state.scheduleHoverExit(scope, current, isCurrent = { currentChild() != null })
                             }
                         }
                         .onPreviewKeyEvent { event ->
-                            if (!enabled || event.type != KeyEventType.KeyDown) {
+                            if (event.type != KeyEventType.KeyDown || currentChild() == null) {
                                 false
                             } else {
                                 when (event.key) {
@@ -577,7 +546,9 @@ private fun TinyGlideChildrenGroup(
                         indexedLines.forEach { line ->
                             Row(verticalAlignment = horizontalRowAlignment) {
                                 line.forEach { indexedItem ->
-                                    childItem(indexedItem.index, indexedItem.value)
+                                    key(indexedItem.value.key) {
+                                        childItem(indexedItem.index, indexedItem.value)
+                                    }
                                 }
                             }
                         }
@@ -590,7 +561,9 @@ private fun TinyGlideChildrenGroup(
                         indexedLines.forEach { line ->
                             Column(horizontalAlignment = verticalColumnAlignment) {
                                 line.forEach { indexedItem ->
-                                    childItem(indexedItem.index, indexedItem.value)
+                                    key(indexedItem.value.key) {
+                                        childItem(indexedItem.index, indexedItem.value)
+                                    }
                                 }
                             }
                         }
@@ -623,12 +596,17 @@ private fun TinyGlideChildrenGroup(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(animatedCustomContentWidth, animatedCustomContentHeight)
-                            .hoverEffect { customContentHovered = it },
+                            .hoverEffect {
+                                if (menu?.currentParent(displayedParentIndex) != null) customContentHovered = it
+                            },
                     ) {
-                        customChildrenContent(
-                            renderedItem,
-                            TinyGlideItemPosition(parentIndex = displayedParentIndex),
-                        )
+                        // Custom content may contain its own clickable controls.
+                        if (menu != null) {
+                            customChildrenContent(
+                                renderedItem,
+                                TinyGlideItemPosition(parentIndex = displayedParentIndex),
+                            )
+                        }
                     }
                 }
             }

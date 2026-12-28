@@ -12,6 +12,7 @@ internal class TinyGlideInput(
     private val state: TinyGlideState,
     private val visibility: BottomBarVisibilityState,
 ) {
+    val isVisible: Boolean get() = visibility.isVisible
     var items: List<TinyGlideItem> = emptyList()
     val focusTargets = mutableMapOf<String, () -> Unit>()
     private var focusJob: Job? = null
@@ -30,6 +31,32 @@ internal class TinyGlideInput(
         state.actionListener?.onClick(item, index)
         state.updateSelection(nextItem, nextIndex)
         state.updateExpandedItem(nextItem, nextIndex)
+    }
+
+    /** Callbacks from a disposed menu cannot act on a later menu reusing its keys. */
+    inner class Menu(private val parentKey: String) {
+        private var active = true
+
+        fun dispose() {
+            active = false
+            if (state.isAttachedTo(this@TinyGlideInput)) state.releaseMenu(parentKey)
+        }
+
+        fun currentParent(index: Int): TinyGlideItem? {
+            if (!active || state.expandedKey != parentKey || state.expandedIndex != index) return null
+            return parent(parentKey, index)
+        }
+
+        fun child(parentIndex: Int, key: String, index: Int): TinyGlideItem? =
+            currentParent(parentIndex)?.subTinyGlideItems?.getOrNull(index)
+                ?.takeIf { it.key == key && it.interaction.enabled }
+
+        fun activate(parentIndex: Int, key: String, index: Int, close: Boolean) {
+            val item = child(parentIndex, key, index) ?: return
+            item.onClick.onClick(item, index)
+            state.actionListener?.onSubItemClickListener(item, parentIndex to index)
+            if (close && currentParent(parentIndex) != null) state.dismiss()
+        }
     }
 
     fun cancelFocusMove() {

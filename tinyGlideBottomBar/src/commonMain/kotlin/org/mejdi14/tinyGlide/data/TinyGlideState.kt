@@ -41,6 +41,11 @@ class TinyGlideState(
     private var attachmentOwner: Any? = null
     private val activeItemHovers = mutableMapOf<Pair<String, String?>, TinyGlideItem>()
 
+    private var hoveredGroupKey: String? = null
+
+    internal val hasHover: Boolean
+        get() = hoveredItem != null || hoveredGroupKey != null
+
     // Only one delayed hover/focus exit may outlive the current pointer event.
     internal var hoverExitJob: Job? = null
         set(value) {
@@ -145,12 +150,7 @@ class TinyGlideState(
 
     internal fun detach(owner: Any) {
         if (attachmentOwner !== owner) return
-        hoverExitJob = null
-        val hoveredItems = activeItemHovers.values.toList()
-        activeItemHovers.clear()
-        hoveredItems.forEach { it.onHover.onHover(it, false) }
-        updateHoveredItem(null, null)
-        updateFocusedItem(null, null)
+        clearInput()
         actionListener = null
         items = emptyList()
         scrollHandler = {}
@@ -160,6 +160,42 @@ class TinyGlideState(
         expandedItemState.value = null
     }
 
+    internal fun clearInput() {
+        hoveredGroupKey = null
+        hoverExitJob = null
+        val hoveredItems = activeItemHovers.values.toList()
+        activeItemHovers.clear()
+        hoveredItems.forEach { it.onHover.onHover(it, false) }
+        updateHoveredItem(null, null)
+        updateFocusedItem(null, null)
+    }
+
+    internal fun updateGroupHover(parent: TinyGlideItem, hovering: Boolean) {
+        if (hovering) {
+            hoverExitJob = null
+            hoveredGroupKey = parent.key
+        } else {
+            if (hoveredGroupKey != parent.key) return
+            hoveredGroupKey = null
+        }
+        dispatchItemHover(parent, hovering)
+    }
+
+    /** Release the old menu even if Compose retains it to draw the exit transition. */
+    internal fun releaseMenu(key: String) {
+        val groupHovered = hoveredGroupKey == key
+        if (groupHovered) hoveredGroupKey = null
+        activeItemHovers.keys.filter { it.first == key && (it.second != null || groupHovered) }
+            .forEach { target ->
+                val item = activeItemHovers.remove(target) ?: return@forEach
+                item.onHover.onHover(item, false)
+            }
+        fun belongsToMenu(position: TinyGlideItemPosition?) =
+            position?.childIndex != null && items.getOrNull(position.parentIndex)?.key == key
+        if (belongsToMenu(hoveredPosition)) updateHoveredItem(null, null)
+        if (belongsToMenu(focusedPosition)) updateFocusedItem(null, null)
+    }
+
     internal fun dispatchItemHover(
         item: TinyGlideItem,
         hovering: Boolean,
@@ -167,6 +203,7 @@ class TinyGlideState(
     ) {
         val target = (parentKey ?: item.key) to parentKey?.let { item.key }
         if (hovering) {
+            if (target in activeItemHovers) return
             activeItemHovers[target] = item
             item.onHover.onHover(item, true)
         } else {
@@ -184,6 +221,7 @@ class TinyGlideState(
                 }
             }
             if (currentItem == null) {
+                if (parent == null && hoveredGroupKey == target.first) hoveredGroupKey = null
                 activeItemHovers.remove(target)
                 previousItem.onHover.onHover(previousItem, false)
             } else {
@@ -280,7 +318,9 @@ class TinyGlideState(
         val previousIndex = expandedIndexState.value
         if (expandedKeyState.value == item?.key && previousIndex == index) return
 
+        hoverExitJob = null
         if (previousItem != null && previousIndex != null) {
+            releaseMenu(previousItem.key)
             actionListener?.onCollapse(previousItem, previousIndex)
         }
         expandedItemState.value = item
@@ -322,6 +362,7 @@ class TinyGlideState(
     }
 
     fun dismiss() {
+        hoverExitJob = null
         val dismissedItem = selectedItemState.value
         val dismissedIndex = selectedIndexState.value
         updateFocusedItem(null, null)

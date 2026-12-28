@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -54,8 +55,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.mejdi14.tinyGlide.data.TinyGlideItem
 import org.mejdi14.tinyGlide.data.TinyGlideItemPosition
 import org.mejdi14.tinyGlide.data.TinyGlideItemVisualState
@@ -70,6 +69,7 @@ import org.mejdi14.tinyGlide.enum.TinyGlideChildrenPlacement
 import org.mejdi14.tinyGlide.enum.TinyGlideOrientation
 import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
 import org.mejdi14.tinyGlide.helper.handleHoverAction
+import org.mejdi14.tinyGlide.helper.scheduleHoverExit
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
@@ -252,7 +252,10 @@ private fun TinyGlideBar(
         direction = visibilityDirection,
     ) {
         // Keep lazy indices paired with the list used to compose this frame.
-        val parents = bottomBarItems.toList()
+        val parents = bottomBarItems.map { parent ->
+            val children = parent.subTinyGlideItems
+            if (children is SnapshotStateList) parent.copy(subTinyGlideItems = children.toList()) else parent
+        }
         val visible = visibilityState.isVisible
         val lazyListState = rememberLazyListState()
         val input = remember(state, visibilityState) { TinyGlideInput(state, visibilityState) }
@@ -260,7 +263,6 @@ private fun TinyGlideBar(
         val containerPosition = remember { mutableStateOf(Offset.Zero) }
         val containerSize = remember { mutableStateOf(IntSize.Zero) }
         val scope = rememberCoroutineScope()
-        val isHovering = remember(state) { mutableStateOf(false) }
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val orientationModifier = Modifier.fillMaxSize()
 
@@ -269,6 +271,7 @@ private fun TinyGlideBar(
             state.attach(parents, input, tinyGlideActionListener) { index ->
                 lazyListState.animateScrollToItem(index)
             }
+            if (!visible) state.clearInput()
         }
         DisposableEffect(input, orientation, isRtl, visible, parents.map { it.key to it.interaction.enabled }) {
             onDispose { input.cancelFocusMove() }
@@ -339,7 +342,11 @@ private fun TinyGlideBar(
             }
             val interactionSource = remember(item.key) { MutableInteractionSource() }
             val activate = { input.activate(item.key, index) }
-            val moveFocus = { offset: Int -> input.moveFocus(scope, item.key, index, offset) }
+            val moveFocus = { offset: Int ->
+                // Escape clears transient state while the platform may retain keyboard focus.
+                if (state.focusedItem == null) state.updateFocusedItem(item, position)
+                input.moveFocus(scope, item.key, index, offset)
+            }
             Spacer(spacingModifier)
             Box(
                 contentAlignment = Alignment.Center,
@@ -368,7 +375,7 @@ private fun TinyGlideBar(
                     .hoverEffect { onHover ->
                         input.parent(item.key, index)?.let { current ->
                             handleHoverAction(
-                                isHovering = isHovering,
+                                isCurrent = { input.parent(item.key, index) != null },
                                 onHover = onHover,
                                 item = current,
                                 itemIndex = index,
@@ -394,17 +401,11 @@ private fun TinyGlideBar(
                         ) {
                             input.cancelFocusMove()
                             state.updateFocusedItem(null, null)
-                            state.hoverExitJob = scope.launch {
-                                delay(item.hoverCancelDurationMillis)
-                                if (input.parent(item.key, index) != null &&
-                                    state.focusedItem == null && state.hoveredItem == null
-                                ) {
-                                    state.updateExpandedItem(
-                                        state.selectedItem,
-                                        state.selectedIndex,
-                                    )
-                                }
-                            }
+                            state.scheduleHoverExit(
+                                scope = scope,
+                                item = current,
+                                isCurrent = { input.parent(item.key, index) != null && state.expandedKey == item.key },
+                            )
                         }
                     }
                     .onPreviewKeyEvent { event ->
@@ -530,9 +531,9 @@ private fun TinyGlideBar(
             SubItemsComposable(
                 state = state,
                 selectedParentBounds = selectedParentBounds,
-                isHovering = isHovering,
+                input = input,
+                parents = parents,
                 scope = scope,
-                tinyGlideActionListener = tinyGlideActionListener,
                 orientation = orientation,
                 verticalSide = verticalSide,
                 childrenPlacement = childrenPlacement,
