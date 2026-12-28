@@ -32,7 +32,7 @@ repositories are needed for third-party dependencies.
 
 `.github/workflows/publish.yml` validates a `vMAJOR.MINOR.PATCH` tag (optionally a
 SemVer prerelease such as `-rc.1`, without snapshots or build metadata). It runs
-all desktop tests, TinyGlide ABI validation, demo Android/Wasm/both iOS
+all desktop tests, enabled Kotlin ABI checks, demo Android/Wasm/both iOS
 compilations and debug frameworks, local distribution sanity and isolated
 consumer compilations. It uses no secrets and publishes only into the build
 directory. The web tag workflow only builds the Wasm distribution.
@@ -43,8 +43,8 @@ pin in `gradle.properties`: AGP 8.13.2's bundled Kotlin 2.2 reader emits metadat
 errors for the pinned Kotlin 2.4 compiler even when lint exits successfully.
 The lint-only override is supported by the
 [Android Compose lint documentation](https://developer.android.com/develop/ui/compose/tooling/lint).
-It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI runs
-`:composeApp:lintDebug`, including dependency library analysis. Lint 9.5.1 was
+It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI selects
+`lintDebug` across the demo and libraries. Lint 9.5.1 was
 also evaluated but skipped two upstream Lifecycle checks; 9.1.1 reports neither
 metadata errors nor skipped checks on this source tree.
 
