@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.SaverScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -19,6 +20,64 @@ import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
 @OptIn(InternalResourceApi::class)
 class TinyGlideStateTest {
+    private val saverScope = SaverScope { true }
+
+    private fun restored(state: TinyGlideState) = with(TinyGlideState.Saver) {
+        checkNotNull(restore(checkNotNull(saverScope.save(state))))
+    }
+
+    @Test
+    fun initialAndRestoredRequestsSurviveRepeatedEmptyAttachments() {
+        val items = listOf(item("first"), item("second"))
+        val state = TinyGlideState(initialSelectedIndex = 1, initialExpandedKey = "first")
+        state.attach(emptyList()) {}
+        val loaded = restored(state)
+        loaded.attach(emptyList()) {}
+        loaded.attach(items) {}
+        assertEquals("second", loaded.selectedKey)
+        assertEquals("first", loaded.expandedKey)
+
+        val reloaded = restored(loaded)
+        reloaded.attach(emptyList()) {}
+        reloaded.attach(items.reversed()) {}
+        assertEquals(0, reloaded.selectedIndex)
+        assertEquals(1, reloaded.expandedIndex)
+        reloaded.attach(emptyList()) {}
+        reloaded.attach(items) {}
+        assertNull(reloaded.selectedKey)
+        assertNull(reloaded.expandedKey)
+    }
+
+    @Test
+    fun explicitClearsOverridePendingKeysAndIndicesIncludingLegacySaves() {
+        val items = listOf(item("first"))
+        val state = TinyGlideState(initialSelectedIndex = 0, initialSelectedKey = "first")
+        state.attach(emptyList()) {}
+        state.deselect()
+        val cleared = restored(state)
+        cleared.attach(items) {}
+        assertNull(cleared.selectedItem)
+        assertNull(cleared.expandedItem)
+
+        val legacy = checkNotNull(TinyGlideState.Saver.restore(listOf("first", "first")))
+        legacy.collapse()
+        legacy.attach(items) {}
+        assertEquals("first", legacy.selectedKey)
+        assertNull(legacy.expandedKey)
+    }
+
+    @Test
+    fun dockRestoresOnlyTheCommittedEdge() {
+        val dock = TinyGlideDockState()
+        dock.dockTo(TinyGlideDockEdge.START)
+        dock.isDragging = true
+        val restored = with(tinyGlideDockSaver) {
+            checkNotNull(restore(checkNotNull(saverScope.save(dock))))
+        }
+        assertEquals(TinyGlideDockEdge.START, restored.edge)
+        assertEquals(false, restored.isDragging)
+    }
+
     @Test
     fun defaultHoverScalesAre130Percent() {
         val item = item("default-scale")

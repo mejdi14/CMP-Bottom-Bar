@@ -8,6 +8,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.Job
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
+/**
+ * Selection and expansion follow unique, nonblank sibling keys across reorders.
+ * Initial keys take precedence over indices on the first nonempty attachment.
+ * Removing an item from a loaded list clears its selection and expansion.
+ */
 @Stable
 class TinyGlideState(
     initialSelectedIndex: Int? = null,
@@ -97,8 +102,10 @@ class TinyGlideState(
         if (this.items != attachedItems) hoverExitJob = null
         reconcileItemHovers(attachedItems)
         attachmentOwner = owner
-        this.items = attachedItems
         this.scrollHandler = scrollHandler
+        // Empty loading frames must not consume initial, restored or detached keys.
+        if (this.items.isEmpty() && attachedItems.isEmpty()) return
+        this.items = attachedItems
         // Reconciliation is silent for retained keys, like selection restoration below.
         // Only disappearance/disablement dispatches the matching exit callback.
         if (hovered == null) {
@@ -216,6 +223,7 @@ class TinyGlideState(
         findIndex(key)?.let(::select)
     }
 
+    /** Clears both selection and expansion, including pending initial values. */
     fun deselect() {
         updateSelection(null, null)
         updateExpandedItem(null, null)
@@ -230,6 +238,7 @@ class TinyGlideState(
         findIndex(key)?.let(::expand)
     }
 
+    /** Cancels pending expansion without changing selection. */
     fun collapse() {
         updateExpandedItem(null, null)
     }
@@ -245,6 +254,8 @@ class TinyGlideState(
     }
 
     internal fun updateSelection(item: TinyGlideItem?, index: Int?) {
+        pendingSelectedIndex = null
+        pendingSelectedKey = null
         val previousItem = selectedItemState.value
         val previousIndex = selectedIndexState.value
         if (selectedKeyState.value == item?.key && previousIndex == index) return
@@ -261,6 +272,8 @@ class TinyGlideState(
     }
 
     internal fun updateExpandedItem(item: TinyGlideItem?, index: Int?) {
+        pendingExpandedIndex = null
+        pendingExpandedKey = null
         val previousItem = expandedItemState.value
         val previousIndex = expandedIndexState.value
         if (expandedKeyState.value == item?.key && previousIndex == index) return
@@ -336,12 +349,17 @@ class TinyGlideState(
         internal val Saver = listSaver<TinyGlideState, String>(
             save = {
                 listOf(
-                    it.selectedKey.orEmpty(),
-                    it.expandedKey.orEmpty(),
+                    (it.pendingSelectedKey ?: it.selectedKey).orEmpty(),
+                    (it.pendingExpandedKey ?: it.expandedKey).orEmpty(),
+                    it.pendingSelectedIndex?.toString().orEmpty(),
+                    it.pendingExpandedIndex?.toString().orEmpty(),
                 )
             },
             restore = {
                 TinyGlideState(
+                    // Earlier saves contain only the two keys.
+                    initialSelectedIndex = it.getOrNull(2)?.toIntOrNull(),
+                    initialExpandedIndex = it.getOrNull(3)?.toIntOrNull(),
                     initialSelectedKey = it[0].ifEmpty { null },
                     initialExpandedKey = it[1].ifEmpty { null },
                 )
@@ -350,6 +368,7 @@ class TinyGlideState(
     }
 }
 
+/** Saves selection and expansion, including requests awaiting the first nonempty list. */
 @Composable
 fun rememberTinyGlideState(
     initialSelectedIndex: Int? = null,
