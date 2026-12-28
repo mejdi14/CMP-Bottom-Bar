@@ -41,15 +41,9 @@ It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI runs
 also evaluated but skipped two upstream Lifecycle checks; 9.1.1 reports neither
 metadata errors nor skipped checks on this source tree.
 
-The existing Gradle Central Portal configuration is retained for a future,
-explicit owner CLI release. This is separate from CI and local validation.
-Never place credentials in this checkout or command-line arguments.
-
-The four explicit `publishToMavenCentral` tasks stage the signed deployment for
-manual release in Central Portal. Experimental styles are excluded. Normal
-unsigned local builds remain available. Direct Central invocations also require
-a release version, `RELEASE_SIGNING_ENABLED=true` and Portal token properties;
-Gradle signing fails if no usable GPG key is available.
+See the [maintainer release guide](../../RELEASING.md) for the single owner
+staging command, credentials and manual Portal review. Local validation uses
+`--dry-run` for that task. It does not exercise signing or authenticate to Central.
 
 The DSL and task behavior are verified against the **pinned 0.35.0 source**:
 
