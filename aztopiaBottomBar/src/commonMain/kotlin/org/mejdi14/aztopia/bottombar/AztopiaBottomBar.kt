@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -49,13 +51,34 @@ fun AztopiaBottomBar(
     items.forEach { item ->
         item.key?.let { require(it.isNotBlank() && keys.add(it)) { "Aztopia keys must be nonblank and unique" } }
     }
+    val requestedIndex = state.selectedIndex
+    val requestedKey = state.selectedKey
     val selectedIndex = state.resolve(items)
     val visible = visibilityState.isVisible
     val enabled = visible && aztopiaAnimatedComposable.enabled
     val expanded = state.isExpanded && enabled
     SideEffect {
-        state.updateSelection(selectedIndex, selectedIndex?.let { items[it].key })
+        state.reconcile(items, requestedIndex, requestedKey)
         if (!enabled) state.collapse()
+    }
+
+    // Retained semantics actions must still refer to the current item and listener.
+    val navigate by rememberUpdatedState<(AztopiaItem, Int) -> Unit> { item, index ->
+        if (visibilityState.isVisible && bottomBarItems.getOrNull(index) == item) {
+            val current = state.resolve(items)
+            if (item.interaction.shouldDispatchClick(current, index)) {
+                val next = item.interaction.nextSelectedIndex(current, index)
+                state.updateSelection(next, next?.let { items[it].key })
+                item.onClick.onClick(item, index)
+                aztopiaActionListener.onClick(item, index)
+            }
+        }
+    }
+    val activate by rememberUpdatedState<(AztopiaAnimatedComposable, Int?) -> Unit> { menu, index ->
+        if (visibilityState.isVisible && menu == aztopiaAnimatedComposable && menu.enabled) {
+            if (index == null) state.toggle()
+            else if (expanded && state.isExpanded) aztopiaActionListener.onAnimatedCircularItemClickListener(index)
+        }
     }
 
     AnimatedBottomBarVisibility(
@@ -72,27 +95,18 @@ fun AztopiaBottomBar(
             items = items,
             navigation = { side ->
                 NavigationLane(items, side, selectedIndex, visible) { index ->
-                    val item = items[index]
-                    val current = state.resolve(items)
-                    if (visibilityState.isVisible && item.interaction.shouldDispatchClick(current, index)) {
-                        val next = item.interaction.nextSelectedIndex(current, index)
-                        state.updateSelection(next, next?.let { items[it].key })
-                        item.onClick.onClick(item, index)
-                        aztopiaActionListener.onClick(item, index)
-                    }
+                    navigate(items[index], index)
                 }
             },
             toggle = {
                 AztopiaToggle(aztopiaAnimatedComposable, enabled, expanded, reducedMotion, actionLabels) {
-                    if (visibilityState.isVisible && aztopiaAnimatedComposable.enabled) state.toggle()
+                    activate(aztopiaAnimatedComposable, null)
                 }
             },
             actions = {
                 if (expanded) {
                     AztopiaAnimatedCircles(aztopiaAnimatedComposable, actionLabels, reducedMotion) { index ->
-                        if (visibilityState.isVisible && state.isExpanded && aztopiaAnimatedComposable.enabled) {
-                            aztopiaActionListener.onAnimatedCircularItemClickListener(index)
-                        }
+                        activate(aztopiaAnimatedComposable, index)
                     }
                 }
             },

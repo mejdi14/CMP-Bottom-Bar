@@ -12,7 +12,8 @@ import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 /**
  * Selection and quick-action state for one Aztopia bar. A key takes precedence over an index.
  * The bar resolves programmatic requests against its current items without dispatching clicks.
- * Missing, disabled and action-only destinations clear selection. Hiding collapses quick actions.
+ * Initial and restored selections wait for the first nonempty list. Once loaded, missing,
+ * disabled and action-only destinations clear selection. Hiding collapses quick actions.
  */
 @Stable
 class AztopiaState(
@@ -56,6 +57,18 @@ class AztopiaState(
             ?: position ?: return null
         val interaction = items.getOrNull(index)?.interaction ?: return null
         return index.takeIf { interaction.enabled && interaction.selectionMode != BottomBarSelectionMode.NONE }
+    }
+
+    // A restored state starts a new load even if the previous host had items.
+    private var hasLoadedItems = false
+
+    internal fun reconcile(items: List<AztopiaItem>, requestedIndex: Int?, requestedKey: String?) {
+        if (items.isEmpty() && !hasLoadedItems) return
+        hasLoadedItems = true
+        // A newer selection request can arrive before this composition's side effects.
+        if (selectedIndex != requestedIndex || selectedKey != requestedKey) return
+        val index = resolve(items)
+        updateSelection(index, index?.let { items[it].key })
     }
 
     internal fun updateSelection(index: Int?, key: String?) {

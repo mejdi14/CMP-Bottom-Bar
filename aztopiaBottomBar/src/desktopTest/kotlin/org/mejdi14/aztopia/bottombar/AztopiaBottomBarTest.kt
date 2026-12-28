@@ -248,6 +248,33 @@ class AztopiaBottomBarTest {
         }
     }
 
+    @Test fun restoredKeyWaitsForFirstLoadButRemovalInvalidatesSelectionAndActions() {
+        val restored = with(AztopiaState.Saver) {
+            val saved = checkNotNull(SaverScope { true }.save(AztopiaState(0, true, "library")))
+            checkNotNull(restore(saved))
+        }
+        show(restored, initialItems = emptyList())
+        val library = item("Library").copy(key = "library")
+        rule.runOnIdle { items = listOf(item("Home"), library) }
+        node("Library").assertIsSelected()
+        assertEquals(1, restored.selectedIndex)
+        val stale = node("Library").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val radial = node("First").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        rule.runOnIdle {
+            items = emptyList()
+            menu = menu.copy(enabled = false)
+        }
+        rule.runOnIdle {
+            stale()
+            radial()
+            assertNull(restored.selectedIndex)
+            assertNull(restored.selectedKey)
+            assertTrue(clicks.isEmpty())
+            items = listOf(library)
+        }
+        node("Library").assertIsNotSelected()
+    }
+
     @Test fun localizedActionsRespectDisablementAndCollapseOnHide() {
         val state = AztopiaState(initiallyExpanded = true)
         menu = menu.copy(
