@@ -50,8 +50,12 @@ fun BasicBottomBar(
     val keys = items.map { it.key }
     val suppliedKeys = keys.filterNotNull()
     require(suppliedKeys.distinct().size == suppliedKeys.size) { "BasicItem keys must be unique" }
+    fun selectable(index: Int): Boolean {
+        val interaction = items[index].interaction
+        return interaction.enabled && interaction.selectionMode != BottomBarSelectionMode.NONE
+    }
     val requested = state.selection
-    val resolved = requested.resolve(keys)
+    val resolved = requested.resolve(keys, ::selectable)
     SideEffect { state.reconcile(requested, resolved, keys.isEmpty()) }
 
     // Keep retained actions tied to the latest list, even when the bar becomes empty.
@@ -63,7 +67,7 @@ fun BasicBottomBar(
             if (!item.interaction.enabled) return@rememberUpdatedState
         } else {
             if (items.getOrNull(index) != item) return@rememberUpdatedState
-            val current = state.selection.resolve(items.map { it.key }).index
+            val current = state.selection.resolve(items.map { it.key }, ::selectable).index
             if (!item.interaction.shouldDispatchClick(current, index)) return@rememberUpdatedState
             if (item.interaction.selectionMode != BottomBarSelectionMode.NONE) {
                 val next = item.interaction.nextSelectedIndex(current, index)

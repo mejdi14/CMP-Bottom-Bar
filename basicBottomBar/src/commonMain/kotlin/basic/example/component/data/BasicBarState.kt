@@ -15,9 +15,9 @@ internal data class BasicSelection(val index: Int?, val key: String?) {
         require(key == null || key.isNotBlank()) { "key cannot be blank" }
     }
 
-    fun resolve(keys: List<String?>): BasicSelection {
+    fun resolve(keys: List<String?>, canSelect: (Int) -> Boolean = { true }): BasicSelection {
         val position = if (key == null) index else keys.indexOf(key)
-        return if (position != null && position in keys.indices) {
+        return if (position != null && position in keys.indices && canSelect(position)) {
             BasicSelection(position, keys[position])
         } else {
             BasicSelection(null, null)
@@ -29,7 +29,8 @@ internal data class BasicSelection(val index: Int?, val key: String?) {
  * Selection for one Basic bar. [initialSelectedKey] takes precedence over [initialSelectedIndex].
  * A keyed selection follows the item through reordering. An unkeyed selection follows its slot.
  * An empty list suspends selection until items return. A missing key or out-of-range index in
- * a nonempty list clears it. These changes and programmatic selection never dispatch clicks.
+ * a nonempty list clears it, as does a disabled or action-only destination.
+ * These changes and programmatic selection never dispatch clicks.
  */
 @Stable
 class BasicBarState private constructor(initial: BasicSelection) {

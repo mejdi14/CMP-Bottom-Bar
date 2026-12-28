@@ -6,12 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.Job
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
 /**
  * Selection and expansion follow unique, nonblank sibling keys across reorders.
  * Initial keys take precedence over indices on the first nonempty attachment.
- * Removing an item from a loaded list clears its selection and expansion.
+ * Removing or disabling a loaded item clears selection and expansion for that item.
+ * An enabled action-only parent can expand without acquiring selection.
  */
 @Stable
 class TinyGlideState(
@@ -129,7 +131,7 @@ class TinyGlideState(
         val selectedIndex = resolveIndex(
             key = pendingSelectedKey ?: selectedKeyState.value,
             index = pendingSelectedIndex,
-        )
+        )?.takeIf { attachedItems[it].interaction.selectionMode != BottomBarSelectionMode.NONE }
         val expandedIndex = resolveIndex(
             key = pendingExpandedKey ?: expandedKeyState.value,
             index = pendingExpandedIndex,
@@ -253,14 +255,15 @@ class TinyGlideState(
         return child to TinyGlideItemPosition(parentIndex, childIndex)
     }
 
-    /** Selects and expands an enabled parent. Invalid or disabled targets are ignored. */
+    /** Selects and expands an enabled destination. For action-only parents use [expand]. */
     fun select(index: Int) {
         val item = items.getOrNull(index)?.takeIf { it.interaction.enabled } ?: return
+        if (item.interaction.selectionMode == BottomBarSelectionMode.NONE) return
         updateSelection(item, index)
         updateExpandedItem(item, index)
     }
 
-    /** Selects the enabled parent with this key in the attached list. */
+    /** Selects the enabled destination with this key in the attached list. */
     fun select(key: String) {
         findIndex(key)?.let(::select)
     }
@@ -382,7 +385,8 @@ class TinyGlideState(
         .takeIf { it >= 0 }
 
     private fun resolveIndex(key: String?, index: Int?): Int? {
-        return key?.let(::findIndex) ?: index?.takeIf(items.indices::contains)
+        val position = if (key != null) findIndex(key) else index
+        return position?.takeIf { items.getOrNull(it)?.interaction?.enabled == true }
     }
 
     private fun validateKeys(items: List<TinyGlideItem>) {

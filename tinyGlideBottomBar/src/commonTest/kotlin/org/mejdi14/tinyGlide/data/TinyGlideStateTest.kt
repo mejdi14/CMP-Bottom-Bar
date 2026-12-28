@@ -14,6 +14,7 @@ import kotlin.test.assertNull
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.mejdi14.core.bottombar.data.BottomBarIcon
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.core.bottombar.listener.BottomBarClickListener
 import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
@@ -186,6 +187,43 @@ class TinyGlideStateTest {
 
         assertEquals(1.3f, item.animation.parentHoverScale)
         assertEquals(1.3f, item.animation.childHoverScale)
+    }
+
+    @Test
+    fun restoredKeysNeverFallBackToAnotherSlotOrReactivateDisabledParents() {
+        val target = item("target")
+        val disabled = target.copy(interaction = target.interaction.copy(enabled = false))
+        val events = mutableListOf<String>()
+        for (replacement in listOf(item("other"), disabled)) {
+            val state = restored(TinyGlideState(initialSelectedIndex = 0, initialSelectedKey = "target"))
+            state.attach(emptyList()) {}
+            state.attach(listOf(replacement), actionListener = listener(events)) {}
+            assertNull(state.selectedKey)
+            assertNull(state.expandedKey)
+        }
+        val state = TinyGlideState(initialSelectedIndex = 0)
+        state.attach(listOf(target)) {}
+        state.attach(listOf(disabled), actionListener = listener(events)) {}
+        state.attach(listOf(target), actionListener = listener(events)) {}
+        assertNull(state.selectedIndex)
+        assertNull(state.expandedIndex)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun enabledActionCanExpandWithoutBeingSelected() {
+        val target = item("target")
+        val action = target.copy(interaction = target.interaction.copy(selectionMode = BottomBarSelectionMode.NONE))
+        val state = TinyGlideState(initialSelectedKey = target.key)
+        state.attach(listOf(target)) {}
+        state.attach(listOf(action)) {}
+        assertNull(state.selectedKey)
+        assertEquals(action.key, state.expandedKey)
+        state.collapse()
+        state.select(0)
+        assertNull(state.selectedKey)
+        state.expand(action.key)
+        assertEquals(action.key, state.expandedKey)
     }
 
     @Test

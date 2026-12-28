@@ -147,6 +147,32 @@ class BasicBottomBarTest {
         node("home").performClick().assertIsSelected()
     }
 
+    @Test fun disabledAndActionOnlyItemsCannotAcquireOrRetainSelection() {
+        val disabled = item("disabled", enabled = false).copy(key = "a")
+        val action = item("action", mode = BottomBarSelectionMode.NONE).copy(key = "b")
+        val destination = item("enabled").copy(key = "a")
+        val selection = BasicBarState()
+        items = listOf(disabled, action)
+        rule.setContent { BasicBottomBar(items, state = selection) }
+        node("disabled").assertIsNotSelected()
+        rule.runOnIdle {
+            assertEquals(null, selection.selectedIndex)
+            selection.selectKey("b")
+        }
+        rule.runOnIdle {
+            assertEquals(null, selection.selectedKey)
+            items = listOf(destination, action)
+            selection.selectKey("a")
+        }
+        node("enabled").assertIsSelected()
+        rule.runOnIdle { items = listOf(disabled, action) }
+        node("disabled").assertIsNotSelected()
+        rule.runOnIdle {
+            assertEquals(null, selection.selectedKey)
+            assertTrue(clicks.isEmpty())
+        }
+    }
+
     @Test fun badgesExposeOneStatusWithoutChangingLabelsRolesOrActions() {
         val inbox = item("Inbox").copy(key = "inbox", badge = BasicBarBadge("12 unread messages", "9+"))
         val action = item("Settings").copy(badge = BasicBarBadge("Update available"))
