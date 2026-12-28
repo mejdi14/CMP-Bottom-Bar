@@ -41,6 +41,14 @@ class BasicBarConfigTest {
     }
 
     @Test
+    fun badgeNeedsAnAccessibleStatusAndOptionalNonblankText() {
+        assertNull(BasicBarBadge("New activity").text)
+        assertEquals("9+", BasicBarBadge("12 unread messages", "9+").text)
+        assertFailsWith<IllegalArgumentException> { BasicBarBadge(" ") }
+        assertFailsWith<IllegalArgumentException> { BasicBarBadge("New activity", " ") }
+    }
+
+    @Test
     fun stateSupportsSelectionAndDeselection() {
         val state = BasicBarState(initialSelectedIndex = 1)
 

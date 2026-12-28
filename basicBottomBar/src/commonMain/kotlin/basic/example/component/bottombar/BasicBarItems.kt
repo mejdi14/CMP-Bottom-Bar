@@ -128,6 +128,7 @@ internal fun BasicBarItemForeground(
                 )
                 .hoverable(interactionSource, enabled = enabled)
                 .basicFocusRing(item.shape, index)
+                .badgeStatus(item.badge)
                 .then(activation),
         ) {
             BasicBarIconComposable(
@@ -136,6 +137,7 @@ internal fun BasicBarItemForeground(
                 modifier = Modifier.align(Alignment.Center).size(item.size),
                 isSelectedIndex = isSelected,
             )
+            BasicItemBadge(item.badge)
         }
     }
 }

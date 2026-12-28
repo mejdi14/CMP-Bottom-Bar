@@ -103,6 +103,30 @@ class BasicBottomBarTest {
         assertEquals(listOf("inbox:1", "bar:1"), clicks)
     }
 
+    @Test fun badgesExposeOneStatusWithoutChangingLabelsRolesOrActions() {
+        val inbox = item("Inbox").copy(key = "inbox", badge = BasicBarBadge("12 unread messages", "9+"))
+        val action = item("Settings").copy(badge = BasicBarBadge("Update available"))
+        items = listOf(inbox)
+        rule.setContent {
+            BasicBottomBar(
+                items = items,
+                state = state,
+                config = BasicBarConfig(additionalItems = BasicBarAdditionalItems(startItem = action)),
+            )
+        }
+        role("Inbox", Role.Tab)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "12 unread messages"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+            .performClick()
+        role("Settings", Role.Button)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Update available"))
+            .performClick()
+        rule.onAllNodes(hasClickAction()).assertCountEquals(2)
+        rule.runOnIdle { items = listOf(inbox.copy(badge = null)) }
+        node("Inbox").assertIsSelected().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        assertEquals(listOf("Inbox:0", "Settings:null"), clicks)
+    }
+
     @Test fun labelsRolesSelectionAndDisabledSemantics() {
         show()
         listOf("select", "disabled", "toggle", "command", "auxiliary", "aux-disabled").forEach {
@@ -210,6 +234,7 @@ class BasicBottomBarTest {
         val preview = item("preview").copy(
             icon = BottomBarIcon(resource, contentDescription = "ignored", modifier = Modifier.clickable {}),
             hoverText = "tooltip",
+            badge = BasicBarBadge("Unread"),
         )
         rule.setContent {
             Box(Modifier.width(100.dp)) {
@@ -230,6 +255,8 @@ class BasicBottomBarTest {
         rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus), useUnmergedTree = true)
             .assertCountEquals(0)
         node("ignored").assertDoesNotExist()
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription), useUnmergedTree = true)
+            .assertCountEquals(0)
     }
 
     private fun constrainedBar(position: BasicBarPosition, rtl: Boolean = false) {

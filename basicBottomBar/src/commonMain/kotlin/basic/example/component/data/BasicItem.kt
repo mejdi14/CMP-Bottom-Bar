@@ -15,6 +15,7 @@ import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
  * A main destination or auxiliary action. Set [key] to a stable, nonblank string unique
  * among main items to keep selection and focus on the same destination after reordering.
  * Omit it for positional selection. Auxiliary actions never participate in selection.
+ * An optional [badge] adds a status dot or a short label to either kind of item.
  */
 data class BasicItem(
     override val icon: BottomBarIcon,
@@ -26,6 +27,7 @@ data class BasicItem(
     val hoverText: String? = null,
     val onClick: BottomBarClickListener<BasicItem> = BottomBarClickListener { _, _ -> },
     val key: String? = null,
+    val badge: BasicBarBadge? = null,
     val onHover: BottomBarHoverListener<BasicItem> = BottomBarHoverListener { _, _ -> },
 ) : BottomBarItem {
     init {
@@ -43,5 +45,8 @@ data class BasicItem(
         hoverText: String?,
         onClick: BottomBarClickListener<BasicItem>,
         onHover: BottomBarHoverListener<BasicItem>,
-    ) : this(icon, size, backgroundColor, selectedBackgroundColor, shape, interaction, hoverText, onClick, null, onHover)
+    ) : this(
+        icon, size, backgroundColor, selectedBackgroundColor, shape, interaction, hoverText, onClick,
+        key = null, badge = null, onHover = onHover,
+    )
 }
