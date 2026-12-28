@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -32,8 +33,7 @@ internal fun HorizontalBasicBar(
     config: BasicBarConfig,
     modifier: Modifier,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (Int) -> Unit,
-    onAdditionalItemClick: (BasicItem) -> Unit,
+    onItemClick: (BasicItem, Int?) -> Unit,
     surfaceBorder: BorderStroke? = null,
 ) {
     val additionalItems = config.additionalItems
@@ -51,7 +51,7 @@ internal fun HorizontalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.startItem,
                 config = config,
-                onClick = onAdditionalItemClick,
+                onClick = { onItemClick(it, null) },
             )
         }
 
@@ -77,7 +77,7 @@ internal fun HorizontalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.endItem,
                 config = config,
-                onClick = onAdditionalItemClick,
+                onClick = { onItemClick(it, null) },
             )
         }
     }
@@ -91,7 +91,7 @@ private fun HorizontalBarSurface(
     indicatorOffset: Dp,
     config: BasicBarConfig,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (Int) -> Unit,
+    onItemClick: (BasicItem, Int?) -> Unit,
     border: BorderStroke?,
 ) {
     val stripWidth = basicBarStripSize(items.size, config.itemSize, config.itemSpacing)
@@ -130,15 +130,17 @@ private fun HorizontalBarSurface(
                 horizontalArrangement = Arrangement.spacedBy(config.itemSpacing),
             ) {
                 items.forEachIndexed { index, item ->
-                    BasicBarItemForeground(
-                        item = item,
-                        index = index,
-                        isSelected = selectedIndex == index,
-                        config = config,
-                        itemSize = indicatorLayout.itemSize,
-                        onHover = onHover,
-                        onClick = onItemClick,
-                    )
+                    key(item.key ?: index) {
+                        BasicBarItemForeground(
+                            item = item,
+                            index = index,
+                            isSelected = selectedIndex == index,
+                            config = config,
+                            itemSize = indicatorLayout.itemSize,
+                            onHover = onHover,
+                            onClick = onItemClick,
+                        )
+                    }
                 }
             }
         }

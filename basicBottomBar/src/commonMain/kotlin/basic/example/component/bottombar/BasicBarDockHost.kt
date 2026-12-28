@@ -38,8 +38,7 @@ internal fun DockableBasicBar(
     visibilityConfig: BottomBarVisibilityConfig,
     modifier: Modifier,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (Int) -> Unit,
-    onAdditionalItemClick: (BasicItem) -> Unit,
+    onItemClick: (BasicItem, Int?) -> Unit,
     onDock: (BasicBarPosition) -> Unit,
 ) {
     val positions = remember(dock.positions) {
@@ -78,8 +77,7 @@ internal fun DockableBasicBar(
                 config = slotConfig,
                 modifier = Modifier,
                 onHover = { _, _ -> },
-                onItemClick = {},
-                onAdditionalItemClick = {},
+                onItemClick = { _, _ -> },
                 surfaceBorder = border,
             )
         },
@@ -109,7 +107,6 @@ internal fun DockableBasicBar(
                 modifier = dockHandle,
                 onHover = onHover,
                 onItemClick = onItemClick,
-                onAdditionalItemClick = onAdditionalItemClick,
             )
         }
     }

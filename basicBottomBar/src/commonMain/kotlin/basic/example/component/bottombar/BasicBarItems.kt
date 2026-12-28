@@ -59,7 +59,7 @@ internal fun BasicBarItemForeground(
     config: BasicBarConfig,
     itemSize: Dp,
     onHover: (Int, Boolean) -> Unit,
-    onClick: (Int) -> Unit,
+    onClick: (BasicItem, Int?) -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -84,7 +84,7 @@ internal fun BasicBarItemForeground(
             interactionSource = interactionSource,
             indication = null,
             role = Role.Button,
-        ) { onClick(index) }
+        ) { onClick(item, index) }
     } else {
         Modifier.selectable(
             selected = isSelected,
@@ -92,7 +92,7 @@ internal fun BasicBarItemForeground(
             interactionSource = interactionSource,
             indication = null,
             role = Role.Tab,
-        ) { onClick(index) }
+        ) { onClick(item, index) }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val side = when (config.position) {

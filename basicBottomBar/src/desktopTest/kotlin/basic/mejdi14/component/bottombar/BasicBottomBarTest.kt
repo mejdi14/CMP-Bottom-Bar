@@ -75,6 +75,33 @@ class BasicBottomBarTest {
         assertTrue((0 until before.width).any { x -> (0 until before.height).any { y -> before[x, y] != after[x, y] } }, "Focus on $label must be visible")
     }
 
+    @Test fun keyedUpdatesAndExternalSelectionAreSilentAndRejectRemovedActions() {
+        val home = item("home").copy(key = "home")
+        val inbox = item("inbox").copy(key = "inbox")
+        items = listOf(home, inbox)
+        rule.setContent {
+            BasicBottomBar(items, state = state) { _, index -> clicks += "bar:$index" }
+        }
+        node("inbox").performClick()
+        val stale = node("home").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        rule.runOnIdle { items = listOf(inbox, home) }
+        node("inbox").assertIsSelected()
+        assertEquals(0, state.selectedIndex)
+        rule.runOnIdle { state.select(1) }
+        node("home").assertIsSelected()
+        assertEquals("home", state.selectedKey)
+        rule.runOnIdle { items = emptyList() }
+        node("home").assertDoesNotExist()
+        rule.runOnIdle {
+            stale()
+            items = listOf(inbox)
+        }
+        node("inbox").assertIsNotSelected()
+        rule.runOnIdle { state.selectKey("inbox") }
+        node("inbox").assertIsSelected()
+        assertEquals(listOf("inbox:1", "bar:1"), clicks)
+    }
+
     @Test fun labelsRolesSelectionAndDisabledSemantics() {
         show()
         listOf("select", "disabled", "toggle", "command", "auxiliary", "aux-disabled").forEach {

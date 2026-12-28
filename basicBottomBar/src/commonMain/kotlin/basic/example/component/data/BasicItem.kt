@@ -11,6 +11,11 @@ import org.mejdi14.core.bottombar.interaction.BottomBarInteraction
 import org.mejdi14.core.bottombar.listener.BottomBarClickListener
 import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
 
+/**
+ * A main destination or auxiliary action. Set [key] to a stable, nonblank string unique
+ * among main items to keep selection and focus on the same destination after reordering.
+ * Omit it for positional selection. Auxiliary actions never participate in selection.
+ */
 data class BasicItem(
     override val icon: BottomBarIcon,
     override val size: Dp = 50.dp,
@@ -20,5 +25,23 @@ data class BasicItem(
     override val interaction: BottomBarInteraction = BottomBarInteraction(),
     val hoverText: String? = null,
     val onClick: BottomBarClickListener<BasicItem> = BottomBarClickListener { _, _ -> },
+    val key: String? = null,
     val onHover: BottomBarHoverListener<BasicItem> = BottomBarHoverListener { _, _ -> },
-) : BottomBarItem
+) : BottomBarItem {
+    init {
+        require(key == null || key.isNotBlank()) { "BasicItem key cannot be blank" }
+    }
+
+    /** Retains the original fully positional constructor, including its hover listener. */
+    constructor(
+        icon: BottomBarIcon,
+        size: Dp,
+        backgroundColor: Color,
+        selectedBackgroundColor: Color,
+        shape: Shape,
+        interaction: BottomBarInteraction,
+        hoverText: String?,
+        onClick: BottomBarClickListener<BasicItem>,
+        onHover: BottomBarHoverListener<BasicItem>,
+    ) : this(icon, size, backgroundColor, selectedBackgroundColor, shape, interaction, hoverText, onClick, null, onHover)
+}
