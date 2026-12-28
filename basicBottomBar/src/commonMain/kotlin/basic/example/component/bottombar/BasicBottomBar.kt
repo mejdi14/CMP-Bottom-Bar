@@ -3,9 +3,11 @@ package basic.mejdi14.component.bottombar
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -16,6 +18,7 @@ import basic.mejdi14.component.data.BasicBarState
 import basic.mejdi14.component.data.BasicItem
 import basic.mejdi14.component.data.rememberBasicBarDockState
 import basic.mejdi14.component.data.rememberBasicBarState
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
@@ -24,6 +27,10 @@ import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
 /**
  * A compact icon bar laid out along [BasicBarConfig.position].
+ *
+ * Main items may supply a unique [BasicItem.key] to follow the same destination across
+ * list updates. [state] reconciles silently. [onItemClick] follows the item listener
+ * for accepted activations only, with the current main index or null for auxiliary actions.
  *
  * Set [BasicBarConfig.dock] to let people long-press the bar and drag it to another edge;
  * [dockState] then holds where it sits and [onDock] reports each move.
@@ -40,11 +47,38 @@ fun BasicBottomBar(
     onDock: (position: BasicBarPosition) -> Unit = {},
     onItemClick: (item: BasicItem, index: Int?) -> Unit = { _, _ -> },
 ) {
+    val keys = items.map { it.key }
+    val suppliedKeys = keys.filterNotNull()
+    require(suppliedKeys.distinct().size == suppliedKeys.size) { "BasicItem keys must be unique" }
+    val requested = state.selection
+    val resolved = requested.resolve(keys)
+    SideEffect { state.reconcile(requested, resolved, keys.isEmpty()) }
+
+    // Keep retained actions tied to the latest list, even when the bar becomes empty.
+    val dispatch by rememberUpdatedState<(BasicItem, Int?) -> Unit> { item, index ->
+        val additional = config.additionalItems
+        if (index == null) {
+            if (item != additional?.startItem && item != additional?.endItem) return@rememberUpdatedState
+            if (!item.interaction.enabled) return@rememberUpdatedState
+        } else {
+            if (items.getOrNull(index) != item) return@rememberUpdatedState
+            val current = state.selection.resolve(items.map { it.key }).index
+            if (!item.interaction.shouldDispatchClick(current, index)) return@rememberUpdatedState
+            if (item.interaction.selectionMode != BottomBarSelectionMode.NONE) {
+                val next = item.interaction.nextSelectedIndex(current, index)
+                state.selectItem(next, if (next != null) item.key else null)
+            }
+        }
+        item.onClick.onClick(item, index)
+        onItemClick(item, index)
+    }
+    val handleClick: (BasicItem, Int?) -> Unit = { item, index -> dispatch(item, index) }
+
     if (items.isEmpty() && config.additionalItems?.startItem == null &&
         config.additionalItems?.endItem == null
     ) return
 
-    val selectedIndex = normalizedBasicBarIndex(state.selectedIndex, items.size)
+    val selectedIndex = resolved.index
     var hoveredIndex by remember { mutableStateOf<Int?>(null) }
     val indicatorOffset by animateDpAsState(
         targetValue = selectedIndex?.let {
@@ -60,22 +94,6 @@ fun BasicBottomBar(
             hoveredIndex = null
         }
     }
-    val handleClick: (Int) -> Unit = { index ->
-        val item = items[index]
-        val currentIndex = normalizedBasicBarIndex(state.selectedIndex, items.size)
-        if (item.interaction.shouldDispatchClick(currentIndex, index)) {
-            state.select(item.interaction.nextSelectedIndex(currentIndex, index))
-            item.onClick.onClick(item, index)
-            onItemClick(item, index)
-        }
-    }
-    val handleAdditionalClick: (BasicItem) -> Unit = { item ->
-        if (item.interaction.enabled) {
-            item.onClick.onClick(item, null)
-            onItemClick(item, null)
-        }
-    }
-
     val dock = config.dock
     if (dock != null) {
         DockableBasicBar(
@@ -91,7 +109,6 @@ fun BasicBottomBar(
             modifier = modifier,
             onHover = handleHover,
             onItemClick = handleClick,
-            onAdditionalItemClick = handleAdditionalClick,
             onDock = onDock,
         )
         return
@@ -112,11 +129,11 @@ fun BasicBottomBar(
             modifier = Modifier,
             onHover = handleHover,
             onItemClick = handleClick,
-            onAdditionalItemClick = handleAdditionalClick,
         )
     }
 }
 
+/** A null click handler renders a passive dock preview without input or scroll targets. */
 @Composable
 internal fun BasicBarStrip(
     items: List<BasicItem>,
@@ -126,8 +143,7 @@ internal fun BasicBarStrip(
     config: BasicBarConfig,
     modifier: Modifier,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (Int) -> Unit,
-    onAdditionalItemClick: (BasicItem) -> Unit,
+    onItemClick: ((BasicItem, Int?) -> Unit)?,
     surfaceBorder: BorderStroke? = null,
 ) {
     if (config.position.isHorizontal) {
@@ -140,7 +156,6 @@ internal fun BasicBarStrip(
             modifier = modifier,
             onHover = onHover,
             onItemClick = onItemClick,
-            onAdditionalItemClick = onAdditionalItemClick,
             surfaceBorder = surfaceBorder,
         )
     } else {
@@ -153,7 +168,6 @@ internal fun BasicBarStrip(
             modifier = modifier,
             onHover = onHover,
             onItemClick = onItemClick,
-            onAdditionalItemClick = onAdditionalItemClick,
             surfaceBorder = surfaceBorder,
         )
     }

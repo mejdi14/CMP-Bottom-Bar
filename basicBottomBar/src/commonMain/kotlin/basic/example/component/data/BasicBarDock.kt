@@ -4,7 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import org.mejdi14.core.bottombar.dock.BottomBarDockStyle
@@ -44,12 +45,23 @@ class BasicBarDockState(initialPosition: BasicBarPosition = BasicBarPosition.Hor
     var isDragging: Boolean by mutableStateOf(false)
         internal set
 
+    /** Move to an edge without dispatching a drag callback. */
     fun dockTo(position: BasicBarPosition) {
         this.position = position
     }
+
+    companion object {
+        internal val PositionSaver = Saver<BasicBarDockState, String>(
+            save = { it.position.name },
+            restore = { BasicBarDockState(BasicBarPosition.valueOf(it)) },
+        )
+    }
 }
 
+/** Restore the dock edge across recreation. A drag in progress is never restored. */
 @Composable
 fun rememberBasicBarDockState(
     initialPosition: BasicBarPosition = BasicBarPosition.HorizontalBottom,
-): BasicBarDockState = remember { BasicBarDockState(initialPosition) }
+): BasicBarDockState = rememberSaveable(saver = BasicBarDockState.PositionSaver) {
+    BasicBarDockState(initialPosition)
+}

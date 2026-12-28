@@ -1,5 +1,6 @@
 package basic.mejdi14.component.bottombar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,6 +76,57 @@ class BasicBottomBarTest {
         assertTrue((0 until before.width).any { x -> (0 until before.height).any { y -> before[x, y] != after[x, y] } }, "Focus on $label must be visible")
     }
 
+    @Test fun keyedUpdatesAndExternalSelectionAreSilentAndRejectRemovedActions() {
+        val home = item("home").copy(key = "home")
+        val inbox = item("inbox").copy(key = "inbox")
+        items = listOf(home, inbox)
+        rule.setContent {
+            BasicBottomBar(items, state = state) { _, index -> clicks += "bar:$index" }
+        }
+        node("inbox").performClick()
+        val stale = node("home").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        rule.runOnIdle { items = listOf(inbox, home) }
+        node("inbox").assertIsSelected()
+        assertEquals(0, state.selectedIndex)
+        rule.runOnIdle { state.select(1) }
+        node("home").assertIsSelected()
+        assertEquals("home", state.selectedKey)
+        rule.runOnIdle { items = emptyList() }
+        node("home").assertDoesNotExist()
+        rule.runOnIdle {
+            stale()
+            items = listOf(inbox)
+        }
+        node("inbox").assertIsNotSelected()
+        rule.runOnIdle { state.selectKey("inbox") }
+        node("inbox").assertIsSelected()
+        assertEquals(listOf("inbox:1", "bar:1"), clicks)
+    }
+
+    @Test fun badgesExposeOneStatusWithoutChangingLabelsRolesOrActions() {
+        val inbox = item("Inbox").copy(key = "inbox", badge = BasicBarBadge("12 unread messages", "9+"))
+        val action = item("Settings").copy(badge = BasicBarBadge("Update available"))
+        items = listOf(inbox)
+        rule.setContent {
+            BasicBottomBar(
+                items = items,
+                state = state,
+                config = BasicBarConfig(additionalItems = BasicBarAdditionalItems(startItem = action)),
+            )
+        }
+        role("Inbox", Role.Tab)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "12 unread messages"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+            .performClick()
+        role("Settings", Role.Button)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Update available"))
+            .performClick()
+        rule.onAllNodes(hasClickAction()).assertCountEquals(2)
+        rule.runOnIdle { items = listOf(inbox.copy(badge = null)) }
+        node("Inbox").assertIsSelected().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        assertEquals(listOf("Inbox:0", "Settings:null"), clicks)
+    }
+
     @Test fun labelsRolesSelectionAndDisabledSemantics() {
         show()
         listOf("select", "disabled", "toggle", "command", "auxiliary", "aux-disabled").forEach {
@@ -148,6 +200,63 @@ class BasicBottomBarTest {
         rule.runOnIdle { visible = false }
         rule.waitForIdle()
         assertEquals(listOf("select:true", "select:false", "toggle:true", "toggle:false"), hovers)
+    }
+
+    private fun revealSelection(position: BasicBarPosition) {
+        items = (0..7).map { item("tab-$it").copy(key = "key-$it") }
+        state.selectKey("key-7")
+        rule.setContent {
+            Box(Modifier.size(120.dp)) {
+                BasicBottomBar(
+                    items = items,
+                    state = state,
+                    config = BasicBarConfig(
+                        position = position,
+                        additionalItems = BasicBarAdditionalItems(endItem = item("end")),
+                    ),
+                )
+            }
+        }
+        node("tab-7").assertIsSelected().assertIsDisplayed()
+        rule.runOnIdle { state.select(0) }
+        node("tab-0").assertIsSelected().assertIsDisplayed()
+        rule.runOnIdle { items = items.reversed() }
+        node("tab-0").assertIsSelected().assertIsDisplayed()
+        focus("tab-7")
+        node("tab-7").assertIsFocused().assertIsDisplayed()
+        assertTrue(clicks.isEmpty())
+    }
+
+    @Test fun horizontalSelectionTracksKeyBeyondViewport() = revealSelection(BasicBarPosition.HorizontalBottom)
+    @Test fun verticalSelectionTracksKeyBeyondViewport() = revealSelection(BasicBarPosition.VerticalRight)
+
+    @Test fun dockPreviewHasNoClickableFocusableOrScrollableNodes() {
+        val preview = item("preview").copy(
+            icon = BottomBarIcon(resource, contentDescription = "ignored", modifier = Modifier.clickable {}),
+            hoverText = "tooltip",
+            badge = BasicBarBadge("Unread"),
+        )
+        rule.setContent {
+            Box(Modifier.width(100.dp)) {
+                BasicBarStrip(
+                    items = listOf(preview, item("second")),
+                    selectedIndex = null,
+                    hoveredIndex = null,
+                    indicatorOffset = 0.dp,
+                    config = BasicBarConfig(additionalItems = BasicBarAdditionalItems(preview, preview)),
+                    modifier = Modifier,
+                    onHover = { _, _ -> error("preview hover") },
+                    onItemClick = null,
+                )
+            }
+        }
+        rule.onAllNodes(hasClickAction(), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(hasScrollAction(), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus), useUnmergedTree = true)
+            .assertCountEquals(0)
+        node("ignored").assertDoesNotExist()
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription), useUnmergedTree = true)
+            .assertCountEquals(0)
     }
 
     private fun constrainedBar(position: BasicBarPosition, rtl: Boolean = false) {

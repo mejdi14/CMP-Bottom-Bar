@@ -34,7 +34,6 @@ kotlin {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material)
-            implementation(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.compose.resources)
             // Expose the shared item model to consumers of this style module.
