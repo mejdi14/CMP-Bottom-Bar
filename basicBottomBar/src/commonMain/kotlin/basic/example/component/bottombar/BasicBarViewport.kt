@@ -19,6 +19,7 @@ internal fun Modifier.basicBarViewport(
     config: BasicBarConfig,
     selectedIndex: Int?,
     preview: Boolean,
+    visible: Boolean,
 ): Modifier {
     val horizontal = config.position.isHorizontal
     if (preview) {
@@ -45,5 +46,5 @@ internal fun Modifier.basicBarViewport(
         }
         scroll.scrollTo(target)
     }
-    return if (horizontal) horizontalScroll(scroll) else verticalScroll(scroll)
+    return if (horizontal) horizontalScroll(scroll, enabled = visible) else verticalScroll(scroll, enabled = visible)
 }

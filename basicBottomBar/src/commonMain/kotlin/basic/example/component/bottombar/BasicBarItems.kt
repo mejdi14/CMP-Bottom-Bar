@@ -59,6 +59,7 @@ internal fun BasicBarItemForeground(
     isSelected: Boolean,
     config: BasicBarConfig,
     itemSize: Dp,
+    visible: Boolean,
     onHover: (Int, Boolean) -> Unit,
     onClick: ((BasicItem, Int?) -> Unit)?,
 ) {
@@ -77,7 +78,7 @@ internal fun BasicBarItemForeground(
 
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
-    val enabled = item.interaction.enabled
+    val enabled = visible && item.interaction.enabled
     // Pair every enter with an exit, including replacement, disabling and disposal.
     DisposableEffect(item, index, enabled, hovered) {
         val dispatchHover = enabled && hovered

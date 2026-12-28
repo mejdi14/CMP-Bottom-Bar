@@ -19,6 +19,7 @@ import basic.mejdi14.component.data.BasicItem
 internal fun BasicAdditionalItem(
     item: BasicItem?,
     config: BasicBarConfig,
+    visible: Boolean,
     onClick: ((BasicItem, Int?) -> Unit)?,
 ) {
     if (item == null) {
@@ -29,7 +30,7 @@ internal fun BasicAdditionalItem(
     val activation = if (onClick == null) Modifier else Modifier
         .basicFocusRing(item.shape)
         .badgeStatus(item.badge)
-        .clickable(enabled = item.interaction.enabled, role = Role.Button) { onClick(item, null) }
+        .clickable(enabled = visible && item.interaction.enabled, role = Role.Button) { onClick(item, null) }
     Box(
         modifier = Modifier
             .size(config.itemSize)

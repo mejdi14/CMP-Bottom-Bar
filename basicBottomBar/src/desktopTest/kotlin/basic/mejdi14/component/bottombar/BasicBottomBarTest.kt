@@ -33,6 +33,7 @@ import org.mejdi14.core.bottombar.interaction.BottomBarInteraction
 import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.core.bottombar.listener.BottomBarClickListener
 import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -101,6 +102,49 @@ class BasicBottomBarTest {
         rule.runOnIdle { state.selectKey("inbox") }
         node("inbox").assertIsSelected()
         assertEquals(listOf("inbox:1", "bar:1"), clicks)
+    }
+
+    @Test fun hideCancelsPendingPressAndRejectsRetainedActions() {
+        val visibility = BottomBarVisibilityState()
+        val dock = BasicBarDockState()
+        val main = item("home")
+        val auxiliary = item("settings")
+        rule.setContent {
+            BasicBottomBar(
+                items = listOf(main),
+                state = state,
+                visibilityState = visibility,
+                dockState = dock,
+                config = BasicBarConfig(
+                    dock = BasicBarDockConfig(),
+                    additionalItems = BasicBarAdditionalItems(startItem = auxiliary),
+                ),
+                onDock = { clicks += "dock" },
+            )
+        }
+        val click = node("home").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val settings = node("settings").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val move = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions].first()
+        rule.mainClock.autoAdvance = false
+        node("home").performTouchInput { down(center) }
+        rule.runOnIdle {
+            visibility.hide()
+            click()
+            settings()
+            move.action()
+        }
+        rule.mainClock.advanceTimeBy(48)
+        rule.runOnIdle { visibility.show() }
+        rule.mainClock.advanceTimeBy(48)
+        rule.onRoot().performTouchInput { up() }
+        rule.mainClock.autoAdvance = true
+        rule.runOnIdle {
+            assertEquals(null, state.selectedIndex)
+            assertEquals(BasicBarPosition.HorizontalBottom, dock.position)
+            assertTrue(clicks.isEmpty())
+        }
+        node("home").performClick().assertIsSelected()
     }
 
     @Test fun badgesExposeOneStatusWithoutChangingLabelsRolesOrActions() {

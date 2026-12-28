@@ -43,11 +43,13 @@ internal fun DockableBasicBar(
     }
     val puckItem = items.getOrNull(selectedIndex ?: 0)
 
+    // Removing the handle cancels the long press. Removing targets also disposes the puck.
+    val visible = visibilityState.isVisible
     BottomBarDockHost(
         position = dockState.position,
-        positions = positions,
+        positions = if (visible) positions else emptyList(),
         onDock = { destination ->
-            if (destination != dockState.position) {
+            if (visibilityState.isVisible && destination != dockState.position) {
                 dockState.dockTo(destination)
                 onDock(destination)
             }
@@ -101,7 +103,8 @@ internal fun DockableBasicBar(
                 hoveredIndex = hoveredIndex,
                 indicatorOffset = indicatorOffset,
                 config = barConfig,
-                modifier = dockHandle,
+                modifier = if (visible) dockHandle else Modifier,
+                visible = visible,
                 onHover = onHover,
                 onItemClick = onItemClick,
             )

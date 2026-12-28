@@ -30,6 +30,7 @@ internal fun HorizontalBasicBar(
     indicatorOffset: Dp,
     config: BasicBarConfig,
     modifier: Modifier,
+    visible: Boolean,
     onHover: (Int, Boolean) -> Unit,
     onItemClick: ((BasicItem, Int?) -> Unit)?,
     surfaceBorder: BorderStroke? = null,
@@ -41,7 +42,7 @@ internal fun HorizontalBasicBar(
         // Scroll the whole strip, including auxiliary actions, as one coordinate space.
         // The scroll modifier measures content unconstrained on its main axis,
         // preserving fixed item slots and the indicator's relative offsets.
-        modifier = modifier.padding(config.outerPadding).basicBarViewport(config, selectedIndex, onItemClick == null),
+        modifier = modifier.padding(config.outerPadding).basicBarViewport(config, selectedIndex, onItemClick == null, visible),
         horizontalArrangement = Arrangement.spacedBy(config.itemSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -49,6 +50,7 @@ internal fun HorizontalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.startItem,
                 config = config,
+                visible = visible,
                 onClick = onItemClick,
             )
         }
@@ -60,6 +62,7 @@ internal fun HorizontalBasicBar(
                 hoveredIndex = hoveredIndex,
                 indicatorOffset = indicatorOffset,
                 config = config,
+                visible = visible,
                 onHover = onHover,
                 onItemClick = onItemClick,
                 border = surfaceBorder,
@@ -75,6 +78,7 @@ internal fun HorizontalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.endItem,
                 config = config,
+                visible = visible,
                 onClick = onItemClick,
             )
         }
@@ -88,6 +92,7 @@ private fun HorizontalBarSurface(
     hoveredIndex: Int?,
     indicatorOffset: Dp,
     config: BasicBarConfig,
+    visible: Boolean,
     onHover: (Int, Boolean) -> Unit,
     onItemClick: ((BasicItem, Int?) -> Unit)?,
     border: BorderStroke?,
@@ -136,6 +141,7 @@ private fun HorizontalBarSurface(
                             config = config,
                             itemSize = indicatorLayout.itemSize,
                             onHover = onHover,
+                            visible = visible,
                             onClick = onItemClick,
                         )
                     }

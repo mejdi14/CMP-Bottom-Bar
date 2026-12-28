@@ -56,6 +56,7 @@ fun BasicBottomBar(
 
     // Keep retained actions tied to the latest list, even when the bar becomes empty.
     val dispatch by rememberUpdatedState<(BasicItem, Int?) -> Unit> { item, index ->
+        if (!visibilityState.isVisible) return@rememberUpdatedState
         val additional = config.additionalItems
         if (index == null) {
             if (item != additional?.startItem && item != additional?.endItem) return@rememberUpdatedState
@@ -121,6 +122,7 @@ fun BasicBottomBar(
         direction = config.position.visibilityDirection(),
     ) {
         BasicBarStrip(
+            visible = visibilityState.isVisible,
             items = items,
             selectedIndex = selectedIndex,
             hoveredIndex = hoveredIndex,
@@ -145,6 +147,7 @@ internal fun BasicBarStrip(
     onHover: (Int, Boolean) -> Unit,
     onItemClick: ((BasicItem, Int?) -> Unit)?,
     surfaceBorder: BorderStroke? = null,
+    visible: Boolean = true,
 ) {
     if (config.position.isHorizontal) {
         HorizontalBasicBar(
@@ -157,6 +160,7 @@ internal fun BasicBarStrip(
             onHover = onHover,
             onItemClick = onItemClick,
             surfaceBorder = surfaceBorder,
+            visible = visible,
         )
     } else {
         VerticalBasicBar(
@@ -169,6 +173,7 @@ internal fun BasicBarStrip(
             onHover = onHover,
             onItemClick = onItemClick,
             surfaceBorder = surfaceBorder,
+            visible = visible,
         )
     }
 }
