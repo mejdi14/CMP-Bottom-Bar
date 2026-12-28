@@ -8,6 +8,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.Job
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
+/**
+ * Selection and expansion follow unique, nonblank sibling keys across reorders.
+ * Initial keys take precedence over indices on the first nonempty attachment.
+ * Removing an item from a loaded list clears its selection and expansion.
+ */
 @Stable
 class TinyGlideState(
     initialSelectedIndex: Int? = null,
@@ -35,6 +40,11 @@ class TinyGlideState(
     private var scrollHandler: suspend (Int) -> Unit = {}
     private var attachmentOwner: Any? = null
     private val activeItemHovers = mutableMapOf<Pair<String, String?>, TinyGlideItem>()
+
+    private var hoveredGroupKey: String? = null
+
+    internal val hasHover: Boolean
+        get() = hoveredItem != null || hoveredGroupKey != null
 
     // Only one delayed hover/focus exit may outlive the current pointer event.
     internal var hoverExitJob: Job? = null
@@ -97,8 +107,10 @@ class TinyGlideState(
         if (this.items != attachedItems) hoverExitJob = null
         reconcileItemHovers(attachedItems)
         attachmentOwner = owner
-        this.items = attachedItems
         this.scrollHandler = scrollHandler
+        // Empty loading frames must not consume initial, restored or detached keys.
+        if (this.items.isEmpty() && attachedItems.isEmpty()) return
+        this.items = attachedItems
         // Reconciliation is silent for retained keys, like selection restoration below.
         // Only disappearance/disablement dispatches the matching exit callback.
         if (hovered == null) {
@@ -134,14 +146,11 @@ class TinyGlideState(
         pendingExpandedKey = null
     }
 
+    internal fun isAttachedTo(owner: Any): Boolean = attachmentOwner === owner
+
     internal fun detach(owner: Any) {
         if (attachmentOwner !== owner) return
-        hoverExitJob = null
-        val hoveredItems = activeItemHovers.values.toList()
-        activeItemHovers.clear()
-        hoveredItems.forEach { it.onHover.onHover(it, false) }
-        updateHoveredItem(null, null)
-        updateFocusedItem(null, null)
+        clearInput()
         actionListener = null
         items = emptyList()
         scrollHandler = {}
@@ -151,6 +160,42 @@ class TinyGlideState(
         expandedItemState.value = null
     }
 
+    internal fun clearInput() {
+        hoveredGroupKey = null
+        hoverExitJob = null
+        val hoveredItems = activeItemHovers.values.toList()
+        activeItemHovers.clear()
+        hoveredItems.forEach { it.onHover.onHover(it, false) }
+        updateHoveredItem(null, null)
+        updateFocusedItem(null, null)
+    }
+
+    internal fun updateGroupHover(parent: TinyGlideItem, hovering: Boolean) {
+        if (hovering) {
+            hoverExitJob = null
+            hoveredGroupKey = parent.key
+        } else {
+            if (hoveredGroupKey != parent.key) return
+            hoveredGroupKey = null
+        }
+        dispatchItemHover(parent, hovering)
+    }
+
+    /** Release the old menu even if Compose retains it to draw the exit transition. */
+    internal fun releaseMenu(key: String) {
+        val groupHovered = hoveredGroupKey == key
+        if (groupHovered) hoveredGroupKey = null
+        activeItemHovers.keys.filter { it.first == key && (it.second != null || groupHovered) }
+            .forEach { target ->
+                val item = activeItemHovers.remove(target) ?: return@forEach
+                item.onHover.onHover(item, false)
+            }
+        fun belongsToMenu(position: TinyGlideItemPosition?) =
+            position?.childIndex != null && items.getOrNull(position.parentIndex)?.key == key
+        if (belongsToMenu(hoveredPosition)) updateHoveredItem(null, null)
+        if (belongsToMenu(focusedPosition)) updateFocusedItem(null, null)
+    }
+
     internal fun dispatchItemHover(
         item: TinyGlideItem,
         hovering: Boolean,
@@ -158,6 +203,7 @@ class TinyGlideState(
     ) {
         val target = (parentKey ?: item.key) to parentKey?.let { item.key }
         if (hovering) {
+            if (target in activeItemHovers) return
             activeItemHovers[target] = item
             item.onHover.onHover(item, true)
         } else {
@@ -175,6 +221,7 @@ class TinyGlideState(
                 }
             }
             if (currentItem == null) {
+                if (parent == null && hoveredGroupKey == target.first) hoveredGroupKey = null
                 activeItemHovers.remove(target)
                 previousItem.onHover.onHover(previousItem, false)
             } else {
@@ -206,30 +253,36 @@ class TinyGlideState(
         return child to TinyGlideItemPosition(parentIndex, childIndex)
     }
 
+    /** Selects and expands an enabled parent. Invalid or disabled targets are ignored. */
     fun select(index: Int) {
-        val item = items.getOrNull(index) ?: return
+        val item = items.getOrNull(index)?.takeIf { it.interaction.enabled } ?: return
         updateSelection(item, index)
         updateExpandedItem(item, index)
     }
 
+    /** Selects the enabled parent with this key in the attached list. */
     fun select(key: String) {
         findIndex(key)?.let(::select)
     }
 
+    /** Clears both selection and expansion, including pending initial values. */
     fun deselect() {
         updateSelection(null, null)
         updateExpandedItem(null, null)
     }
 
+    /** Expands an enabled parent without changing the selection. */
     fun expand(index: Int) {
-        val item = items.getOrNull(index) ?: return
+        val item = items.getOrNull(index)?.takeIf { it.interaction.enabled } ?: return
         updateExpandedItem(item, index)
     }
 
+    /** Expands the enabled parent with this key in the attached list. */
     fun expand(key: String) {
         findIndex(key)?.let(::expand)
     }
 
+    /** Cancels pending expansion without changing selection. */
     fun collapse() {
         updateExpandedItem(null, null)
     }
@@ -245,6 +298,8 @@ class TinyGlideState(
     }
 
     internal fun updateSelection(item: TinyGlideItem?, index: Int?) {
+        pendingSelectedIndex = null
+        pendingSelectedKey = null
         val previousItem = selectedItemState.value
         val previousIndex = selectedIndexState.value
         if (selectedKeyState.value == item?.key && previousIndex == index) return
@@ -261,11 +316,15 @@ class TinyGlideState(
     }
 
     internal fun updateExpandedItem(item: TinyGlideItem?, index: Int?) {
+        pendingExpandedIndex = null
+        pendingExpandedKey = null
         val previousItem = expandedItemState.value
         val previousIndex = expandedIndexState.value
         if (expandedKeyState.value == item?.key && previousIndex == index) return
 
+        hoverExitJob = null
         if (previousItem != null && previousIndex != null) {
+            releaseMenu(previousItem.key)
             actionListener?.onCollapse(previousItem, previousIndex)
         }
         expandedItemState.value = item
@@ -306,7 +365,9 @@ class TinyGlideState(
         }
     }
 
+    /** Clears transient input, expansion and selection, then reports the previous selection. */
     fun dismiss() {
+        hoverExitJob = null
         val dismissedItem = selectedItemState.value
         val dismissedIndex = selectedIndexState.value
         updateFocusedItem(null, null)
@@ -336,12 +397,17 @@ class TinyGlideState(
         internal val Saver = listSaver<TinyGlideState, String>(
             save = {
                 listOf(
-                    it.selectedKey.orEmpty(),
-                    it.expandedKey.orEmpty(),
+                    (it.pendingSelectedKey ?: it.selectedKey).orEmpty(),
+                    (it.pendingExpandedKey ?: it.expandedKey).orEmpty(),
+                    it.pendingSelectedIndex?.toString().orEmpty(),
+                    it.pendingExpandedIndex?.toString().orEmpty(),
                 )
             },
             restore = {
                 TinyGlideState(
+                    // Earlier saves contain only the two keys.
+                    initialSelectedIndex = it.getOrNull(2)?.toIntOrNull(),
+                    initialExpandedIndex = it.getOrNull(3)?.toIntOrNull(),
                     initialSelectedKey = it[0].ifEmpty { null },
                     initialExpandedKey = it[1].ifEmpty { null },
                 )
@@ -350,6 +416,7 @@ class TinyGlideState(
     }
 }
 
+/** Saves selection and expansion, including requests awaiting the first nonempty list. */
 @Composable
 fun rememberTinyGlideState(
     initialSelectedIndex: Int? = null,

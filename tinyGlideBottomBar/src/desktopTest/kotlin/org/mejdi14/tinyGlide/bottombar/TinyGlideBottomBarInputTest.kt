@@ -1,15 +1,18 @@
 package org.mejdi14.tinyGlide.bottombar
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
@@ -18,10 +21,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.InternalResourceApi
@@ -62,26 +67,33 @@ class TinyGlideBottomBarInputTest {
         onHover = BottomBarHoverListener { _, hovering -> hovers += "$key:$hovering" },
     )
 
-    private fun show(close: Boolean = true, children: Boolean = false) {
+    private fun show(
+        close: Boolean = true,
+        children: Boolean = false,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+        modifier: Modifier = Modifier.size(600.dp, 400.dp),
+    ) {
         items = if (children) listOf(item("parent", children = listOf(
             item("first"), item("disabled", enabled = false), item("last"),
         ))) else listOf(item("first"), item("disabled", enabled = false), item("last"))
         rule.setContent {
-            TinyGlideBottomBar(
-                bottomBarItems = items,
-                parentModifier = Modifier.size(600.dp, 400.dp),
-                tinyGlideActionListener = object : TinyGlideActionListener {
-                    override fun onClick(item: TinyGlideItem, index: Int?) { clicks += "parent:${item.key}" }
-                    override fun onSubItemClickListener(item: TinyGlideItem, index: Pair<Int, Int>) {
-                        clicks += "child:${item.key}"
-                    }
-                },
-                state = state,
-                closeOnItemSelect = close,
-                childrenLayout = TinyGlideChildrenLayout(itemsPerLine = 3),
-                parentContent = { _, _, _ -> },
-                childContent = { _, _, _ -> },
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                TinyGlideBottomBar(
+                    bottomBarItems = items,
+                    parentModifier = modifier,
+                    tinyGlideActionListener = object : TinyGlideActionListener {
+                        override fun onClick(item: TinyGlideItem, index: Int?) { clicks += "parent:${item.key}" }
+                        override fun onSubItemClickListener(item: TinyGlideItem, index: Pair<Int, Int>) {
+                            clicks += "child:${item.key}"
+                        }
+                    },
+                    state = state,
+                    closeOnItemSelect = close,
+                    childrenLayout = TinyGlideChildrenLayout(itemsPerLine = 3),
+                    parentContent = { _, _, _ -> },
+                    childContent = { _, _, _ -> },
+                )
+            }
         }
         rule.waitForIdle()
         if (children) node("parent").performClick()
@@ -92,6 +104,25 @@ class TinyGlideBottomBarInputTest {
     private fun focus(key: String) = node(key).performSemanticsAction(SemanticsActions.RequestFocus) { it() }
     private fun key(key: String, input: Key) = node(key).performKeyInput { pressKey(input) }
     private fun semanticClick(key: String) = node(key).performSemanticsAction(SemanticsActions.OnClick) { it() }
+
+    @Test fun overflowingGridCanScrollToAndActivateTheLastCommand() {
+        show(close = false, children = true, modifier = Modifier.size(175.dp, 200.dp))
+        rule.runOnIdle {
+            items = listOf(item("parent", children = List(18) { item("child-$it") }))
+        }
+        node("child-17").performScrollTo().assertIsDisplayed()
+        node("child-17").performTouchInput { click() }
+        rule.runOnIdle { assertEquals(listOf("item:child-17", "child:child-17"), clicks) }
+    }
+
+    @Test fun rtlNavigationSkipsDisabledChildrenInVisualOrder() {
+        show(close = false, children = true, direction = LayoutDirection.Rtl)
+        focus("first")
+        key("first", Key.DirectionLeft)
+        node("last").assertIsFocused()
+        key("last", Key.DirectionRight)
+        node("first").assertIsFocused()
+    }
 
     @Test fun disabledParentsExposeDisabledSemanticsAndIgnorePointerSemanticHoverAndFocus() {
         show()

@@ -4,7 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import org.mejdi14.core.bottombar.dock.BottomBarDockStyle
@@ -68,7 +69,15 @@ class TinyGlideDockState(initialEdge: TinyGlideDockEdge = TinyGlideDockEdge.BOTT
     }
 }
 
+internal val tinyGlideDockSaver = Saver<TinyGlideDockState, String>(
+    save = { it.edge.name },
+    restore = { name ->
+        TinyGlideDockEdge.entries.firstOrNull { it.name == name }?.let(::TinyGlideDockState)
+    },
+)
+
+/** Restores the dock edge from saved state. An interrupted drag is never resumed. */
 @Composable
 fun rememberTinyGlideDockState(
     initialEdge: TinyGlideDockEdge = TinyGlideDockEdge.BOTTOM,
-): TinyGlideDockState = remember { TinyGlideDockState(initialEdge) }
+): TinyGlideDockState = rememberSaveable(saver = tinyGlideDockSaver) { TinyGlideDockState(initialEdge) }
