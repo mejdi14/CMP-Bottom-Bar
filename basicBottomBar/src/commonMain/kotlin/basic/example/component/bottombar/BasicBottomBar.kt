@@ -133,6 +133,7 @@ fun BasicBottomBar(
     }
 }
 
+/** A null click handler renders a passive dock preview without input or scroll targets. */
 @Composable
 internal fun BasicBarStrip(
     items: List<BasicItem>,
@@ -142,7 +143,7 @@ internal fun BasicBarStrip(
     config: BasicBarConfig,
     modifier: Modifier,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (BasicItem, Int?) -> Unit,
+    onItemClick: ((BasicItem, Int?) -> Unit)?,
     surfaceBorder: BorderStroke? = null,
 ) {
     if (config.position.isHorizontal) {

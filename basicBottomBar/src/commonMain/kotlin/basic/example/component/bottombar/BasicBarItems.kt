@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
@@ -59,8 +60,21 @@ internal fun BasicBarItemForeground(
     config: BasicBarConfig,
     itemSize: Dp,
     onHover: (Int, Boolean) -> Unit,
-    onClick: (BasicItem, Int?) -> Unit,
+    onClick: ((BasicItem, Int?) -> Unit)?,
 ) {
+    if (onClick == null) {
+        Box(basicBarItemSlotModifier(config, itemSize)) {
+            BasicBarIconComposable(
+                iconStyle = config.iconStyle,
+                item = item,
+                modifier = Modifier.align(Alignment.Center).sizeIn(maxWidth = itemSize, maxHeight = itemSize).size(item.size),
+                isSelectedIndex = false,
+                preview = true,
+            )
+        }
+        return
+    }
+
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val enabled = item.interaction.enabled
@@ -113,7 +127,7 @@ internal fun BasicBarItemForeground(
                     gap = config.contentPadding + config.hoverTextStyle.gap + (config.itemSize - itemSize),
                 )
                 .hoverable(interactionSource, enabled = enabled)
-                .basicFocusRing(item.shape)
+                .basicFocusRing(item.shape, index)
                 .then(activation),
         ) {
             BasicBarIconComposable(

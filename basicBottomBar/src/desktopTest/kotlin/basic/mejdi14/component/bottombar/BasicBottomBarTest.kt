@@ -1,5 +1,6 @@
 package basic.mejdi14.component.bottombar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -175,6 +176,60 @@ class BasicBottomBarTest {
         rule.runOnIdle { visible = false }
         rule.waitForIdle()
         assertEquals(listOf("select:true", "select:false", "toggle:true", "toggle:false"), hovers)
+    }
+
+    private fun revealSelection(position: BasicBarPosition) {
+        items = (0..7).map { item("tab-$it").copy(key = "key-$it") }
+        state.selectKey("key-7")
+        rule.setContent {
+            Box(Modifier.size(120.dp)) {
+                BasicBottomBar(
+                    items = items,
+                    state = state,
+                    config = BasicBarConfig(
+                        position = position,
+                        additionalItems = BasicBarAdditionalItems(endItem = item("end")),
+                    ),
+                )
+            }
+        }
+        node("tab-7").assertIsSelected().assertIsDisplayed()
+        rule.runOnIdle { state.select(0) }
+        node("tab-0").assertIsSelected().assertIsDisplayed()
+        rule.runOnIdle { items = items.reversed() }
+        node("tab-0").assertIsSelected().assertIsDisplayed()
+        focus("tab-7")
+        node("tab-7").assertIsFocused().assertIsDisplayed()
+        assertTrue(clicks.isEmpty())
+    }
+
+    @Test fun horizontalSelectionTracksKeyBeyondViewport() = revealSelection(BasicBarPosition.HorizontalBottom)
+    @Test fun verticalSelectionTracksKeyBeyondViewport() = revealSelection(BasicBarPosition.VerticalRight)
+
+    @Test fun dockPreviewHasNoClickableFocusableOrScrollableNodes() {
+        val preview = item("preview").copy(
+            icon = BottomBarIcon(resource, contentDescription = "ignored", modifier = Modifier.clickable {}),
+            hoverText = "tooltip",
+        )
+        rule.setContent {
+            Box(Modifier.width(100.dp)) {
+                BasicBarStrip(
+                    items = listOf(preview, item("second")),
+                    selectedIndex = null,
+                    hoveredIndex = null,
+                    indicatorOffset = 0.dp,
+                    config = BasicBarConfig(additionalItems = BasicBarAdditionalItems(preview, preview)),
+                    modifier = Modifier,
+                    onHover = { _, _ -> error("preview hover") },
+                    onItemClick = null,
+                )
+            }
+        }
+        rule.onAllNodes(hasClickAction(), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(hasScrollAction(), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus), useUnmergedTree = true)
+            .assertCountEquals(0)
+        node("ignored").assertDoesNotExist()
     }
 
     private fun constrainedBar(position: BasicBarPosition, rtl: Boolean = false) {

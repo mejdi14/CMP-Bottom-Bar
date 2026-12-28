@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import basic.mejdi14.component.bottombar.icon.BasicBarIconComposable
@@ -15,8 +14,6 @@ import basic.mejdi14.component.data.BasicBarDockState
 import basic.mejdi14.component.data.BasicBarPosition
 import basic.mejdi14.component.data.BasicItem
 import org.mejdi14.core.bottombar.dock.BottomBarDockHost
-import org.mejdi14.core.bottombar.listener.BottomBarClickListener
-import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
@@ -44,7 +41,6 @@ internal fun DockableBasicBar(
     val positions = remember(dock.positions) {
         BasicBarPosition.entries.filter { it in dock.positions }
     }
-    val ghostItems = remember(items) { items.map(BasicItem::asDockGhost) }
     val puckItem = items.getOrNull(selectedIndex ?: 0)
 
     BottomBarDockHost(
@@ -70,14 +66,14 @@ internal fun DockableBasicBar(
                 config.copy(position = slotPosition, containerColor = dock.style.slotColor)
             }
             BasicBarStrip(
-                items = ghostItems,
+                items = items,
                 selectedIndex = null,
                 hoveredIndex = null,
                 indicatorOffset = 0.dp,
                 config = slotConfig,
                 modifier = Modifier,
                 onHover = { _, _ -> },
-                onItemClick = { _, _ -> },
+                onItemClick = null,
                 surfaceBorder = border,
             )
         },
@@ -88,6 +84,7 @@ internal fun DockableBasicBar(
                     item = puckItem,
                     modifier = Modifier.align(Alignment.Center).size(puckItem.size),
                     isSelectedIndex = true,
+                    preview = true,
                 )
             }
         },
@@ -126,10 +123,3 @@ private val BasicBarPosition.dockLabel: String
         BasicBarPosition.VerticalLeft -> "to left"
         BasicBarPosition.VerticalRight -> "to right"
     }
-
-private fun BasicItem.asDockGhost(): BasicItem = copy(
-    backgroundColor = Color.Transparent,
-    selectedBackgroundColor = Color.Transparent,
-    onClick = BottomBarClickListener { _, _ -> },
-    onHover = BottomBarHoverListener { _, _ -> },
-)

@@ -3,8 +3,6 @@ package basic.mejdi14.component.bottombar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +31,7 @@ internal fun VerticalBasicBar(
     config: BasicBarConfig,
     modifier: Modifier,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (BasicItem, Int?) -> Unit,
+    onItemClick: ((BasicItem, Int?) -> Unit)?,
     surfaceBorder: BorderStroke? = null,
 ) {
     val additionalItems = config.additionalItems
@@ -43,7 +41,7 @@ internal fun VerticalBasicBar(
         // Scroll the whole strip, including auxiliary actions, as one coordinate space.
         // The scroll modifier measures content unconstrained on its main axis,
         // preserving fixed item slots and the indicator's relative offsets.
-        modifier = modifier.padding(config.outerPadding).verticalScroll(rememberScrollState()),
+        modifier = modifier.padding(config.outerPadding).basicBarViewport(config, selectedIndex, onItemClick == null),
         verticalArrangement = Arrangement.spacedBy(config.itemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -51,7 +49,7 @@ internal fun VerticalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.startItem,
                 config = config,
-                onClick = { onItemClick(it, null) },
+                onClick = onItemClick,
             )
         }
 
@@ -77,7 +75,7 @@ internal fun VerticalBasicBar(
             BasicAdditionalItem(
                 item = additionalItems.endItem,
                 config = config,
-                onClick = { onItemClick(it, null) },
+                onClick = onItemClick,
             )
         }
     }
@@ -91,7 +89,7 @@ private fun VerticalBarSurface(
     indicatorOffset: Dp,
     config: BasicBarConfig,
     onHover: (Int, Boolean) -> Unit,
-    onItemClick: (BasicItem, Int?) -> Unit,
+    onItemClick: ((BasicItem, Int?) -> Unit)?,
     border: BorderStroke?,
 ) {
     val stripHeight = basicBarStripSize(items.size, config.itemSize, config.itemSpacing)
@@ -103,7 +101,7 @@ private fun VerticalBarSurface(
             .padding(config.contentPadding),
     ) {
         Box(Modifier.width(indicatorLayout.slotSize).height(stripHeight)) {
-            Column(
+            if (onItemClick != null) Column(
                 modifier = Modifier.offset(x = indicatorLayout.itemCrossAxisOffset),
                 verticalArrangement = Arrangement.spacedBy(config.itemSpacing),
             ) {
