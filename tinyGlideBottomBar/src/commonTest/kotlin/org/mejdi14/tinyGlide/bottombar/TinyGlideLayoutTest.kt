@@ -67,6 +67,29 @@ class TinyGlideLayoutTest {
     }
 
     @Test
+    fun oversizedMenusUseTheAvailableViewportOnBothAxes() {
+        val above = groupOffset(TinyGlideChildrenPlacement.ABOVE, 100.dp, 170.dp, 500.dp, 600.dp)
+        assertEquals(8.dp, above.x)
+        assertEquals(8.dp, above.y)
+        assertEquals(184.dp, above.maxWidth)
+        assertEquals(125.dp, above.maxHeight)
+
+        val side = groupOffset(TinyGlideChildrenPlacement.START, 170.dp, 100.dp, 500.dp, 600.dp)
+        assertEquals(8.dp, side.x)
+        assertEquals(8.dp, side.y)
+        assertEquals(125.dp, side.maxWidth)
+        assertEquals(184.dp, side.maxHeight)
+    }
+
+    @Test
+    fun outwardPlacementFallsBackToSpaceInsideTheHost() {
+        val below = groupOffset(TinyGlideChildrenPlacement.BELOW, 100.dp, 175.dp)
+        assertEquals(108.dp, below.y)
+        val left = groupOffset(TinyGlideChildrenPlacement.START, 25.dp, 100.dp)
+        assertEquals(62.dp, left.x)
+    }
+
+    @Test
     fun horizontalChildrenWrapIntoRows() {
         val size = tinyGlideGridSize(
             items = children(6),
@@ -112,6 +135,8 @@ class TinyGlideLayoutTest {
         placement: TinyGlideChildrenPlacement,
         parentCenterX: androidx.compose.ui.unit.Dp,
         parentCenterY: androidx.compose.ui.unit.Dp,
+        width: androidx.compose.ui.unit.Dp = 60.dp,
+        height: androidx.compose.ui.unit.Dp = 30.dp,
     ): TinyGlideGroupOffset = tinyGlideGroupOffset(
         placement = placement,
         childrenAreOnLeft = true,
@@ -122,8 +147,8 @@ class TinyGlideLayoutTest {
         parentCenterX = parentCenterX,
         parentCenterY = parentCenterY,
         parentGap = 12.dp,
-        groupWidth = 60.dp,
-        groupHeight = 30.dp,
+        groupWidth = width,
+        groupHeight = height,
         containerWidth = 200.dp,
         containerHeight = 200.dp,
         edgePadding = 8.dp,

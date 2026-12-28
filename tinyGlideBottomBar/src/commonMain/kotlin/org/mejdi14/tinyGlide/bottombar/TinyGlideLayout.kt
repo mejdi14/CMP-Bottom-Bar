@@ -10,6 +10,8 @@ import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
 internal data class TinyGlideGroupOffset(
     val x: Dp,
     val y: Dp,
+    val maxWidth: Dp,
+    val maxHeight: Dp,
 )
 
 internal data class TinyGlideGridSize(
@@ -90,41 +92,44 @@ internal fun tinyGlideGroupOffset(
     containerHeight: Dp,
     edgePadding: Dp,
 ): TinyGlideGroupOffset {
-    val x = when (placement) {
-        TinyGlideChildrenPlacement.ABOVE,
-        TinyGlideChildrenPlacement.BELOW,
-        -> keepGroupInsideContainer(
-            preferredOffset = parentCenterX - (groupWidth / 2),
-            groupSize = groupWidth,
-            containerSize = containerWidth,
-            edgePadding = edgePadding,
-        )
-
-        TinyGlideChildrenPlacement.START,
-        TinyGlideChildrenPlacement.END,
-        -> if (childrenAreOnLeft) {
-            parentLeft - parentGap - groupWidth
-        } else {
-            parentRight + parentGap
-        }
-
-        TinyGlideChildrenPlacement.AUTO -> 0.dp
+    val horizontal = placement == TinyGlideChildrenPlacement.ABOVE ||
+        placement == TinyGlideChildrenPlacement.BELOW
+    val before = if (horizontal) parentTop else parentLeft
+    val after = if (horizontal) parentBottom else parentRight
+    val extent = if (horizontal) containerHeight else containerWidth
+    val beforeSpace = before - parentGap - edgePadding
+    val afterSpace = extent - after - parentGap - edgePadding
+    val preferBefore = if (horizontal) placement == TinyGlideChildrenPlacement.ABOVE else childrenAreOnLeft
+    // An outward-facing placement may have no usable space at the dock edge.
+    val minimumSpace = minOf(if (horizontal) groupHeight else groupWidth, 48.dp)
+    val openBefore = when {
+        preferBefore && beforeSpace >= minimumSpace -> true
+        !preferBefore && afterSpace >= minimumSpace -> false
+        else -> beforeSpace >= afterSpace
     }
-    val y = when (placement) {
-        TinyGlideChildrenPlacement.ABOVE -> parentTop - parentGap - groupHeight
-        TinyGlideChildrenPlacement.BELOW -> parentBottom + parentGap
-        TinyGlideChildrenPlacement.START,
-        TinyGlideChildrenPlacement.END,
-        -> keepGroupInsideContainer(
-            preferredOffset = parentCenterY - (groupHeight / 2),
-            groupSize = groupHeight,
-            containerSize = containerHeight,
-            edgePadding = edgePadding,
-        )
-
-        TinyGlideChildrenPlacement.AUTO -> 0.dp
+    val space = if (openBefore) beforeSpace else afterSpace
+    val width = (containerWidth - edgePadding * 2).takeIf { it > 0.dp } ?: containerWidth
+    val height = (containerHeight - edgePadding * 2).takeIf { it > 0.dp } ?: containerHeight
+    val maxWidth = if (horizontal || space <= 0.dp) width else minOf(space, width)
+    val maxHeight = if (!horizontal || space <= 0.dp) height else minOf(space, height)
+    val visibleWidth = minOf(groupWidth, maxWidth)
+    val visibleHeight = minOf(groupHeight, maxHeight)
+    val x = when {
+        horizontal -> parentCenterX - visibleWidth / 2
+        openBefore -> parentLeft - parentGap - visibleWidth
+        else -> parentRight + parentGap
     }
-    return TinyGlideGroupOffset(x, y)
+    val y = when {
+        !horizontal -> parentCenterY - visibleHeight / 2
+        openBefore -> parentTop - parentGap - visibleHeight
+        else -> parentBottom + parentGap
+    }
+    return TinyGlideGroupOffset(
+        x = keepGroupInsideContainer(x, visibleWidth, containerWidth, edgePadding),
+        y = keepGroupInsideContainer(y, visibleHeight, containerHeight, edgePadding),
+        maxWidth = maxWidth,
+        maxHeight = maxHeight,
+    )
 }
 
 internal fun keepGroupInsideContainer(

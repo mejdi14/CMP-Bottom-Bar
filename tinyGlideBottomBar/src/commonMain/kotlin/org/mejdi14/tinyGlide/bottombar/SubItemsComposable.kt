@@ -7,16 +7,21 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
@@ -26,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -71,7 +77,7 @@ private data class TinyGlideRenderedGroup(
 )
 
 @Composable
-internal fun SubItemsComposable(
+internal fun BoxScope.SubItemsComposable(
     state: TinyGlideState,
     selectedParentBounds: Rect?,
     parents: List<TinyGlideItem>,
@@ -182,7 +188,7 @@ internal fun SubItemsComposable(
 }
 
 @Composable
-private fun TinyGlideChildrenGroup(
+private fun BoxScope.TinyGlideChildrenGroup(
     group: TinyGlideRenderedGroup,
     contentVisible: Boolean,
     initiallyVisible: Boolean,
@@ -229,7 +235,7 @@ private fun TinyGlideChildrenGroup(
         TinyGlideChildrenPlacement.BELOW -> Alignment.Top
         else -> Alignment.CenterVertically
     }
-    val verticalColumnAlignment = if (childrenAreOnLeft) {
+    val verticalColumnAlignment = if (resolvedPlacement == TinyGlideChildrenPlacement.START) {
         Alignment.End
     } else {
         Alignment.Start
@@ -325,7 +331,10 @@ private fun TinyGlideChildrenGroup(
     val childFocusRequesters = remember(renderedItem.key, subItems.map(TinyGlideItem::key)) {
         subItems.associate { it.key to FocusRequester() }
     }
-    val positionedModifier = Modifier.offset(x = groupOffset.x, y = groupOffset.y)
+    // Parent bounds are physical root coordinates. Do not mirror the offset again in RTL.
+    val positionedModifier = Modifier
+        .align(AbsoluteAlignment.TopLeft)
+        .absoluteOffset(x = groupOffset.x, y = groupOffset.y)
     val visibilityState = remember(renderedItem.key) {
         MutableTransitionState(initiallyVisible)
     }
@@ -610,50 +619,52 @@ private fun TinyGlideChildrenGroup(
                     }
                 }
             }
-            if (childrenAreHorizontal) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.onSizeChanged {
-                        if (measuredGroupSize != it) {
-                            measuredGroupSize = it
+            // Measure the viewport outside both scroll modifiers so oversized rows, columns
+            // and custom content keep their intrinsic size and remain reachable.
+            val viewport = Modifier
+                .sizeIn(maxWidth = groupOffset.maxWidth, maxHeight = groupOffset.maxHeight)
+                .onSizeChanged { measuredGroupSize = it }
+                .horizontalScroll(rememberScrollState(), enabled = interactive)
+            // Separate nodes expose an independent scroll action on each axis.
+            Box(viewport) {
+                val vertical = Modifier.verticalScroll(rememberScrollState(), enabled = interactive)
+                if (childrenAreHorizontal) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = vertical,
+                    ) {
+                        if (resolvedPlacement == TinyGlideChildrenPlacement.ABOVE) {
+                            customContent()
+                            if (hasGrid && hasCustomContent) {
+                                Spacer(Modifier.height(childrenLayout.customContentSpacing))
+                            }
+                            grid()
+                        } else {
+                            grid()
+                            if (hasGrid && hasCustomContent) {
+                                Spacer(Modifier.height(childrenLayout.customContentSpacing))
+                            }
+                            customContent()
                         }
-                    },
-                ) {
-                    if (resolvedPlacement == TinyGlideChildrenPlacement.ABOVE) {
-                        customContent()
-                        if (hasGrid && hasCustomContent) {
-                            Spacer(Modifier.height(childrenLayout.customContentSpacing))
-                        }
-                        grid()
-                    } else {
-                        grid()
-                        if (hasGrid && hasCustomContent) {
-                            Spacer(Modifier.height(childrenLayout.customContentSpacing))
-                        }
-                        customContent()
                     }
-                }
-            } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.onSizeChanged {
-                        if (measuredGroupSize != it) {
-                            measuredGroupSize = it
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = vertical,
+                    ) {
+                        if (resolvedPlacement == TinyGlideChildrenPlacement.START) {
+                            customContent()
+                            if (hasGrid && hasCustomContent) {
+                                Spacer(Modifier.width(childrenLayout.customContentSpacing))
+                            }
+                            grid()
+                        } else {
+                            grid()
+                            if (hasGrid && hasCustomContent) {
+                                Spacer(Modifier.width(childrenLayout.customContentSpacing))
+                            }
+                            customContent()
                         }
-                    },
-                ) {
-                    if (childrenAreOnLeft) {
-                        customContent()
-                        if (hasGrid && hasCustomContent) {
-                            Spacer(Modifier.width(childrenLayout.customContentSpacing))
-                        }
-                        grid()
-                    } else {
-                        grid()
-                        if (hasGrid && hasCustomContent) {
-                            Spacer(Modifier.width(childrenLayout.customContentSpacing))
-                        }
-                        customContent()
                     }
                 }
             }
