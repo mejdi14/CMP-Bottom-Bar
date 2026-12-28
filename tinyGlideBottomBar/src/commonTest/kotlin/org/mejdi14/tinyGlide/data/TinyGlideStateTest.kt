@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.SaverScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -15,6 +16,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.mejdi14.core.bottombar.data.BottomBarIcon
 import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
+import org.mejdi14.tinyGlide.bottombar.TinyGlideInput
 import org.mejdi14.tinyGlide.helper.handleHoverAction
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
@@ -76,6 +79,45 @@ class TinyGlideStateTest {
         }
         assertEquals(TinyGlideDockEdge.START, restored.edge)
         assertEquals(false, restored.isDragging)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun suspendedNavigationRequiresTheSameLiveTargetAndAttachment() = runTest {
+        val first = item("first")
+        val last = item("last")
+        val disabled = last.copy(interaction = last.interaction.copy(enabled = false))
+        for (change in listOf("remove", "disable", "reorder", "detach", "hide", "unmount", "blur", "keep")) {
+            val state = TinyGlideState()
+            val visibility = BottomBarVisibilityState()
+            val input = TinyGlideInput(state, visibility)
+            val items = mutableListOf(first, disabled.copy(key = "middle"), last)
+            input.items = items
+            val scrolling = CompletableDeferred<Unit>()
+            val resume = CompletableDeferred<Unit>()
+            state.attach(items, input) { index ->
+                assertEquals(2, index)
+                scrolling.complete(Unit)
+                resume.await()
+            }
+            state.updateFocusedItem(first, TinyGlideItemPosition(0))
+            var requests = 0
+            input.focusTargets[last.key] = { requests++ }
+            assertTrue(input.moveFocus(this, first.key, 0, 1))
+            scrolling.await()
+            when (change) {
+                "remove" -> items.clear()
+                "disable" -> items[2] = disabled
+                "reorder" -> items.reverse()
+                "detach" -> state.detach(input)
+                "hide" -> visibility.hide()
+                "unmount" -> input.focusTargets.clear()
+                "blur" -> state.updateFocusedItem(null, null)
+            }
+            resume.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(if (change == "keep") 1 else 0, requests, change)
+        }
     }
 
     @Test

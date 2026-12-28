@@ -141,6 +141,8 @@ class TinyGlideState(
         pendingExpandedKey = null
     }
 
+    internal fun isAttachedTo(owner: Any): Boolean = attachmentOwner === owner
+
     internal fun detach(owner: Any) {
         if (attachmentOwner !== owner) return
         hoverExitJob = null

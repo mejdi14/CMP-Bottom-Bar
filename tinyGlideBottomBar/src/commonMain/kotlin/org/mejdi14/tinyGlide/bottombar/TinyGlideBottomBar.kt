@@ -80,6 +80,10 @@ import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 /**
  * A row (or column) of items that glide larger on hover and fan out their children.
  *
+ * Supply stable, nonblank keys unique among siblings. Keyboard navigation follows the
+ * current layout direction and skips disabled items. Children act as repeatable commands
+ * when [closeOnItemSelect] is false.
+ *
  * Set [dock] to let people long-press the strip and drag it to another edge; [dockState]
  * then holds where it sits, overriding [orientation] and [verticalSide], and [onDock]
  * reports each move. With docking on, the bar places itself inside [parentModifier]'s
@@ -247,28 +251,31 @@ private fun TinyGlideBar(
         config = visibilityConfig,
         direction = visibilityDirection,
     ) {
-        val selectedIndex = state.selectedIndexState
+        // Keep lazy indices paired with the list used to compose this frame.
+        val parents = bottomBarItems.toList()
+        val visible = visibilityState.isVisible
         val lazyListState = rememberLazyListState()
-        val owner = remember(state) { Any() }
+        val input = remember(state, visibilityState) { TinyGlideInput(state, visibilityState) }
         val itemBounds = remember(state, orientation) { mutableStateMapOf<String, Rect>() }
         val containerPosition = remember { mutableStateOf(Offset.Zero) }
         val containerSize = remember { mutableStateOf(IntSize.Zero) }
         val scope = rememberCoroutineScope()
         val isHovering = remember(state) { mutableStateOf(false) }
-        val focusRequesters = remember(bottomBarItems.map(TinyGlideItem::key)) {
-            bottomBarItems.associate { it.key to FocusRequester() }
-        }
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val orientationModifier = Modifier.fillMaxSize()
 
         SideEffect {
-            state.attach(bottomBarItems, owner, tinyGlideActionListener) { index ->
+            input.items = bottomBarItems
+            state.attach(parents, input, tinyGlideActionListener) { index ->
                 lazyListState.animateScrollToItem(index)
             }
         }
-        DisposableEffect(state, owner) {
+        DisposableEffect(input, orientation, isRtl, visible, parents.map { it.key to it.interaction.enabled }) {
+            onDispose { input.cancelFocusMove() }
+        }
+        DisposableEffect(input) {
             onDispose {
-                state.detach(owner)
+                state.detach(input)
                 itemBounds.clear()
             }
         }
@@ -282,6 +289,19 @@ private fun TinyGlideBar(
                 },
         ) {
             val parentItem: @Composable (Int, TinyGlideItem) -> Unit = { index, item ->
+            val enabled = visible && item.interaction.enabled
+            val focusRequester = remember(item.key) { FocusRequester() }
+            DisposableEffect(input, item.key, enabled, focusRequester) {
+                val request: () -> Unit = {
+                    if (lazyListState.layoutInfo.visibleItemsInfo.any { it.key == item.key }) {
+                        focusRequester.requestFocus()
+                    }
+                }
+                if (enabled) input.focusTargets[item.key] = request
+                onDispose {
+                    if (input.focusTargets[item.key] === request) input.focusTargets.remove(item.key)
+                }
+            }
             DisposableEffect(item.key, itemBounds) {
                 onDispose { itemBounds.remove(item.key) }
             }
@@ -318,30 +338,8 @@ private fun TinyGlideBar(
                 TinyGlideOrientation.VERTICAL -> Modifier.height(item.itemSeparationSpace)
             }
             val interactionSource = remember(item.key) { MutableInteractionSource() }
-            val activate = {
-                if (item.interaction.shouldDispatchClick(selectedIndex.value, index)) {
-                    val nextIndex = item.interaction.nextSelectedIndex(selectedIndex.value, index)
-                    val nextSelectedItem = nextIndex?.let(bottomBarItems::getOrNull)
-                    item.onClick.onClick(item, index)
-                    tinyGlideActionListener.onClick(item, index)
-                    state.updateSelection(nextSelectedItem, nextIndex)
-                    state.updateExpandedItem(nextSelectedItem, nextIndex)
-                }
-            }
-            val moveFocus = { offset: Int ->
-                val nextIndex = generateSequence(index + offset) { it + offset }
-                    .takeWhile { it in bottomBarItems.indices }
-                    .firstOrNull { bottomBarItems[it].interaction.enabled }
-                if (nextIndex != null) {
-                    scope.launch {
-                        lazyListState.animateScrollToItem(nextIndex)
-                        focusRequesters[bottomBarItems[nextIndex].key]?.requestFocus()
-                    }
-                    true
-                } else {
-                    false
-                }
-            }
+            val activate = { input.activate(item.key, index) }
+            val moveFocus = { offset: Int -> input.moveFocus(scope, item.key, index, offset) }
             Spacer(spacingModifier)
             Box(
                 contentAlignment = Alignment.Center,
@@ -368,11 +366,11 @@ private fun TinyGlideBar(
                         shape = item.shape,
                     )
                     .hoverEffect { onHover ->
-                        if (item.interaction.enabled) {
+                        input.parent(item.key, index)?.let { current ->
                             handleHoverAction(
                                 isHovering = isHovering,
                                 onHover = onHover,
-                                item = item,
+                                item = current,
                                 itemIndex = index,
                                 state = state,
                                 scope = scope,
@@ -384,19 +382,23 @@ private fun TinyGlideBar(
                             )
                         }
                     }
-                    .focusRequester(focusRequesters.getValue(item.key))
+                    .focusRequester(focusRequester)
                     .onFocusChanged { focusState ->
-                        if (focusState.isFocused && item.interaction.enabled) {
+                        val current = input.parent(item.key, index) ?: return@onFocusChanged
+                        if (focusState.isFocused) {
                             state.hoverExitJob = null
-                            state.updateFocusedItem(item, position)
-                            state.updateExpandedItem(item, index)
+                            state.updateFocusedItem(current, position)
+                            state.updateExpandedItem(current, index)
                         } else if (
                             state.focusedItem?.key == item.key && state.focusedPosition == position
                         ) {
+                            input.cancelFocusMove()
                             state.updateFocusedItem(null, null)
                             state.hoverExitJob = scope.launch {
                                 delay(item.hoverCancelDurationMillis)
-                                if (state.focusedItem == null && state.hoveredItem == null) {
+                                if (input.parent(item.key, index) != null &&
+                                    state.focusedItem == null && state.hoveredItem == null
+                                ) {
                                     state.updateExpandedItem(
                                         state.selectedItem,
                                         state.selectedIndex,
@@ -406,7 +408,7 @@ private fun TinyGlideBar(
                         }
                     }
                     .onPreviewKeyEvent { event ->
-                        if (!item.interaction.enabled || event.type != KeyEventType.KeyDown) {
+                        if (event.type != KeyEventType.KeyDown || input.parent(item.key, index) == null) {
                             false
                         } else {
                             when (event.key) {
@@ -416,6 +418,7 @@ private fun TinyGlideBar(
                                 }
 
                                 Key.Escape -> {
+                                    input.cancelFocusMove()
                                     state.dismiss()
                                     true
                                 }
@@ -449,13 +452,13 @@ private fun TinyGlideBar(
                         }
                     }
                     .clickable(
-                        enabled = item.interaction.enabled,
+                        enabled = enabled,
                         interactionSource = interactionSource,
                         indication = null,
                         role = Role.Button,
                         onClick = activate,
                     )
-                    .focusable(enabled = item.interaction.enabled, interactionSource = interactionSource),
+                    .focusable(enabled = enabled, interactionSource = interactionSource),
             ) {
                 parentContent(
                     item,
@@ -484,7 +487,7 @@ private fun TinyGlideBar(
                     .then(stripModifier),
                 userScrollEnabled = true,
             ) {
-                itemsIndexed(bottomBarItems, key = { _, item -> item.key }) { index, item ->
+                itemsIndexed(parents, key = { _, item -> item.key }) { index, item ->
                     parentItem(index, item)
                 }
             }
@@ -508,7 +511,7 @@ private fun TinyGlideBar(
                     .then(stripModifier),
                 userScrollEnabled = true,
             ) {
-                itemsIndexed(bottomBarItems, key = { _, item -> item.key }) { index, item ->
+                itemsIndexed(parents, key = { _, item -> item.key }) { index, item ->
                     parentItem(index, item)
                 }
             }
