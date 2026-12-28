@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,7 +72,7 @@ import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 import org.jetbrains.compose.resources.DrawableResource
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
-import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberSaveableBottomBarVisibilityState
 
 @Composable
 fun TinyGlideDemo(modifier: Modifier = Modifier) {
@@ -84,9 +85,9 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
     var animationDuration by remember { mutableStateOf(300f) }
     var childAnimation by remember { mutableStateOf(AnimationType.SCALE) }
     var decorations by remember { mutableStateOf("Off") }
-    var itemCount by remember { mutableStateOf(10) }
+    var itemCount by rememberSaveable { mutableStateOf(10) }
     var palette by remember { mutableStateOf("Storybook") }
-    var dockEnabled by remember { mutableStateOf(true) }
+    var dockEnabled by rememberSaveable { mutableStateOf(true) }
     val dockState = rememberTinyGlideDockState()
     val orientation = dockState.edge.orientation
     var childrenPlacement by remember { mutableStateOf(TinyGlideChildrenPlacement.AUTO) }
@@ -102,8 +103,9 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
         mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
     }
     var customItemValue by remember { mutableStateOf(0.42f) }
+    var lastAction by rememberSaveable { mutableStateOf<String?>(null) }
     val tinyGlideState = rememberTinyGlideState()
-    val visibilityState = rememberBottomBarVisibilityState()
+    val visibilityState = rememberSaveableBottomBarVisibilityState()
     val backgroundInteractionSource = remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
@@ -151,6 +153,9 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 onClick = tinyGlideState::dismiss,
             ),
     ) {
+        lastAction?.let { label ->
+            Text(label, modifier = Modifier.align(Alignment.Center).padding(horizontal = 80.dp))
+        }
         PlaygroundSettings(
             visible = settingsVisible,
             onVisibleChange = { settingsVisible = it },
@@ -335,11 +340,14 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 selected = "",
                 onSelected = { action ->
                     when (action) {
-                        "Clear" -> tinyGlideState.dismiss()
-                        "Select 1" -> tinyGlideState.select(0)
-                        "Expand 3" -> tinyGlideState.expand(2)
+                        "Clear" -> {
+                            tinyGlideState.dismiss()
+                            lastAction = null
+                        }
+                        "Select 1" -> tinyGlideState.select("parent-0")
+                        "Expand 3" -> tinyGlideState.expand("parent-2")
                         "Scroll last" -> scope.launch {
-                            tinyGlideState.scrollTo(items.lastIndex)
+                            tinyGlideState.scrollTo(items.last().key)
                         }
                     }
                 },
@@ -363,9 +371,13 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 )
             },
             tinyGlideActionListener = object : TinyGlideActionListener {
-                override fun onClick(item: TinyGlideItem, index: Int?) = Unit
+                override fun onClick(item: TinyGlideItem, index: Int?) {
+                    lastAction = item.icon.contentDescription
+                }
 
-                override fun onSubItemClickListener(item: TinyGlideItem, index: Pair<Int, Int>) = Unit
+                override fun onSubItemClickListener(item: TinyGlideItem, index: Pair<Int, Int>) {
+                    lastAction = item.icon.contentDescription
+                }
             },
             state = tinyGlideState,
             visibilityState = visibilityState,
@@ -711,7 +723,7 @@ private fun tinyGlideDemoItems(
                 key = "parent-$parentIndex-child-$childIndex",
                 icon = illustratedIcon(
                     resource = illustrations[illustrationIndex],
-                    description = "Child action ${childIndex + 1}",
+                    description = "${labels[parentIndex]} · ${labels[illustrationIndex]} ${childIndex + 1}",
                 ),
                 size = itemSize * 0.78f,
                 spacing = childSpacing,
@@ -761,7 +773,7 @@ private fun tinyGlideDemoItems(
         }
         tinyGlideItem(
             key = "parent-$parentIndex",
-            icon = illustratedIcon(resource, "Story item ${parentIndex + 1}"),
+            icon = illustratedIcon(resource, labels[parentIndex]),
             size = itemSize,
             spacing = itemSpacing,
             backgroundColor = parentColors[parentIndex],

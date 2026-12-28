@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,11 +19,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import basic.mejdi14.component.bottombar.BasicBottomBar
+import basic.mejdi14.component.data.BasicBarBadge
 import basic.mejdi14.component.data.BasicBarConfig
 import basic.mejdi14.component.data.BasicBarDockConfig
 import basic.mejdi14.component.data.BasicBarIconStyle
 import basic.mejdi14.component.data.BasicBarPosition
 import basic.mejdi14.component.data.rememberBasicBarDockState
+import basic.mejdi14.component.data.rememberBasicBarState
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorConfig
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorPosition
 import org.mejdi14.core.bottombar.indicator.BottomBarIndicatorShape
@@ -30,7 +33,7 @@ import org.mejdi14.core.bottombar.tooltip.MorphTooltipConfig
 import org.mejdi14.core.bottombar.tooltip.MorphTooltipHost
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityAnimation
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
-import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
+import org.mejdi14.core.bottombar.visibility.rememberSaveableBottomBarVisibilityState
 import org.mejdi14.project.data.basicDemoItems
 
 @Composable
@@ -40,23 +43,28 @@ fun BasicDemo(modifier: Modifier = Modifier) {
     var indicatorShape by remember { mutableStateOf(BottomBarIndicatorShape.LINE) }
     var indicatorPosition by remember { mutableStateOf(BottomBarIndicatorPosition.END) }
     var tooltip by remember { mutableStateOf("Morph") }
-    var dockEnabled by remember { mutableStateOf(true) }
+    var dockEnabled by rememberSaveable { mutableStateOf(true) }
     val dockState = rememberBasicBarDockState(BasicBarPosition.HorizontalBottom)
     val barPosition = dockState.position
     var settingsVisible by remember { mutableStateOf(false) }
     var visibilityAnimation by remember {
         mutableStateOf(BottomBarVisibilityAnimation.FADE_SLIDE)
     }
-    val visibilityState = rememberBottomBarVisibilityState()
+    val visibilityState = rememberSaveableBottomBarVisibilityState()
 
-    val items = remember {
+    val state = rememberBasicBarState(initialSelectedKey = "home")
+    var unread by rememberSaveable { mutableStateOf(true) }
+    val items = remember(unread) {
         basicDemoItems.take(5).map { item ->
             item.copy(
+                badge = if (item.key == "papers" && unread) BasicBarBadge("3 unread papers", "3") else null,
                 backgroundColor = Color(0xFF27272A),
                 selectedBackgroundColor = Color(0xFF52525B),
             )
         }
     }
+    val destination = items.firstOrNull { it.key == state.selectedKey }?.icon?.contentDescription.orEmpty()
+    val hint = if (tooltip == "Classic") "Hover over an icon." else "Hover or use Tab to move the tooltip."
     val barAlignment = when (barPosition) {
         BasicBarPosition.HorizontalBottom -> Alignment.BottomCenter
         BasicBarPosition.HorizontalTop -> Alignment.TopCenter
@@ -68,7 +76,7 @@ fun BasicDemo(modifier: Modifier = Modifier) {
         // Docking places the bar itself, so it gets the whole demo area to move around in.
         val barModifier = if (dockEnabled) Modifier.fillMaxSize() else Modifier.align(barAlignment)
         Text(
-            text = if (tooltip == "Classic") "Hover over an icon." else "Hover or use Tab to move the tooltip.",
+            text = "$destination\n$hint",
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 70.dp),
             color = Color(0xFF666158),
             fontSize = 14.sp,
@@ -82,6 +90,7 @@ fun BasicDemo(modifier: Modifier = Modifier) {
         ) {
             BasicBottomBar(
                 items = items,
+                state = state,
                 modifier = barModifier,
                 config = BasicBarConfig(
                     itemSize = itemSize.dp,
@@ -107,7 +116,9 @@ fun BasicDemo(modifier: Modifier = Modifier) {
                 dockState = dockState,
                 visibilityState = visibilityState,
                 visibilityConfig = BottomBarVisibilityConfig(animation = visibilityAnimation),
-            ) { _, _ -> }
+            ) { item, _ ->
+                if (item.key == "papers") unread = false
+            }
         }
         PlaygroundSettings(
             visible = settingsVisible,
@@ -119,6 +130,12 @@ fun BasicDemo(modifier: Modifier = Modifier) {
                     bottom = if (barPosition == BasicBarPosition.HorizontalBottom) 76.dp else 8.dp,
                 ),
         ) {
+            PlaygroundOptions(
+                label = "Papers badge",
+                options = listOf("Unread", "Read"),
+                selected = if (unread) "Unread" else "Read",
+                onSelected = { unread = it == "Unread" },
+            )
             PlaygroundOptions(
                 label = "Tooltip",
                 options = listOf("Classic", "Morph", "Reduced"),
