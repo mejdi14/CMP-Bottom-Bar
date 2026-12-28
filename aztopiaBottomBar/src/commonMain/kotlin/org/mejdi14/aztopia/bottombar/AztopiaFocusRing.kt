@@ -1,0 +1,23 @@
+package org.mejdi14.aztopia.bottombar
+
+import androidx.compose.foundation.border
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+
+/** A two-tone outline remains visible against both light and dark item colors. */
+@Composable
+internal fun Modifier.aztopiaFocusRing(shape: Shape): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    return onFocusChanged { focused = it.isFocused }.then(
+        if (focused) Modifier.border(4.dp, Color.White, shape).border(2.dp, Color.Black, shape)
+        else Modifier,
+    )
+}

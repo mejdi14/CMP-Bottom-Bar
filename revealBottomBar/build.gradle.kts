@@ -40,6 +40,12 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        val desktopTest by getting {
+            dependencies {
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:${libs.versions.compose.plugin.get()}")
+                implementation(compose.desktop.currentOs)
+            }
+        }
     }
 }
 

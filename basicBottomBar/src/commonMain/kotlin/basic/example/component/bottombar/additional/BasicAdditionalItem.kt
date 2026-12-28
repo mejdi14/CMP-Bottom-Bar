@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import basic.mejdi14.component.bottombar.basicFocusRing
 import basic.mejdi14.component.bottombar.icon.BasicBarIconComposable
 import basic.mejdi14.component.data.BasicBarConfig
 import basic.mejdi14.component.data.BasicItem
@@ -26,7 +28,8 @@ internal fun BasicAdditionalItem(
         modifier = Modifier
             .size(config.itemSize)
             .background(color = item.backgroundColor, shape = item.shape)
-            .clickable(enabled = item.interaction.enabled) { onClick(item) },
+            .basicFocusRing(item.shape)
+            .clickable(enabled = item.interaction.enabled, role = Role.Button) { onClick(item) },
     ) {
         BasicBarIconComposable(
             iconStyle = config.iconStyle,

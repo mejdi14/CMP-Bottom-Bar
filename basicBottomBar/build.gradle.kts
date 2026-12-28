@@ -40,6 +40,12 @@ kotlin {
             // Expose the shared item model to consumers of this style module.
             api(project(":coreBottomBar"))
         }
+        val desktopTest by getting {
+            dependencies {
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:${libs.versions.compose.plugin.get()}")
+                implementation(compose.desktop.currentOs)
+            }
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -65,11 +71,14 @@ android {
 if ((project.findProperty("RELEASE_SIGNING_ENABLED")?.toString() ?: "false").toBoolean()) {
     signing {
         useGpgCmd()
-        sign(publishing.publications)
+        // Vanniktech 0.35.0 signs all publications when RELEASE_SIGNING_ENABLED is true.
     }
 }
 
 mavenPublishing {
+    // 0.35.0 uses Central Portal; stage for manual release in the Portal.
+    publishToMavenCentral(automaticRelease = false)
+
     coordinates(
         artifactId = "cmp-bottombar-basic",
     )

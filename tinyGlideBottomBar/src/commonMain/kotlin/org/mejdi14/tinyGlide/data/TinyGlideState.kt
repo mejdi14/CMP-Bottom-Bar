@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.Job
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
 @Stable
@@ -32,7 +33,17 @@ class TinyGlideState(
     private var pendingExpandedKey = initialExpandedKey
     private var items: List<TinyGlideItem> = emptyList()
     private var scrollHandler: suspend (Int) -> Unit = {}
+    private var attachmentOwner: Any? = null
+    private val activeItemHovers = mutableMapOf<Pair<String, String?>, TinyGlideItem>()
 
+    // Only one delayed hover/focus exit may outlive the current pointer event.
+    internal var hoverExitJob: Job? = null
+        set(value) {
+            field?.cancel()
+            field = value
+        }
+
+    /** The current item while attached; null when the bar content is disposed. */
     val selectedItem: TinyGlideItem?
         get() = selectedItemState.value
 
@@ -42,6 +53,7 @@ class TinyGlideState(
     val selectedKey: String?
         get() = selectedKeyState.value
 
+    /** The current item while attached; null when the bar content is disposed. */
     val expandedItem: TinyGlideItem?
         get() = expandedItemState.value
 
@@ -64,15 +76,43 @@ class TinyGlideState(
         get() = focusedPositionState.value
 
     val isExpanded: Boolean
-        get() = expandedItemState.value != null
+        get() = expandedKeyState.value != null
 
     internal fun attach(
         items: List<TinyGlideItem>,
+        owner: Any = this,
+        actionListener: TinyGlideActionListener? = this.actionListener,
         scrollHandler: suspend (Int) -> Unit,
     ) {
-        validateKeys(items)
-        this.items = items
+        // Keep old positions tied to their original parents even when the caller
+        // edits an observable or mutable list before the next attachment.
+        val attachedItems = items.toList()
+        validateKeys(attachedItems)
+        if (attachmentOwner !== owner) {
+            attachmentOwner?.let(::detach)
+        }
+        this.actionListener = actionListener
+        val hovered = reconcileTransient(hoveredItem, hoveredPosition, attachedItems)
+        val focused = reconcileTransient(focusedItem, focusedPosition, attachedItems)
+        if (this.items != attachedItems) hoverExitJob = null
+        reconcileItemHovers(attachedItems)
+        attachmentOwner = owner
+        this.items = attachedItems
         this.scrollHandler = scrollHandler
+        // Reconciliation is silent for retained keys, like selection restoration below.
+        // Only disappearance/disablement dispatches the matching exit callback.
+        if (hovered == null) {
+            updateHoveredItem(null, null)
+        } else {
+            hoveredItemState.value = hovered.first
+            hoveredPositionState.value = hovered.second
+        }
+        if (focused == null) {
+            updateFocusedItem(null, null)
+        } else {
+            focusedItemState.value = focused.first
+            focusedPositionState.value = focused.second
+        }
 
         val selectedIndex = resolveIndex(
             key = pendingSelectedKey ?: selectedKeyState.value,
@@ -83,15 +123,87 @@ class TinyGlideState(
             index = pendingExpandedIndex,
         )
         selectedIndexState.value = selectedIndex
-        selectedItemState.value = selectedIndex?.let(items::getOrNull)
+        selectedItemState.value = selectedIndex?.let(attachedItems::getOrNull)
         selectedKeyState.value = selectedItemState.value?.key
         expandedIndexState.value = expandedIndex
-        expandedItemState.value = expandedIndex?.let(items::getOrNull)
+        expandedItemState.value = expandedIndex?.let(attachedItems::getOrNull)
         expandedKeyState.value = expandedItemState.value?.key
         pendingSelectedIndex = null
         pendingExpandedIndex = null
         pendingSelectedKey = null
         pendingExpandedKey = null
+    }
+
+    internal fun detach(owner: Any) {
+        if (attachmentOwner !== owner) return
+        hoverExitJob = null
+        val hoveredItems = activeItemHovers.values.toList()
+        activeItemHovers.clear()
+        hoveredItems.forEach { it.onHover.onHover(it, false) }
+        updateHoveredItem(null, null)
+        updateFocusedItem(null, null)
+        actionListener = null
+        items = emptyList()
+        scrollHandler = {}
+        attachmentOwner = null
+        // Keys and indices are durable; item objects belong to the disposed content.
+        selectedItemState.value = null
+        expandedItemState.value = null
+    }
+
+    internal fun dispatchItemHover(
+        item: TinyGlideItem,
+        hovering: Boolean,
+        parentKey: String? = null,
+    ) {
+        val target = (parentKey ?: item.key) to parentKey?.let { item.key }
+        if (hovering) {
+            activeItemHovers[target] = item
+            item.onHover.onHover(item, true)
+        } else {
+            val previousItem = activeItemHovers.remove(target) ?: return
+            previousItem.onHover.onHover(previousItem, false)
+        }
+    }
+
+    private fun reconcileItemHovers(newItems: List<TinyGlideItem>) {
+        activeItemHovers.toMap().forEach { (target, previousItem) ->
+            val parent = newItems.firstOrNull { it.key == target.first && it.interaction.enabled }
+            val currentItem = if (target.second == null) parent else {
+                parent?.subTinyGlideItems?.firstOrNull {
+                    it.key == target.second && it.interaction.enabled
+                }
+            }
+            if (currentItem == null) {
+                activeItemHovers.remove(target)
+                previousItem.onHover.onHover(previousItem, false)
+            } else {
+                activeItemHovers[target] = currentItem
+                if (previousItem.onHover != currentItem.onHover) {
+                    previousItem.onHover.onHover(previousItem, false)
+                    currentItem.onHover.onHover(currentItem, true)
+                }
+            }
+        }
+    }
+
+    private fun reconcileTransient(
+        item: TinyGlideItem?,
+        position: TinyGlideItemPosition?,
+        newItems: List<TinyGlideItem>,
+    ): Pair<TinyGlideItem, TinyGlideItemPosition>? {
+        if (item == null || position == null) return null
+        val parentKey = items.getOrNull(position.parentIndex)?.key ?: return null
+        val parentIndex = newItems.indexOfFirst { it.key == parentKey }
+        val parent = newItems.getOrNull(parentIndex)?.takeIf { it.interaction.enabled }
+            ?: return null
+        if (position.childIndex == null) {
+            return parent to TinyGlideItemPosition(parentIndex)
+        }
+        val childIndex = parent.subTinyGlideItems.indexOfFirst { it.key == item.key }
+        val child = parent.subTinyGlideItems.getOrNull(childIndex)
+            ?.takeIf { it.interaction.enabled } ?: return null
+        return child to TinyGlideItemPosition(parentIndex, childIndex)
     }
 
     fun select(index: Int) {

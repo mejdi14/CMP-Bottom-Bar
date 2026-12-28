@@ -3,10 +3,18 @@ package org.mejdi14.tinyGlide.data
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.mejdi14.core.bottombar.data.BottomBarIcon
+import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
+import org.mejdi14.tinyGlide.helper.handleHoverAction
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
 
 @OptIn(InternalResourceApi::class)
@@ -107,6 +115,390 @@ class TinyGlideStateTest {
         assertNull(state.expandedKey)
     }
 
+    @Test
+    fun detachReleasesContentAndRestoresDurableKeysWithoutSelectionEvents() = runTest {
+        val owner = Any()
+        val events = mutableListOf<String>()
+        val state = TinyGlideState(initialSelectedKey = "second", initialExpandedKey = "first")
+        var scrolls = 0
+        state.attach(listOf(item("first"), item("second")), owner) { scrolls++ }
+        state.actionListener = listener(events)
+        state.updateHoveredItem(state.expandedItem, TinyGlideItemPosition(0))
+        state.updateFocusedItem(state.selectedItem, TinyGlideItemPosition(1))
+
+        state.detach(owner)
+        state.scrollTo(0)
+        state.scrollTo("first")
+        assertEquals(0, scrolls)
+        assertNull(state.actionListener)
+        assertNull(state.selectedItem)
+        assertEquals(1, state.selectedIndex)
+        assertNull(state.expandedItem)
+        assertEquals(0, state.expandedIndex)
+        assertNull(state.hoveredItem)
+        assertNull(state.hoveredPosition)
+        assertNull(state.focusedItem)
+        assertNull(state.focusedPosition)
+        assertEquals("second", state.selectedKey)
+        assertEquals("first", state.expandedKey)
+        assertTrue(state.isExpanded)
+
+        state.attach(listOf(item("second"), item("first")), Any()) { scrolls++ }
+        assertEquals(0, state.selectedIndex)
+        assertEquals(1, state.expandedIndex)
+        assertTrue(state.isExpanded)
+        assertEquals(listOf("hover:0:null", "focus:1:null", "hoverExit:0:null", "focusExit:1:null"), events)
+        state.scrollTo("first")
+        assertEquals(1, scrolls)
+    }
+
+    @Test
+    fun staleOwnerCannotDetachTheCurrentAttachment() = runTest {
+        val firstOwner = Any()
+        val secondOwner = Any()
+        val state = TinyGlideState(initialSelectedKey = "first")
+        var scrolls = 0
+        state.attach(listOf(item("first")), firstOwner) {}
+        state.attach(listOf(item("first")), secondOwner) { scrolls++ }
+        val currentListener = listener(mutableListOf())
+        state.actionListener = currentListener
+
+        state.detach(firstOwner)
+        state.scrollTo(0)
+        assertSame(currentListener, state.actionListener)
+        assertEquals("first", state.selectedItem?.key)
+        assertEquals(1, scrolls)
+    }
+
+    @Test
+    fun parentAndChildPositionsReconcileByScopedKeysWithoutNewEntryEvents() {
+        val child = item("shared-child")
+        val parent = item("parent").copy(subTinyGlideItems = listOf(item("sibling"), child))
+        val other = item("other").copy(subTinyGlideItems = listOf(item("shared-child")))
+        val state = TinyGlideState(initialSelectedKey = "parent")
+        val events = mutableListOf<String>()
+        state.attach(listOf(other, parent)) {}
+        state.actionListener = listener(events)
+        state.updateHoveredItem(parent, TinyGlideItemPosition(1))
+        state.updateFocusedItem(child, TinyGlideItemPosition(1, 1))
+        events.clear()
+        val replacementChild = child.copy(size = child.size * 2)
+        val replacementParent = parent.copy(subTinyGlideItems = listOf(replacementChild, item("sibling")))
+
+        state.attach(listOf(replacementParent, other)) {}
+
+        assertSame(replacementParent, state.hoveredItem)
+        assertSame(replacementChild, state.focusedItem)
+        assertSame(replacementParent, state.selectedItem)
+        assertSame(replacementParent, state.expandedItem)
+        assertEquals(TinyGlideItemPosition(0), state.hoveredPosition)
+        assertEquals(TinyGlideItemPosition(0, 0), state.focusedPosition)
+        assertEquals(emptyList(), events)
+    }
+
+    @Test
+    fun replacingObjectsAtUnchangedPositionsRefreshesTransientItems() {
+        val child = item("child")
+        val parent = item("parent").copy(subTinyGlideItems = listOf(child))
+        val state = TinyGlideState()
+        state.attach(listOf(parent)) {}
+        state.updateHoveredItem(child, TinyGlideItemPosition(0, 0))
+        state.updateFocusedItem(parent, TinyGlideItemPosition(0))
+        val newChild = child.copy(size = child.size * 2)
+        val newParent = parent.copy(subTinyGlideItems = listOf(newChild))
+
+        state.attach(listOf(newParent)) {}
+
+        assertSame(newChild, state.hoveredItem)
+        assertSame(newParent, state.focusedItem)
+    }
+
+    @Test
+    fun removedChildDoesNotMoveToAnIdenticallyKeyedChildOfAnotherParent() {
+        val child = item("child")
+        val parent = item("parent").copy(subTinyGlideItems = listOf(child))
+        val other = item("other").copy(subTinyGlideItems = listOf(item("child")))
+        val state = TinyGlideState()
+        val events = mutableListOf<String>()
+        state.attach(listOf(parent, other)) {}
+        state.actionListener = listener(events)
+        state.updateHoveredItem(child, TinyGlideItemPosition(0, 0))
+        state.updateFocusedItem(child, TinyGlideItemPosition(0, 0))
+        events.clear()
+
+        state.attach(listOf(other, parent.copy(subTinyGlideItems = emptyList()))) {}
+        state.attach(listOf(other)) {}
+
+        assertNull(state.hoveredItem)
+        assertNull(state.focusedItem)
+        assertEquals(listOf("hoverExit:0:0", "focusExit:0:0"), events)
+    }
+
+    @Test
+    fun removingParentClearsParentAndChildTransientsAndDurableKeys() {
+        val child = item("child")
+        val parent = item("parent").copy(subTinyGlideItems = listOf(child))
+        val state = TinyGlideState(initialSelectedKey = "parent")
+        state.attach(listOf(parent, item("other"))) {}
+        state.updateHoveredItem(parent, TinyGlideItemPosition(0))
+        state.updateFocusedItem(child, TinyGlideItemPosition(0, 0))
+
+        state.attach(listOf(item("other"))) {}
+
+        assertNull(state.hoveredItem)
+        assertNull(state.focusedItem)
+        assertNull(state.selectedKey)
+        assertNull(state.expandedKey)
+    }
+
+    @Test
+    fun disablingChildOrItsParentClearsTransientState() {
+        val child = item("child")
+        val parent = item("parent").copy(subTinyGlideItems = listOf(child))
+        val state = TinyGlideState()
+        state.attach(listOf(parent)) {}
+        state.updateHoveredItem(child, TinyGlideItemPosition(0, 0))
+        state.updateFocusedItem(parent, TinyGlideItemPosition(0))
+
+        state.attach(listOf(parent.copy(subTinyGlideItems = listOf(
+            child.copy(interaction = child.interaction.copy(enabled = false)),
+        )))) {}
+        assertNull(state.hoveredItem)
+        assertEquals("parent", state.focusedItem?.key)
+
+        state.updateHoveredItem(child, TinyGlideItemPosition(0, 0))
+        state.attach(listOf(parent.copy(interaction = parent.interaction.copy(enabled = false)))) {}
+        assertNull(state.hoveredItem)
+        assertNull(state.focusedItem)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun detachCancelsPendingHoverFallbackAndReattachKeepsExpansion() = runTest {
+        val state = TinyGlideState(initialSelectedKey = "selected")
+        val owner = Any()
+        val hovered = item("hovered")
+        val items = listOf(item("selected"), hovered)
+        state.attach(items, owner) {}
+        state.expand("hovered")
+        var callbacks = 0
+        handleHoverAction(mutableStateOf(false), false, hovered, 1, state, this) {
+            callbacks++
+            state.selectedItem?.let { it to 0 }
+        }
+        val job = state.hoverExitJob!!
+
+        state.detach(owner)
+        state.attach(items, Any()) {}
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertNull(state.hoverExitJob)
+        assertEquals(0, callbacks)
+        assertEquals("hovered", state.expandedKey)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun replacingItemsCancelsPendingHoverFallback() = runTest {
+        val state = TinyGlideState()
+        val hovered = item("hovered")
+        state.attach(listOf(hovered)) {}
+        var callbacks = 0
+        handleHoverAction(mutableStateOf(false), false, hovered, 0, state, this) {
+            callbacks++
+            null
+        }
+        val job = state.hoverExitJob!!
+
+        state.attach(emptyList()) {}
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertEquals(0, callbacks)
+    }
+
+    @Test
+    fun detachBalancesItemHoverCallbacksWithoutDuplicatingOrdinaryExit() = runTest {
+        val events = mutableListOf<Boolean>()
+        val hovered = item("hovered").copy(onHover = BottomBarHoverListener { _, hovering ->
+            events += hovering
+        })
+        val state = TinyGlideState()
+        val owner = Any()
+        state.attach(listOf(hovered), owner) {}
+        val isHovering = mutableStateOf(false)
+        handleHoverAction(isHovering, true, hovered, 0, state, this) { null }
+        state.detach(owner)
+        assertEquals(listOf(true, false), events)
+
+        state.attach(listOf(hovered), owner) {}
+        handleHoverAction(isHovering, true, hovered, 0, state, this) { null }
+        handleHoverAction(isHovering, false, hovered, 0, state, this) { null }
+        state.detach(owner)
+        assertEquals(listOf(true, false, true, false), events)
+    }
+
+    @Test
+    fun removalAndDisablementBalanceScopedChildAndGroupHoverCallbacks() {
+        val events = mutableListOf<String>()
+        val child = item("child").copy(onHover = BottomBarHoverListener { _, hovering ->
+            events += "child:$hovering"
+        })
+        val parent = item("parent").copy(
+            subTinyGlideItems = listOf(child),
+            onHover = BottomBarHoverListener { _, hovering -> events += "parent:$hovering" },
+        )
+        val other = item("other").copy(subTinyGlideItems = listOf(item("child")))
+        val state = TinyGlideState()
+        state.attach(listOf(parent, other)) {}
+        // A children container and its child can both be hovered at disposal.
+        state.dispatchItemHover(parent, true)
+        state.dispatchItemHover(child, true, parentKey = parent.key)
+        state.attach(listOf(other)) {}
+        // Pointer exits delivered after removal must not repeat the cleanup callbacks.
+        state.dispatchItemHover(parent, false)
+        state.dispatchItemHover(child, false, parentKey = parent.key)
+        state.detach(state)
+        assertEquals(listOf("parent:true", "child:true", "parent:false", "child:false"), events)
+
+        events.clear()
+        state.attach(listOf(parent)) {}
+        state.dispatchItemHover(child, true, parentKey = parent.key)
+        state.attach(listOf(parent.copy(subTinyGlideItems = listOf(
+            child.copy(interaction = child.interaction.copy(enabled = false)),
+        )))) {}
+        state.detach(state)
+        assertEquals(listOf("child:true", "child:false"), events)
+    }
+
+    @Test
+    fun replacingHoveredItemCallbackReleasesTheOldCallbackAndBalancesTheNewOne() {
+        val events = mutableListOf<String>()
+        val original = item("parent").copy(onHover = BottomBarHoverListener { _, hovering ->
+            events += "old:$hovering"
+        })
+        val replacement = original.copy(onHover = BottomBarHoverListener { _, hovering ->
+            events += "new:$hovering"
+        })
+        val state = TinyGlideState()
+        state.attach(listOf(original)) {}
+        state.dispatchItemHover(original, true)
+
+        state.attach(listOf(replacement)) {}
+        state.attach(listOf(replacement)) {}
+        state.detach(state)
+
+        assertEquals(listOf("old:true", "old:false", "new:true", "new:false"), events)
+    }
+
+    @Test
+    fun inPlaceInsertionKeepsParentAndChildTransientIdentities() {
+        assertTransientStateAfterInPlaceMutation(expectedParentIndex = 2) {
+            it.add(0, item("inserted"))
+        }
+    }
+
+    @Test
+    fun inPlaceReorderKeepsParentAndChildTransientIdentities() {
+        assertTransientStateAfterInPlaceMutation(expectedParentIndex = 0) {
+            it.add(0, it.removeAt(1))
+        }
+    }
+
+    @Test
+    fun inPlaceRemovalBeforeTrackedParentKeepsParentAndChildTransientIdentities() {
+        assertTransientStateAfterInPlaceMutation(expectedParentIndex = 0) {
+            it.removeAt(0)
+        }
+    }
+
+    @Test
+    fun inPlaceRemovalOfTrackedParentClearsParentAndChildTransients() {
+        assertTransientStateAfterInPlaceMutation(expectedParentIndex = null) {
+            it.removeAt(1)
+        }
+    }
+
+    private fun assertTransientStateAfterInPlaceMutation(
+        expectedParentIndex: Int?,
+        mutate: (MutableList<TinyGlideItem>) -> Unit,
+    ) {
+        // Exercise hover and focus on both parent and child; other parents deliberately
+        // reuse the child key so a stale index cannot silently bind to another group.
+        for (hoverChild in listOf(false, true)) {
+            val child = item("shared-child")
+            val parent = item("parent").copy(subTinyGlideItems = listOf(child))
+            val items = mutableListOf(
+                item("before").copy(subTinyGlideItems = listOf(item("shared-child"))),
+                parent,
+                item("after").copy(subTinyGlideItems = listOf(item("shared-child"))),
+            )
+            val state = TinyGlideState(initialSelectedKey = parent.key)
+            val events = mutableListOf<String>()
+            state.attach(items, actionListener = listener(events)) {}
+            val hovered = if (hoverChild) child else parent
+            val focused = if (hoverChild) parent else child
+            val hoveredChildIndex = if (hoverChild) 0 else null
+            val focusedChildIndex = if (hoverChild) null else 0
+            state.updateHoveredItem(hovered, TinyGlideItemPosition(1, hoveredChildIndex))
+            state.updateFocusedItem(focused, TinyGlideItemPosition(1, focusedChildIndex))
+            events.clear()
+
+            mutate(items)
+            state.attach(items) {}
+
+            if (expectedParentIndex == null) {
+                assertNull(state.hoveredItem)
+                assertNull(state.hoveredPosition)
+                assertNull(state.focusedItem)
+                assertNull(state.focusedPosition)
+                assertNull(state.selectedKey)
+                assertNull(state.selectedIndex)
+                assertNull(state.expandedKey)
+                assertNull(state.expandedIndex)
+                assertEquals(
+                    listOf("hoverExit:1:$hoveredChildIndex", "focusExit:1:$focusedChildIndex"),
+                    events,
+                )
+            } else {
+                assertSame(hovered, state.hoveredItem)
+                assertSame(focused, state.focusedItem)
+                assertEquals(TinyGlideItemPosition(expectedParentIndex, hoveredChildIndex), state.hoveredPosition)
+                assertEquals(TinyGlideItemPosition(expectedParentIndex, focusedChildIndex), state.focusedPosition)
+                assertSame(parent, state.selectedItem)
+                assertSame(parent, state.expandedItem)
+                assertEquals(parent.key, state.selectedKey)
+                assertEquals(parent.key, state.expandedKey)
+                assertEquals(expectedParentIndex, state.selectedIndex)
+                assertEquals(expectedParentIndex, state.expandedIndex)
+                assertEquals(emptyList(), events)
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun inPlaceMutationCancelsPendingHoverFallback() = runTest {
+        val state = TinyGlideState()
+        val hovered = item("hovered")
+        val items = mutableListOf(hovered)
+        state.attach(items) {}
+        var callbacks = 0
+        handleHoverAction(mutableStateOf(false), false, hovered, 0, state, this) {
+            callbacks++
+            null
+        }
+        val job = state.hoverExitJob!!
+
+        items.add(0, item("inserted"))
+        state.attach(items) {}
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertEquals(0, callbacks)
+    }
+
     private fun item(key: String): TinyGlideItem = TinyGlideItem(
         key = key,
         icon = BottomBarIcon(
@@ -123,6 +515,22 @@ class TinyGlideStateTest {
                 item: TinyGlideItem,
                 index: Pair<Int, Int>,
             ) = Unit
+
+            override fun onHover(item: TinyGlideItem, position: TinyGlideItemPosition) {
+                events += "hover:${position.parentIndex}:${position.childIndex}"
+            }
+
+            override fun onHoverExit(item: TinyGlideItem, position: TinyGlideItemPosition) {
+                events += "hoverExit:${position.parentIndex}:${position.childIndex}"
+            }
+
+            override fun onFocus(item: TinyGlideItem, position: TinyGlideItemPosition) {
+                events += "focus:${position.parentIndex}:${position.childIndex}"
+            }
+
+            override fun onFocusExit(item: TinyGlideItem, position: TinyGlideItemPosition) {
+                events += "focusExit:${position.parentIndex}:${position.childIndex}"
+            }
 
             override fun onSelect(item: TinyGlideItem, index: Int) {
                 events += "select:$index"

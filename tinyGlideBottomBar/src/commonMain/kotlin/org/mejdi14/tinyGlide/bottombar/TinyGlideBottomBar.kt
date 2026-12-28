@@ -54,13 +54,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.mejdi14.tinyGlide.data.TinyGlideItem
 import org.mejdi14.tinyGlide.data.TinyGlideItemPosition
 import org.mejdi14.tinyGlide.data.TinyGlideItemVisualState
 import org.mejdi14.tinyGlide.data.TinyGlideChildrenLayout
+import org.mejdi14.tinyGlide.data.TinyGlideDockConfig
+import org.mejdi14.tinyGlide.data.TinyGlideDockEdge
+import org.mejdi14.tinyGlide.data.TinyGlideDockState
+import org.mejdi14.tinyGlide.data.rememberTinyGlideDockState
 import org.mejdi14.tinyGlide.data.TinyGlideState
 import org.mejdi14.tinyGlide.data.rememberTinyGlideState
 import org.mejdi14.tinyGlide.enum.TinyGlideChildrenPlacement
@@ -74,6 +77,98 @@ import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
 
+/**
+ * A row (or column) of items that glide larger on hover and fan out their children.
+ *
+ * Set [dock] to let people long-press the strip and drag it to another edge; [dockState]
+ * then holds where it sits, overriding [orientation] and [verticalSide], and [onDock]
+ * reports each move. With docking on, the bar places itself inside [parentModifier]'s
+ * bounds, so give it the whole area it may move around in.
+ */
+@Composable
+fun TinyGlideBottomBar(
+    bottomBarItems: List<TinyGlideItem>,
+    parentModifier: Modifier,
+    tinyGlideActionListener: TinyGlideActionListener,
+    state: TinyGlideState = rememberTinyGlideState(),
+    orientation: TinyGlideOrientation = TinyGlideOrientation.HORIZONTAL,
+    verticalSide: TinyGlideVerticalSide = TinyGlideVerticalSide.END,
+    childrenPlacement: TinyGlideChildrenPlacement = TinyGlideChildrenPlacement.AUTO,
+    edgePadding: Dp = 5.dp,
+    closeOnItemSelect: Boolean = true,
+    childrenLayout: TinyGlideChildrenLayout = TinyGlideChildrenLayout(),
+    customChildrenContent: TinyGlideCustomChildrenContent? = null,
+    showCustomChildrenContent: (TinyGlideItem) -> Boolean = { true },
+    parentContent: TinyGlideItemContent = { item, _, visualState ->
+        TinyGlideDefaultParentContent(item, visualState)
+    },
+    childContent: TinyGlideItemContent = { item, _, visualState ->
+        TinyGlideDefaultChildContent(item, visualState)
+    },
+    visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
+    visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
+    dock: TinyGlideDockConfig? = null,
+    dockState: TinyGlideDockState = rememberTinyGlideDockState(
+        TinyGlideDockEdge.of(orientation, verticalSide),
+    ),
+    onDock: (edge: TinyGlideDockEdge) -> Unit = {},
+) {
+    if (dock == null) {
+        TinyGlideBar(
+            bottomBarItems = bottomBarItems,
+            parentModifier = parentModifier,
+            tinyGlideActionListener = tinyGlideActionListener,
+            state = state,
+            orientation = orientation,
+            verticalSide = verticalSide,
+            childrenPlacement = childrenPlacement,
+            edgePadding = edgePadding,
+            closeOnItemSelect = closeOnItemSelect,
+            childrenLayout = childrenLayout,
+            customChildrenContent = customChildrenContent,
+            showCustomChildrenContent = showCustomChildrenContent,
+            parentContent = parentContent,
+            childContent = childContent,
+            visibilityState = visibilityState,
+            visibilityConfig = visibilityConfig,
+            stripModifier = Modifier,
+        )
+        return
+    }
+    DockableTinyGlideBar(
+        bottomBarItems = bottomBarItems,
+        modifier = parentModifier,
+        dock = dock,
+        dockState = dockState,
+        onDock = onDock,
+        selectedItem = state.selectedItem,
+        edgePadding = edgePadding,
+        parentContent = parentContent,
+    ) { edge, dockHandle ->
+        TinyGlideBar(
+            bottomBarItems = bottomBarItems,
+            parentModifier = Modifier,
+            tinyGlideActionListener = tinyGlideActionListener,
+            state = state,
+            orientation = edge.orientation,
+            verticalSide = edge.verticalSide,
+            childrenPlacement = childrenPlacement,
+            edgePadding = edgePadding,
+            closeOnItemSelect = closeOnItemSelect,
+            childrenLayout = childrenLayout,
+            customChildrenContent = customChildrenContent,
+            showCustomChildrenContent = showCustomChildrenContent,
+            parentContent = parentContent,
+            childContent = childContent,
+            visibilityState = visibilityState,
+            visibilityConfig = visibilityConfig,
+            stripModifier = dockHandle,
+        )
+    }
+}
+
+/** The signature before docking, kept so code built against earlier releases still links. */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
 @Composable
 fun TinyGlideBottomBar(
     bottomBarItems: List<TinyGlideItem>,
@@ -97,38 +192,52 @@ fun TinyGlideBottomBar(
     visibilityState: BottomBarVisibilityState = rememberBottomBarVisibilityState(),
     visibilityConfig: BottomBarVisibilityConfig = BottomBarVisibilityConfig(),
 ) {
-    val selectedIndex = state.selectedIndexState
-    val lazyListState = rememberLazyListState()
-    val itemBounds = remember(orientation) { mutableStateMapOf<String, Rect>() }
-    val containerPosition = remember { mutableStateOf(Offset.Zero) }
-    val containerSize = remember { mutableStateOf(IntSize.Zero) }
-    val hoverExitJob = remember { mutableStateOf<Job?>(null) }
-    val scope = rememberCoroutineScope()
-    val isHovering = remember { mutableStateOf(false) }
-    val focusRequesters = remember(bottomBarItems.map(TinyGlideItem::key)) {
-        bottomBarItems.associate { it.key to FocusRequester() }
-    }
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val orientationModifier = Modifier.fillMaxSize()
+    TinyGlideBar(
+        bottomBarItems = bottomBarItems,
+        parentModifier = parentModifier,
+        tinyGlideActionListener = tinyGlideActionListener,
+        state = state,
+        orientation = orientation,
+        verticalSide = verticalSide,
+        childrenPlacement = childrenPlacement,
+        edgePadding = edgePadding,
+        closeOnItemSelect = closeOnItemSelect,
+        childrenLayout = childrenLayout,
+        customChildrenContent = customChildrenContent,
+        showCustomChildrenContent = showCustomChildrenContent,
+        parentContent = parentContent,
+        childContent = childContent,
+        visibilityState = visibilityState,
+        visibilityConfig = visibilityConfig,
+        stripModifier = Modifier,
+    )
+}
+
+@Composable
+private fun TinyGlideBar(
+    bottomBarItems: List<TinyGlideItem>,
+    parentModifier: Modifier,
+    tinyGlideActionListener: TinyGlideActionListener,
+    state: TinyGlideState,
+    orientation: TinyGlideOrientation,
+    verticalSide: TinyGlideVerticalSide,
+    childrenPlacement: TinyGlideChildrenPlacement,
+    edgePadding: Dp,
+    closeOnItemSelect: Boolean,
+    childrenLayout: TinyGlideChildrenLayout,
+    customChildrenContent: TinyGlideCustomChildrenContent?,
+    showCustomChildrenContent: (TinyGlideItem) -> Boolean,
+    parentContent: TinyGlideItemContent,
+    childContent: TinyGlideItemContent,
+    visibilityState: BottomBarVisibilityState,
+    visibilityConfig: BottomBarVisibilityConfig,
+    stripModifier: Modifier,
+) {
     val visibilityDirection = when (orientation) {
         TinyGlideOrientation.HORIZONTAL -> BottomBarVisibilityDirection.DOWN
         TinyGlideOrientation.VERTICAL -> when (verticalSide) {
             TinyGlideVerticalSide.START -> BottomBarVisibilityDirection.START
             TinyGlideVerticalSide.END -> BottomBarVisibilityDirection.END
-        }
-    }
-
-    SideEffect {
-        state.attach(bottomBarItems) { index ->
-            lazyListState.animateScrollToItem(index)
-        }
-    }
-    DisposableEffect(state, tinyGlideActionListener) {
-        state.actionListener = tinyGlideActionListener
-        onDispose {
-            if (state.actionListener === tinyGlideActionListener) {
-                state.actionListener = null
-            }
         }
     }
 
@@ -138,6 +247,31 @@ fun TinyGlideBottomBar(
         config = visibilityConfig,
         direction = visibilityDirection,
     ) {
+        val selectedIndex = state.selectedIndexState
+        val lazyListState = rememberLazyListState()
+        val owner = remember(state) { Any() }
+        val itemBounds = remember(state, orientation) { mutableStateMapOf<String, Rect>() }
+        val containerPosition = remember { mutableStateOf(Offset.Zero) }
+        val containerSize = remember { mutableStateOf(IntSize.Zero) }
+        val scope = rememberCoroutineScope()
+        val isHovering = remember(state) { mutableStateOf(false) }
+        val focusRequesters = remember(bottomBarItems.map(TinyGlideItem::key)) {
+            bottomBarItems.associate { it.key to FocusRequester() }
+        }
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val orientationModifier = Modifier.fillMaxSize()
+
+        SideEffect {
+            state.attach(bottomBarItems, owner, tinyGlideActionListener) { index ->
+                lazyListState.animateScrollToItem(index)
+            }
+        }
+        DisposableEffect(state, owner) {
+            onDispose {
+                state.detach(owner)
+                itemBounds.clear()
+            }
+        }
         Box(
             Modifier
                 .then(orientationModifier)
@@ -148,6 +282,9 @@ fun TinyGlideBottomBar(
                 },
         ) {
             val parentItem: @Composable (Int, TinyGlideItem) -> Unit = { index, item ->
+            DisposableEffect(item.key, itemBounds) {
+                onDispose { itemBounds.remove(item.key) }
+            }
             val position = TinyGlideItemPosition(parentIndex = index)
             val isSelected = state.selectedKey == item.key
             val isExpanded = state.expandedKey == item.key
@@ -192,8 +329,10 @@ fun TinyGlideBottomBar(
                 }
             }
             val moveFocus = { offset: Int ->
-                val nextIndex = (index + offset).coerceIn(bottomBarItems.indices)
-                if (nextIndex != index) {
+                val nextIndex = generateSequence(index + offset) { it + offset }
+                    .takeWhile { it in bottomBarItems.indices }
+                    .firstOrNull { bottomBarItems[it].interaction.enabled }
+                if (nextIndex != null) {
                     scope.launch {
                         lazyListState.animateScrollToItem(nextIndex)
                         focusRequesters[bottomBarItems[nextIndex].key]?.requestFocus()
@@ -229,32 +368,33 @@ fun TinyGlideBottomBar(
                         shape = item.shape,
                     )
                     .hoverEffect { onHover ->
-                        handleHoverAction(
-                            isHovering = isHovering,
-                            onHover = onHover,
-                            item = item,
-                            itemIndex = index,
-                            state = state,
-                            hoverExitJob = hoverExitJob,
-                            scope = scope,
-                            selectedItemAfterHover = {
-                                state.selectedItem?.let { selected ->
-                                    state.selectedIndex?.let { selected to it }
-                                }
-                            },
-                        )
+                        if (item.interaction.enabled) {
+                            handleHoverAction(
+                                isHovering = isHovering,
+                                onHover = onHover,
+                                item = item,
+                                itemIndex = index,
+                                state = state,
+                                scope = scope,
+                                selectedItemAfterHover = {
+                                    state.selectedItem?.let { selected ->
+                                        state.selectedIndex?.let { selected to it }
+                                    }
+                                },
+                            )
+                        }
                     }
                     .focusRequester(focusRequesters.getValue(item.key))
                     .onFocusChanged { focusState ->
-                        if (focusState.isFocused) {
-                            hoverExitJob.value?.cancel()
+                        if (focusState.isFocused && item.interaction.enabled) {
+                            state.hoverExitJob = null
                             state.updateFocusedItem(item, position)
                             state.updateExpandedItem(item, index)
                         } else if (
                             state.focusedItem?.key == item.key && state.focusedPosition == position
                         ) {
                             state.updateFocusedItem(null, null)
-                            hoverExitJob.value = scope.launch {
+                            state.hoverExitJob = scope.launch {
                                 delay(item.hoverCancelDurationMillis)
                                 if (state.focusedItem == null && state.hoveredItem == null) {
                                     state.updateExpandedItem(
@@ -266,7 +406,7 @@ fun TinyGlideBottomBar(
                         }
                     }
                     .onPreviewKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) {
+                        if (!item.interaction.enabled || event.type != KeyEventType.KeyDown) {
                             false
                         } else {
                             when (event.key) {
@@ -309,12 +449,13 @@ fun TinyGlideBottomBar(
                         }
                     }
                     .clickable(
+                        enabled = item.interaction.enabled,
                         interactionSource = interactionSource,
                         indication = null,
                         role = Role.Button,
                         onClick = activate,
                     )
-                    .focusable(interactionSource = interactionSource),
+                    .focusable(enabled = item.interaction.enabled, interactionSource = interactionSource),
             ) {
                 parentContent(
                     item,
@@ -339,7 +480,8 @@ fun TinyGlideBottomBar(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
+                    .align(Alignment.BottomCenter)
+                    .then(stripModifier),
                 userScrollEnabled = true,
             ) {
                 itemsIndexed(bottomBarItems, key = { _, item -> item.key }) { index, item ->
@@ -362,7 +504,8 @@ fun TinyGlideBottomBar(
                             TinyGlideVerticalSide.START -> Alignment.CenterStart
                             TinyGlideVerticalSide.END -> Alignment.CenterEnd
                         },
-                    ),
+                    )
+                    .then(stripModifier),
                 userScrollEnabled = true,
             ) {
                 itemsIndexed(bottomBarItems, key = { _, item -> item.key }) { index, item ->
@@ -384,7 +527,6 @@ fun TinyGlideBottomBar(
             SubItemsComposable(
                 state = state,
                 selectedParentBounds = selectedParentBounds,
-                hoverExitJob = hoverExitJob,
                 isHovering = isHovering,
                 scope = scope,
                 tinyGlideActionListener = tinyGlideActionListener,

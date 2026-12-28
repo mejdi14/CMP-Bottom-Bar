@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,12 +24,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key as compositionKey
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,6 +91,7 @@ fun <T> GlassBottomBar(
                         GlassBottomBarItem(
                             item = item,
                             index = index,
+                            visible = visibilityState.isVisible,
                             description = label(item),
                             selected = selectedIndex == index,
                             compact = compact,
@@ -116,6 +117,7 @@ fun <T> GlassBottomBar(
 private fun <T> RowScope.GlassBottomBarItem(
     item: T,
     index: Int,
+    visible: Boolean,
     description: String,
     selected: Boolean,
     compact: Boolean,
@@ -128,9 +130,9 @@ private fun <T> RowScope.GlassBottomBarItem(
     itemContent: @Composable BoxScope.(T, GlassBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
-    val active = selected || hovered
+    val hovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val focused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
+    val active = selected || hovered || focused
     val backgroundColor by animateColorAsState(
         targetValue = when {
             selected -> config.selectedContainerColor
@@ -156,15 +158,18 @@ private fun <T> RowScope.GlassBottomBarItem(
         animationSpec = tween(config.animationMillis),
     )
 
-    LaunchedEffect(hovered) {
-        if (hovered != dispatchedHover) {
-            dispatchedHover = hovered
-            if (hovered) {
-                state.hoveredIndex = index
-                onItemHover(item, index)
-            } else {
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    val currentOnExit by rememberUpdatedState(onItemExit)
+    DisposableEffect(hovered && visible, item, index, state) {
+        val entered = hovered && visible
+        if (entered) {
+            state.hoveredIndex = index
+            currentOnHover(item, index)
+        }
+        onDispose {
+            if (entered) {
                 if (state.hoveredIndex == index) state.hoveredIndex = null
-                onItemExit(item, index)
+                currentOnExit(item, index)
             }
         }
     }
@@ -175,6 +180,7 @@ private fun <T> RowScope.GlassBottomBarItem(
             .fillMaxHeight()
             .clip(config.itemShape)
             .background(backgroundColor)
+            .then(if (focused) Modifier.border(2.dp, config.contentColor, config.itemShape) else Modifier)
             .semantics { contentDescription = description }
             .hoverable(interactionSource)
             .selectable(

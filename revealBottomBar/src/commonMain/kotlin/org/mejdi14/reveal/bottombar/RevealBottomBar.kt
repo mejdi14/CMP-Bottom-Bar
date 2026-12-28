@@ -15,8 +15,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,16 +28,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key as compositionKey
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +84,7 @@ fun <T> RevealBottomBar(
         direction = BottomBarVisibilityDirection.DOWN,
     ) {
         Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(config.itemSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -87,6 +93,7 @@ fun <T> RevealBottomBar(
                     RevealBottomBarItem(
                         item = item,
                         index = index,
+                        visible = visibilityState.isVisible,
                         label = label(item),
                         description = contentDescription(item),
                         active = activeIndex == index,
@@ -112,6 +119,7 @@ fun <T> RevealBottomBar(
 private fun <T> RevealBottomBarItem(
     item: T,
     index: Int,
+    visible: Boolean,
     label: String,
     description: String,
     active: Boolean,
@@ -125,29 +133,39 @@ private fun <T> RevealBottomBarItem(
     iconContent: @Composable BoxScope.(T, RevealBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
+    val hovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val focused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
+    val showLabel = active || focused
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val animatedWidth by animateDpAsState(
-        targetValue = if (active) config.expandedItemWidth else config.itemSize,
+        targetValue = if (showLabel) config.expandedItemWidth else config.itemSize,
         animationSpec = spring(
             dampingRatio = config.widthAnimationDampingRatio,
             stiffness = config.widthAnimationStiffness,
         ),
     )
     val animatedColor by animateColorAsState(
-        targetValue = if (active) config.activeItemColor else config.itemColor,
+        targetValue = if (showLabel) config.activeItemColor else config.itemColor,
         animationSpec = tween(config.colorAnimationMillis),
     )
 
-    LaunchedEffect(hovered) {
-        if (hovered != dispatchedHover) {
-            dispatchedHover = hovered
-            if (hovered) {
-                state.hoveredIndex = index
-                onItemHover(item, index)
-            } else {
+    // Expansion changes the focused bounds; reveal the final label as well as the icon.
+    LaunchedEffect(focused, animatedWidth) {
+        if (focused) bringIntoViewRequester.bringIntoView()
+    }
+
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    val currentOnExit by rememberUpdatedState(onItemExit)
+    DisposableEffect(hovered && visible, item, index, state) {
+        val entered = hovered && visible
+        if (entered) {
+            state.hoveredIndex = index
+            currentOnHover(item, index)
+        }
+        onDispose {
+            if (entered) {
                 if (state.hoveredIndex == index) state.hoveredIndex = null
-                onItemExit(item, index)
+                currentOnExit(item, index)
             }
         }
     }
@@ -162,6 +180,8 @@ private fun <T> RevealBottomBarItem(
                 .fillMaxSize()
                 .clip(config.itemShape)
                 .background(animatedColor)
+                .then(if (focused) Modifier.border(2.dp, config.contentColor, config.itemShape) else Modifier)
+                .bringIntoViewRequester(bringIntoViewRequester)
                 .semantics { contentDescription = description }
                 .hoverable(interactionSource)
                 .selectable(
@@ -174,13 +194,13 @@ private fun <T> RevealBottomBarItem(
             contentAlignment = Alignment.Center,
         ) {
             val visualState = RevealBarItemVisualState(
-                active = active,
+                active = showLabel,
                 selected = selected,
                 hovered = hovered,
                 contentColor = config.contentColor,
             )
             AnimatedContent(
-                targetState = active,
+                targetState = showLabel,
                 transitionSpec = {
                     if (targetState) {
                         (fadeIn(tween(config.contentAnimationMillis)) +
@@ -215,7 +235,7 @@ private fun <T> RevealBottomBarItem(
         }
 
         AnimatedVisibility(
-            visible = badged && !active,
+            visible = badged && !showLabel,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = config.badgeSize / 3, y = -config.badgeSize / 3),

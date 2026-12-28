@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +39,11 @@ fun AztopiaBottomBar(
 ) {
     val spreadOut = remember { mutableStateOf(false) }
     val selectedIndex = remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(bottomBarItems.size) {
+        if (selectedIndex.value != null && selectedIndex.value !in bottomBarItems.indices) {
+            selectedIndex.value = null
+        }
+    }
     AnimatedBottomBarVisibility(
         state = visibilityState,
         modifier = baseModifier,

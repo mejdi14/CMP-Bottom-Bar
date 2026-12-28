@@ -7,8 +7,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,33 +18,40 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlinx.coroutines.launch
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.core.bottombar.visibility.rememberBottomBarVisibilityState
-import kotlin.math.PI
-import kotlin.math.cos
 
 @Composable
 fun <T> MagnifyingBottomBar(
@@ -62,8 +71,19 @@ fun <T> MagnifyingBottomBar(
 ) {
     if (items.isEmpty()) return
 
-    var pointerX by remember { mutableStateOf<Float?>(null) }
+    val itemSnapshot = items.toList()
+    var pointerX by remember(state, visibilityState.isVisible, itemSnapshot) {
+        mutableStateOf<Float?>(null)
+    }
+    DisposableEffect(state, visibilityState.isVisible, itemSnapshot) {
+        onDispose { state.magnifiedIndex = null }
+    }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (scrollState.isScrollInProgress) pointerX = null
+    }
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val baseSizePx = with(density) { config.baseItemSize.toPx() }
     val spacingPx = with(density) { config.itemSpacing.toPx() }
     val paddingPx = with(density) { config.containerPadding.toPx() }
@@ -93,7 +113,7 @@ fun <T> MagnifyingBottomBar(
             .maxByOrNull { index -> targetScales[index] }
             ?.takeIf { index -> targetScales[index] > 1.001f }
     }
-    LaunchedEffect(magnifiedIndex) {
+    LaunchedEffect(state, magnifiedIndex) {
         state.magnifiedIndex = magnifiedIndex
     }
 
@@ -107,7 +127,9 @@ fun <T> MagnifyingBottomBar(
         config.itemSpacing * (items.size - 1) +
         config.containerPadding * 2
     val backgroundHeight = config.baseItemSize + config.containerPadding * 2
-    val layoutHeight = config.baseItemSize * config.maxScale + config.containerPadding * 2
+    // Scrolling clips its viewport. Keep the full magnified bounce inside that viewport.
+    val layoutHeight = config.baseItemSize * (config.maxScale + config.bounceHeightFraction) +
+        config.containerPadding * 2
 
     AnimatedBottomBarVisibility(
         state = visibilityState,
@@ -115,46 +137,57 @@ fun <T> MagnifyingBottomBar(
         config = visibilityConfig,
         direction = BottomBarVisibilityDirection.DOWN,
     ) {
-        Box(
-            modifier = Modifier
-                .width(contentWidth)
-                .height(layoutHeight)
-                .magnifyingPointerInput(
-                    onMove = { x -> pointerX = x },
-                    onExit = {
-                        pointerX = null
-                        state.magnifiedIndex = null
-                    },
-                ),
-        ) {
+        Box(Modifier.horizontalScroll(scrollState)) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
                     .width(contentWidth)
-                    .height(backgroundHeight)
-                    .shadow(config.elevation, config.containerShape)
-                    .clip(config.containerShape)
-                    .background(config.containerColor)
-                    .border(1.dp, config.borderColor, config.containerShape),
-            )
-            items.forEachIndexed { index, item ->
-                compositionKey(key?.invoke(item) ?: index) {
-                    MagnifyingBottomBarItem(
-                        item = item,
-                        index = index,
-                        description = label(item),
-                        scale = scales[index],
-                        itemSize = scaledSizes[index],
-                        itemOffset = itemOffsets[index],
-                        open = isOpen(item, index),
-                        magnified = magnifiedIndex == index,
-                        state = state,
-                        config = config,
-                        onClick = { onItemClick(item, index) },
-                        onItemHover = onItemHover,
-                        onItemExit = onItemExit,
-                        itemContent = itemContent,
-                    )
+                    .height(layoutHeight)
+                    .magnifyingPointerInput(
+                        // Pointer input belongs to the scroll content, so x already includes
+                        // the scroll displacement. Offsets and scale centers run from start.
+                        onMove = { x ->
+                            if (visibilityState.isVisible && !scrollState.isScrollInProgress) {
+                                pointerX = if (layoutDirection == LayoutDirection.Rtl) {
+                                    with(density) { contentWidth.toPx() } - x
+                                } else x
+                            }
+                        },
+                        onExit = {
+                            pointerX = null
+                            state.magnifiedIndex = null
+                        },
+                    ),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .width(contentWidth)
+                        .height(backgroundHeight)
+                        .shadow(config.elevation, config.containerShape)
+                        .clip(config.containerShape)
+                        .background(config.containerColor)
+                        .border(1.dp, config.borderColor, config.containerShape),
+                )
+                items.forEachIndexed { index, item ->
+                    compositionKey(key?.invoke(item) ?: index) {
+                        MagnifyingBottomBarItem(
+                            item = item,
+                            index = index,
+                            visible = visibilityState.isVisible,
+                            description = label(item),
+                            scale = scales[index],
+                            itemSize = scaledSizes[index],
+                            itemOffset = itemOffsets[index],
+                            open = isOpen(item, index),
+                            magnified = magnifiedIndex == index,
+                            state = state,
+                            config = config,
+                            onClick = { onItemClick(item, index) },
+                            onItemHover = onItemHover,
+                            onItemExit = onItemExit,
+                            itemContent = itemContent,
+                        )
+                    }
                 }
             }
         }
@@ -165,6 +198,7 @@ fun <T> MagnifyingBottomBar(
 private fun <T> BoxScope.MagnifyingBottomBarItem(
     item: T,
     index: Int,
+    visible: Boolean,
     description: String,
     scale: Float,
     itemSize: Dp,
@@ -179,20 +213,28 @@ private fun <T> BoxScope.MagnifyingBottomBarItem(
     itemContent: @Composable BoxScope.(T, MagnifyingBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
+    val hovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val focused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val bounceOffset = remember(item) { Animatable(0f) }
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(hovered) {
-        if (hovered != dispatchedHover) {
-            dispatchedHover = hovered
-            if (hovered) {
-                state.hoveredIndex = index
-                onItemHover(item, index)
-            } else {
+    LaunchedEffect(focused, itemSize, itemOffset) {
+        if (focused) bringIntoViewRequester.bringIntoView()
+    }
+
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    val currentOnExit by rememberUpdatedState(onItemExit)
+    DisposableEffect(hovered && visible, item, index, state) {
+        val entered = hovered && visible
+        if (entered) {
+            state.hoveredIndex = index
+            currentOnHover(item, index)
+        }
+        onDispose {
+            if (entered) {
                 if (state.hoveredIndex == index) state.hoveredIndex = null
-                onItemExit(item, index)
+                currentOnExit(item, index)
             }
         }
     }
@@ -206,6 +248,8 @@ private fun <T> BoxScope.MagnifyingBottomBarItem(
             )
             .size(itemSize)
             .zIndex(scale * 10f)
+            .then(if (focused) Modifier.border(2.dp, config.openIndicatorColor, CircleShape) else Modifier)
+            .bringIntoViewRequester(bringIntoViewRequester)
             .semantics { contentDescription = description }
             .hoverable(interactionSource)
             .clickable(

@@ -11,8 +11,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 
-@RequiresApi(Build.VERSION_CODES.S)
 actual fun Modifier.platformBlur(
+    blurRadius: Float,
+    alphaMultiplier: Float,
+    alphaOffset: Float
+): Modifier {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+
+    return platformBlurApi31(blurRadius, alphaMultiplier, alphaOffset)
+}
+
+@RequiresApi(Build.VERSION_CODES.S)
+private fun Modifier.platformBlurApi31(
     blurRadius: Float,
     alphaMultiplier: Float,
     alphaOffset: Float

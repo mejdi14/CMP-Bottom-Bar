@@ -2,10 +2,12 @@ package org.mejdi14.figma.bottombar
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,22 +18,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.mejdi14.core.bottombar.data.BottomBarItemGroup
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.core.bottombar.visibility.AnimatedBottomBarVisibility
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityConfig
 import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityDirection
@@ -55,8 +64,9 @@ fun FigmaBottomBar(
     if (groups.isEmpty()) return
 
     val scrollState = rememberScrollState()
-    LaunchedEffect(visibilityState.isVisible) {
+    DisposableEffect(state, visibilityState.isVisible) {
         if (!visibilityState.isVisible) state.dismissMenu()
+        onDispose { state.dismissMenu() }
     }
 
     AnimatedBottomBarVisibility(
@@ -86,7 +96,10 @@ fun FigmaBottomBar(
                         Spacer(Modifier.width(config.groupSpacing))
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(config.itemSpacing)) {
+                    Row(
+                        modifier = Modifier.selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(config.itemSpacing),
+                    ) {
                         group.items.forEachIndexed { itemIndex, item ->
                             val position = FigmaBarItemPosition(
                                 groupIndex = groupIndex,
@@ -96,6 +109,7 @@ fun FigmaBottomBar(
                             FigmaBottomBarItem(
                                 item = item,
                                 position = position,
+                                visible = visibilityState.isVisible,
                                 selected = normalizedFigmaBarIndex(
                                     state.selectedIndex(groupIndex),
                                     group.items.size,
@@ -121,6 +135,7 @@ fun FigmaBottomBar(
 private fun FigmaBottomBarItem(
     item: FigmaBarItem,
     position: FigmaBarItemPosition,
+    visible: Boolean,
     selected: Boolean,
     config: FigmaBarConfig,
     state: FigmaBarState,
@@ -131,8 +146,8 @@ private fun FigmaBottomBarItem(
     menuContent: (@Composable FigmaBarMenuScope.(FigmaBarItem, FigmaBarItemPosition) -> Unit)?,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
+    val isHovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val isFocused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
     val backgroundColor = when {
         selected -> config.selectedColor
         isHovered && item.interaction.enabled -> config.hoverColor
@@ -146,16 +161,30 @@ private fun FigmaBottomBarItem(
     val configuredTint = if (selected) item.icon.selectedTint else item.icon.tint
     val iconTint = if (configuredTint == Color.Unspecified) fallbackTint else configuredTint
 
-    LaunchedEffect(isHovered) {
-        if (isHovered != dispatchedHover) {
-            dispatchedHover = isHovered
-            if (isHovered) {
-                state.hoveredIndex = position.flatIndex
-            } else if (state.hoveredIndex == position.flatIndex) {
-                state.hoveredIndex = null
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    DisposableEffect(isHovered && visible && item.interaction.enabled, item, position, state) {
+        val entered = isHovered && visible && item.interaction.enabled
+        if (entered) {
+            state.hoveredIndex = position.flatIndex
+            item.onHover.onHover(item, true)
+            currentOnHover(item, position, true)
+        }
+        onDispose {
+            if (entered) {
+                if (state.hoveredIndex == position.flatIndex) state.hoveredIndex = null
+                item.onHover.onHover(item, false)
+                currentOnHover(item, position, false)
             }
-            item.onHover.onHover(item, isHovered)
-            onItemHover(item, position, isHovered)
+        }
+    }
+    // A popup belongs to this exact item/position and state owner. Never let an
+    // index transfer it to replacement data, or retain it after menu invalidation.
+    DisposableEffect(item, position, state, visible, menuContent != null) {
+        if (!visible || !item.interaction.enabled || !item.hasMenu || menuContent == null) {
+            if (state.expandedMenuIndex == position.flatIndex) state.dismissMenu()
+        }
+        onDispose {
+            if (state.expandedMenuIndex == position.flatIndex) state.dismissMenu()
         }
     }
 
@@ -165,12 +194,20 @@ private fun FigmaBottomBarItem(
                 modifier = Modifier
                     .size(config.itemSize)
                     .background(backgroundColor, config.itemShape)
+                    .then(if (isFocused) Modifier.border(2.dp, config.contentColor, config.itemShape) else Modifier)
+                    .semantics {
+                        if (item.interaction.selectionMode != BottomBarSelectionMode.NONE) {
+                            this.selected = selected
+                        }
+                    }
                     .hoverable(interactionSource, enabled = item.interaction.enabled)
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
                         enabled = item.interaction.enabled,
+                        role = if (item.interaction.selectionMode == BottomBarSelectionMode.NONE) Role.Button else Role.Tab,
                     ) {
+                        if (!item.interaction.enabled) return@clickable
                         state.dismissMenu()
                         val currentIndex = state.selectedIndex(position.groupIndex)
                         if (item.interaction.shouldDispatchClick(currentIndex, position.itemIndex)) {
@@ -200,6 +237,7 @@ private fun FigmaBottomBarItem(
                 FigmaMenuButton(
                     item = item,
                     position = position,
+                    visible = visible,
                     config = config,
                     state = state,
                     color = if (item.interaction.enabled) config.contentColor else config.disabledContentColor,
@@ -212,7 +250,7 @@ private fun FigmaBottomBarItem(
 
         if (item.hasMenu && menuContent != null) {
             DropdownMenu(
-                expanded = state.expandedMenuIndex == position.flatIndex,
+                expanded = visible && item.interaction.enabled && state.expandedMenuIndex == position.flatIndex,
                 onDismissRequest = state::dismissMenu,
                 shape = config.menuShape,
                 containerColor = config.menuContainerColor,
@@ -233,6 +271,7 @@ private fun FigmaBottomBarItem(
 private fun FigmaMenuButton(
     item: FigmaBarItem,
     position: FigmaBarItemPosition,
+    visible: Boolean,
     config: FigmaBarConfig,
     state: FigmaBarState,
     color: Color,
@@ -241,19 +280,23 @@ private fun FigmaMenuButton(
     canExpand: Boolean,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
-    val expanded = state.expandedMenuIndex == position.flatIndex
+    val isHovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val isFocused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
+    val expanded = canExpand && visible && item.interaction.enabled &&
+        state.expandedMenuIndex == position.flatIndex
 
-    LaunchedEffect(isHovered) {
-        if (isHovered != dispatchedHover) {
-            dispatchedHover = isHovered
-            if (isHovered) {
-                state.hoveredMenuIndex = position.flatIndex
-            } else if (state.hoveredMenuIndex == position.flatIndex) {
-                state.hoveredMenuIndex = null
+    val currentOnHover by rememberUpdatedState(onMenuHover)
+    DisposableEffect(isHovered && visible && item.interaction.enabled, item, position, state) {
+        val entered = isHovered && visible && item.interaction.enabled
+        if (entered) {
+            state.hoveredMenuIndex = position.flatIndex
+            currentOnHover(item, position, true)
+        }
+        onDispose {
+            if (entered) {
+                if (state.hoveredMenuIndex == position.flatIndex) state.hoveredMenuIndex = null
+                currentOnHover(item, position, false)
             }
-            onMenuHover(item, position, isHovered)
         }
     }
 
@@ -265,12 +308,19 @@ private fun FigmaMenuButton(
                 color = if (isHovered || expanded) config.hoverColor else Color.Transparent,
                 shape = config.itemShape,
             )
+            .then(if (isFocused) Modifier.border(2.dp, config.contentColor, config.itemShape) else Modifier)
+            .semantics {
+                contentDescription = item.icon.contentDescription?.takeIf { it.isNotBlank() }?.let { "$it menu" } ?: "Menu"
+                stateDescription = if (expanded) "Expanded" else "Collapsed"
+            }
             .hoverable(interactionSource, enabled = item.interaction.enabled)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = item.interaction.enabled,
+                role = Role.Button,
             ) {
+                if (!item.interaction.enabled) return@clickable
                 if (canExpand) {
                     state.toggleMenu(position.flatIndex)
                 } else {

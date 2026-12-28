@@ -35,7 +35,7 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.resources)
-            implementation(libs.compose.animation)
+            api(libs.compose.animation)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -62,11 +62,14 @@ android {
 if ((project.findProperty("RELEASE_SIGNING_ENABLED")?.toString() ?: "false").toBoolean()) {
     signing {
         useGpgCmd()
-        sign(publishing.publications)
+        // Vanniktech 0.35.0 signs all publications when RELEASE_SIGNING_ENABLED is true.
     }
 }
 
 mavenPublishing {
+    // 0.35.0 uses Central Portal; stage for manual release in the Portal.
+    publishToMavenCentral(automaticRelease = false)
+
     coordinates(
         artifactId = "cmp-bottombar-core",
     )

@@ -30,6 +30,15 @@ kotlin {
     iosSimulatorArm64()
     
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        val desktopTest by getting {
+            dependencies {
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:${libs.versions.compose.plugin.get()}")
+                implementation(compose.desktop.currentOs)
+            }
+        }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -61,11 +70,14 @@ android {
 if ((project.findProperty("RELEASE_SIGNING_ENABLED")?.toString() ?: "false").toBoolean()) {
     signing {
         useGpgCmd()
-        sign(publishing.publications)
+        // Vanniktech 0.35.0 signs all publications when RELEASE_SIGNING_ENABLED is true.
     }
 }
 
 mavenPublishing {
+    // 0.35.0 uses Central Portal; stage for manual release in the Portal.
+    publishToMavenCentral(automaticRelease = false)
+
     coordinates(
         artifactId = "cmp-bottombar-aztopia",
     )

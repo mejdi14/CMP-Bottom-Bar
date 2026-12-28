@@ -18,8 +18,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,11 +36,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,8 +77,12 @@ fun <T> ExpandableBottomBar(
     if (items.isEmpty()) return
 
     val selectedIndex = normalizedExpandableBarIndex(state.selectedIndex, items.size)
+    val selectedPanel = selectedIndex?.let { index ->
+        val item = items[index]
+        ExpandablePanelTarget(item, index, key?.invoke(item) ?: index)
+    }
     val expanded = state.isExpanded && selectedIndex != null
-    val expandedWidth = selectedIndex?.let { panelWidth(items[it], it) }
+    val expandedWidth = selectedPanel?.let { panelWidth(it.item, it.index) }
     val animatedExpandedWidth by animateDpAsState(
         targetValue = expandedWidth ?: config.panelWidth,
         animationSpec = spring(
@@ -117,7 +123,7 @@ fun <T> ExpandableBottomBar(
                 ) + fadeOut(tween(config.contentAnimationMillis / 2)),
             ) {
                 AnimatedContent(
-                    targetState = selectedIndex,
+                    targetState = selectedPanel,
                     transitionSpec = {
                         (
                             fadeIn(tween(config.contentAnimationMillis, config.contentAnimationMillis / 5)) +
@@ -127,17 +133,15 @@ fun <T> ExpandableBottomBar(
                                 slideOutVertically(tween(config.contentAnimationMillis / 2)) { -it / 10 }
                             ) using SizeTransform(clip = false)
                     },
-                    contentKey = { index ->
-                        index?.let { key?.invoke(items[it]) ?: it }
-                    },
-                ) { index ->
-                    if (index != null) {
+                    contentKey = { panel -> panel?.identity },
+                ) { panel ->
+                    if (panel != null) {
                         Column(
                             modifier = Modifier
-                                .width(panelWidth(items[index], index))
+                                .width(panelWidth(panel.item, panel.index))
                                 .padding(config.panelPadding),
                         ) {
-                            panelContent(items[index], index)
+                            panelContent(panel.item, panel.index)
                         }
                     }
                 }
@@ -154,29 +158,32 @@ fun <T> ExpandableBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEachIndexed { index, item ->
-                    val itemSelected = expanded && selectedIndex == index
-                    Box(
-                        modifier = if (expanded) Modifier.weight(1f) else Modifier,
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ExpandableBottomBarItem(
-                            item = item,
-                            index = index,
-                            label = label(item),
-                            selected = itemSelected,
-                            expanded = expanded,
-                            state = state,
-                            config = config,
-                            onClick = {
-                                val wasExpanded = state.isExpanded
-                                val wasSelected = state.selectedIndex == index
-                                state.toggle(index)
-                                if (!wasExpanded || !wasSelected) onItemSelected(item, index)
-                                onExpandedChange(state.isExpanded)
-                            },
-                            onItemHover = onItemHover,
-                            iconContent = iconContent,
-                        )
+                    compositionKey(key?.invoke(item) ?: index) {
+                        val itemSelected = expanded && selectedIndex == index
+                        Box(
+                            modifier = if (expanded) Modifier.weight(1f) else Modifier,
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ExpandableBottomBarItem(
+                                item = item,
+                                index = index,
+                                visible = visibilityState.isVisible,
+                                label = label(item),
+                                selected = itemSelected,
+                                expanded = expanded,
+                                state = state,
+                                config = config,
+                                onClick = {
+                                    val wasExpanded = state.isExpanded
+                                    val wasSelected = state.selectedIndex == index
+                                    state.toggle(index)
+                                    if (!wasExpanded || !wasSelected) onItemSelected(item, index)
+                                    onExpandedChange(state.isExpanded)
+                                },
+                                onItemHover = onItemHover,
+                                iconContent = iconContent,
+                            )
+                        }
                     }
                 }
             }
@@ -184,10 +191,19 @@ fun <T> ExpandableBottomBar(
     }
 }
 
+// AnimatedContent keeps outgoing targets alive after items changes. Capture everything
+// needed to key and render each panel, rather than indexing the current list on exit.
+private data class ExpandablePanelTarget<T>(
+    val item: T,
+    val index: Int,
+    val identity: Any,
+)
+
 @Composable
 private fun <T> ExpandableBottomBarItem(
     item: T,
     index: Int,
+    visible: Boolean,
     label: String,
     selected: Boolean,
     expanded: Boolean,
@@ -198,8 +214,8 @@ private fun <T> ExpandableBottomBarItem(
     iconContent: @Composable BoxScope.(T, ExpandableBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-    var dispatchedHover by remember(item) { mutableStateOf(false) }
+    val hovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val focused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
     val backgroundColor = when {
         selected -> config.selectedContainerColor
         hovered -> config.hoverContainerColor
@@ -210,15 +226,18 @@ private fun <T> ExpandableBottomBarItem(
         animationSpec = tween(config.contentAnimationMillis / 2),
     )
 
-    LaunchedEffect(hovered) {
-        if (hovered != dispatchedHover) {
-            dispatchedHover = hovered
-            if (hovered) {
-                state.hoveredIndex = index
-            } else if (state.hoveredIndex == index) {
-                state.hoveredIndex = null
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    DisposableEffect(hovered && visible, item, index, state) {
+        val entered = hovered && visible
+        if (entered) {
+            state.hoveredIndex = index
+            currentOnHover(item, index, true)
+        }
+        onDispose {
+            if (entered) {
+                if (state.hoveredIndex == index) state.hoveredIndex = null
+                currentOnHover(item, index, false)
             }
-            onItemHover(item, index, hovered)
         }
     }
 
@@ -228,6 +247,7 @@ private fun <T> ExpandableBottomBarItem(
             .zIndex(if (selected) 1f else 0f)
             .clip(config.itemShape)
             .background(animatedBackgroundColor)
+            .then(if (focused) Modifier.border(2.dp, config.contentColor, config.itemShape) else Modifier)
             .animateContentSize(
                 spring(
                     dampingRatio = config.sizeAnimationDampingRatio,

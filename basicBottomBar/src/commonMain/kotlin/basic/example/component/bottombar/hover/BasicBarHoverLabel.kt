@@ -21,6 +21,7 @@ import basic.mejdi14.component.bottombar.basicBarItemOffset
 import basic.mejdi14.component.data.BasicBarConfig
 import basic.mejdi14.component.data.BasicBarPosition
 import basic.mejdi14.component.data.BasicItem
+import org.mejdi14.core.bottombar.tooltip.hasMorphTooltipHost
 
 @Composable
 internal fun BasicBarHoverLabel(
@@ -28,6 +29,7 @@ internal fun BasicBarHoverLabel(
     index: Int?,
     config: BasicBarConfig,
 ) {
+    if (hasMorphTooltipHost) return
     val text = item?.hoverText?.takeIf { it.isNotBlank() } ?: return
     val hoveredIndex = index ?: return
     val style = config.hoverTextStyle

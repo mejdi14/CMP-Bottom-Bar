@@ -2,19 +2,31 @@ package basic.mejdi14.component.bottombar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import basic.mejdi14.component.bottombar.icon.BasicBarIconComposable
 import basic.mejdi14.component.data.BasicBarConfig
+import basic.mejdi14.component.data.BasicBarPosition
 import basic.mejdi14.component.data.BasicItem
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
+import org.mejdi14.core.bottombar.tooltip.TooltipSide
+import org.mejdi14.core.bottombar.tooltip.morphTooltipAnchor
 
 @Composable
 internal fun BasicBarItemBackground(
@@ -49,17 +61,60 @@ internal fun BasicBarItemForeground(
     onHover: (Int, Boolean) -> Unit,
     onClick: (Int) -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val enabled = item.interaction.enabled
+    // Pair every enter with an exit, including replacement, disabling and disposal.
+    DisposableEffect(item, index, enabled, hovered) {
+        val dispatchHover = enabled && hovered
+        if (dispatchHover) {
+            onHover(index, true)
+            item.onHover.onHover(item, true)
+        }
+        onDispose {
+            if (dispatchHover) {
+                onHover(index, false)
+                item.onHover.onHover(item, false)
+            }
+        }
+    }
+    val activation = if (item.interaction.selectionMode == BottomBarSelectionMode.NONE) {
+        Modifier.clickable(
+            enabled = enabled,
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Button,
+        ) { onClick(index) }
+    } else {
+        Modifier.selectable(
+            selected = isSelected,
+            enabled = enabled,
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Tab,
+        ) { onClick(index) }
+    }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val side = when (config.position) {
+        BasicBarPosition.HorizontalBottom -> TooltipSide.Above
+        BasicBarPosition.HorizontalTop -> TooltipSide.Below
+        BasicBarPosition.VerticalLeft -> if (rtl) TooltipSide.Left else TooltipSide.Right
+        BasicBarPosition.VerticalRight -> if (rtl) TooltipSide.Right else TooltipSide.Left
+    }
     Box(basicBarItemSlotModifier(config, itemSize)) {
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(itemSize)
-                .hoverEffect { onHover(index, it) }
-                .clickable(
-                    enabled = item.interaction.enabled,
-                    interactionSource = remember(item) { MutableInteractionSource() },
-                    indication = null,
-                ) { onClick(index) },
+                .morphTooltipAnchor(
+                    label = item.hoverText.takeIf { enabled },
+                    interactionSource = interactionSource,
+                    side = side,
+                    gap = config.contentPadding + config.hoverTextStyle.gap + (config.itemSize - itemSize),
+                )
+                .hoverable(interactionSource, enabled = enabled)
+                .basicFocusRing(item.shape)
+                .then(activation),
         ) {
             BasicBarIconComposable(
                 iconStyle = config.iconStyle,

@@ -72,6 +72,13 @@ kotlin {
             implementation(project(":magnifyingBottomBar"))
             implementation(libs.kermit)
         }
+        val desktopTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:${libs.versions.compose.plugin.get()}")
+                implementation(compose.desktop.currentOs)
+            }
+        }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)

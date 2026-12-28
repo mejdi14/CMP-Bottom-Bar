@@ -23,6 +23,8 @@ data class BasicBarConfig(
     val additionalItems: BasicBarAdditionalItems? = null,
     val position: BasicBarPosition = BasicBarPosition.HorizontalBottom,
     val hoverTextStyle: BasicBarHoverTextStyle = BasicBarHoverTextStyle(),
+    /** Long-press-and-drag docking between screen edges; off when null. */
+    val dock: BasicBarDockConfig? = null,
 ) {
     init {
         require(itemSize > 0.dp) { "itemSize must be greater than zero" }

@@ -9,6 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.aztopia.data.AztopiaItem
 import org.mejdi14.aztopia.listeners.AztopiaActionListener
 import org.jetbrains.compose.resources.painterResource
@@ -28,7 +32,14 @@ internal fun AztopiaIcon(
                 color = if (isSelected) item.selectedBackgroundColor else item.backgroundColor,
                 shape = item.shape,
             )
-            .clickable {
+            .aztopiaFocusRing(item.shape)
+            .semantics {
+                if (item.interaction.selectionMode != BottomBarSelectionMode.NONE) selected = isSelected
+            }
+            .clickable(
+                enabled = item.interaction.enabled,
+                role = if (item.interaction.selectionMode == BottomBarSelectionMode.NONE) Role.Button else Role.Tab,
+            ) {
                 if (item.interaction.shouldDispatchClick(selectedIndex.value, index)) {
                     selectedIndex.value = item.interaction.nextSelectedIndex(selectedIndex.value, index)
                     item.onClick.onClick(item, index)

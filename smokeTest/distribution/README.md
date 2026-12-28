@@ -1,0 +1,70 @@
+# Published artifact validation
+
+From the repository root on macOS with Xcode, Android SDK and JDK 17 or 21:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_release_version.py'
+scripts/validate-distribution.sh 0.5.0-rc.1
+```
+
+The script publishes **only core, basic, tinyGlide and aztopia** into
+`build/release-validation-repo`, checks all 24 root/desktop/Android/Wasm/iOS
+POMs and Gradle metadata, sources and javadoc jars, and compiles four isolated
+consumers for each target. Each consumer depends on exactly one published Maven
+coordinate. Exclusive repository content prevents fallback to Central for this
+library group; there are no project or explicit Compose/core dependencies.
+The root visibility lambda and TinyGlide transition functions exercise animation
+public types. Style entries use real typed models/listeners and configurations.
+
+No GPG key or Central token is needed. `~/.m2` is never used. The last Gradle
+invocation checks the Central **task graph only** with signing enabled; do not
+remove `--dry-run` for local validation. Java/Gradle caches and official upstream
+repositories are needed for third-party dependencies.
+
+## Validation workflows and optional owner publishing
+
+`.github/workflows/publish.yml` validates a `vMAJOR.MINOR.PATCH` tag (optionally a
+SemVer prerelease such as `-rc.1`, without snapshots or build metadata). It runs
+all desktop tests, TinyGlide ABI validation, demo Android/Wasm/both iOS
+compilations and debug frameworks, local distribution sanity and isolated
+consumer compilations. It uses no secrets and publishes only into the build
+directory. The web tag workflow only builds the Wasm distribution.
+**No workflow publishes a library or deploys a website.**
+
+Android analysis uses the independent `android.experimental.lint.version=9.1.1`
+pin in `gradle.properties`: AGP 8.13.2's bundled Kotlin 2.2 reader emits metadata
+errors for the pinned Kotlin 2.4 compiler even when lint exits successfully.
+The lint-only override is supported by the
+[Android Compose lint documentation](https://developer.android.com/develop/ui/compose/tooling/lint).
+It keeps AGP, Kotlin, Compose and application dependencies unchanged. CI runs
+`:composeApp:lintDebug`, including dependency library analysis. Lint 9.5.1 was
+also evaluated but skipped two upstream Lifecycle checks; 9.1.1 reports neither
+metadata errors nor skipped checks on this source tree.
+
+The existing Gradle Central Portal configuration is retained for a future,
+explicit owner CLI release. This is separate from CI and local validation.
+Never place credentials in this checkout or command-line arguments.
+
+The four explicit `publishToMavenCentral` tasks stage the signed deployment for
+manual release in Central Portal. Experimental styles are excluded. Normal
+unsigned local builds remain available. Direct Central invocations also require
+a release version, `RELEASE_SIGNING_ENABLED=true` and Portal token properties;
+Gradle signing fails if no usable GPG key is available.
+
+The DSL and task behavior are verified against the **pinned 0.35.0 source**:
+
+- [MavenPublishBaseExtension.kt](https://github.com/vanniktech/gradle-maven-publish-plugin/blob/0.35.0/plugin/src/main/kotlin/com/vanniktech/maven/publish/MavenPublishBaseExtension.kt):
+  `publishToMavenCentral(automaticRelease = false)` configures Portal staging,
+  `publishToMavenCentral` stages, and `publishAndReleaseToMavenCentral` opts into
+  automatic release. The current 0.37 guide has a different API; do not copy its DSL.
+- [MavenPublishPlugin.kt](https://github.com/vanniktech/gradle-maven-publish-plugin/blob/0.35.0/plugin/src/main/kotlin/com/vanniktech/maven/publish/MavenPublishPlugin.kt):
+  `RELEASE_SIGNING_ENABLED=true` invokes `signAllPublications()`. Each release
+  module selects `useGpgCmd()` without registering duplicate signing operations.
+- [PrepareMavenCentralPublishingTask.kt](https://github.com/vanniktech/gradle-maven-publish-plugin/blob/0.35.0/plugin/src/main/kotlin/com/vanniktech/maven/publish/central/PrepareMavenCentralPublishingTask.kt):
+  preparation registers the upload service, so the direct Gradle credential gate
+  protects preparation as well as every Central publication task.
+
+The plugin supplies sources and empty javadoc jars for Kotlin Multiplatform by
+default. The metadata checker verifies these classifiers exist for every target;
+the empty javadoc jars satisfy packaging requirements and contain no generated API
+documentation.

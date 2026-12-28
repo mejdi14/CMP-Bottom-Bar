@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.mejdi14.tinyGlide.animation.getEnterTransition
@@ -76,7 +75,6 @@ private data class TinyGlideRenderedGroup(
 internal fun SubItemsComposable(
     state: TinyGlideState,
     selectedParentBounds: Rect?,
-    hoverExitJob: MutableState<Job?>,
     isHovering: MutableState<Boolean>,
     scope: CoroutineScope,
     tinyGlideActionListener: TinyGlideActionListener,
@@ -145,7 +143,6 @@ internal fun SubItemsComposable(
                 contentVisible = false,
                 initiallyVisible = true,
                 state = state,
-                hoverExitJob = hoverExitJob,
                 isHovering = isHovering,
                 scope = scope,
                 tinyGlideActionListener = tinyGlideActionListener,
@@ -169,7 +166,6 @@ internal fun SubItemsComposable(
                 contentVisible = displayedVisible,
                 initiallyVisible = displayedVisible,
                 state = state,
-                hoverExitJob = hoverExitJob,
                 isHovering = isHovering,
                 scope = scope,
                 tinyGlideActionListener = tinyGlideActionListener,
@@ -194,7 +190,6 @@ private fun TinyGlideChildrenGroup(
     contentVisible: Boolean,
     initiallyVisible: Boolean,
     state: TinyGlideState,
-    hoverExitJob: MutableState<Job?>,
     isHovering: MutableState<Boolean>,
     scope: CoroutineScope,
     tinyGlideActionListener: TinyGlideActionListener,
@@ -336,19 +331,20 @@ private fun TinyGlideChildrenGroup(
     }
 
     Box(
-        modifier = if (contentVisible) {
+        modifier = if (contentVisible && renderedItem.interaction.enabled &&
+            state.expandedItem?.let { it.key == renderedItem.key && it.interaction.enabled } == true
+        ) {
             positionedModifier.hoverEffect { onHover ->
                 val item = renderedItem
                 isHovering.value = onHover
                 if (onHover) {
-                    hoverExitJob.value?.cancel()
-                    hoverExitJob.value = null
-                    item.onHover.onHover(item, true)
+                    state.hoverExitJob = null
+                    state.dispatchItemHover(item, true)
                 } else {
-                    hoverExitJob.value = scope.launch {
+                    state.hoverExitJob = scope.launch {
                         delay(item.hoverCancelDurationMillis)
                         if (!isHovering.value && state.focusedItem == null) {
-                            item.onHover.onHover(item, false)
+                            state.dispatchItemHover(item, false)
                             state.updateExpandedItem(
                                 state.selectedItem,
                                 state.selectedIndex,
@@ -370,12 +366,20 @@ private fun TinyGlideChildrenGroup(
             ),
         ) {
             val childItem: @Composable (Int, TinyGlideItem) -> Unit = { childIndex, item ->
+                // Exit animations retain item snapshots; consult live state before dispatching.
+                val isEnabled = {
+                    contentVisible && state.expandedItem?.let { parent ->
+                        parent.key == renderedItem.key && parent.interaction.enabled &&
+                            parent.subTinyGlideItems.any { it.key == item.key && it.interaction.enabled }
+                    } == true
+                }
+                val enabled = isEnabled()
                 val position = TinyGlideItemPosition(
                     parentIndex = displayedParentIndex,
                     childIndex = childIndex,
                 )
-                var isHovered by remember(item.key) { mutableStateOf(false) }
-                var isFocused by remember(item.key) { mutableStateOf(false) }
+                val isHovered = state.hoveredItem?.key == item.key && state.hoveredPosition == position
+                val isFocused = state.focusedItem?.key == item.key && state.focusedPosition == position
                 val childScale = if (isHovered || isFocused) {
                     item.animation.childHoverScale
                 } else {
@@ -403,27 +407,38 @@ private fun TinyGlideChildrenGroup(
                     Modifier.height(item.itemSeparationSpace)
                 }
                 val activate = {
-                    item.onClick.onClick(item, childIndex)
-                    tinyGlideActionListener.onSubItemClickListener(
-                        item,
-                        Pair(displayedParentIndex, childIndex),
-                    )
-                    if (closeOnItemSelect) {
-                        hoverExitJob.value?.cancel()
-                        hoverExitJob.value = null
-                        isHovering.value = false
-                        state.dismiss()
+                    if (isEnabled()) {
+                        item.onClick.onClick(item, childIndex)
+                        tinyGlideActionListener.onSubItemClickListener(
+                            item,
+                            Pair(displayedParentIndex, childIndex),
+                        )
+                        if (closeOnItemSelect) {
+                            state.hoverExitJob = null
+                            isHovering.value = false
+                            state.dismiss()
+                        }
                     }
                 }
+                val itemsPerLine = childrenLayout.itemsPerLine.coerceAtMost(subItems.size)
                 val moveFocus = { nextIndex: Int? ->
-                    if (nextIndex != null && nextIndex in subItems.indices) {
-                        childFocusRequesters[subItems[nextIndex].key]?.requestFocus()
+                    val step = nextIndex?.minus(childIndex)
+                    val target = if (nextIndex != null && step != null && step != 0) {
+                        generateSequence(nextIndex) { it + step }
+                            .takeWhile {
+                                it in subItems.indices &&
+                                    (nextIndex / itemsPerLine != childIndex / itemsPerLine ||
+                                        it / itemsPerLine == childIndex / itemsPerLine)
+                            }
+                            .firstOrNull { subItems[it].interaction.enabled }
+                    } else null
+                    if (enabled && target != null) {
+                        childFocusRequesters[subItems[target].key]?.requestFocus()
                         true
                     } else {
                         false
                     }
                 }
-                val itemsPerLine = childrenLayout.itemsPerLine.coerceAtMost(subItems.size)
                 val positionInLine = childIndex % itemsPerLine
                 val previousInLine = if (positionInLine > 0) childIndex - 1 else null
                 val nextInLine = if (
@@ -442,29 +457,29 @@ private fun TinyGlideChildrenGroup(
                         .size(animatedChildWidth, animatedChildHeight)
                         .background(item.backgroundColor, item.shape)
                         .hoverEffect { onHover ->
-                            isHovered = onHover
-                            item.onHover.onHover(item, onHover)
-                            if (onHover) {
-                                state.updateHoveredItem(item, position)
-                            } else if (
-                                state.hoveredItem?.key == item.key &&
-                                state.hoveredPosition == position
-                            ) {
-                                state.updateHoveredItem(null, null)
+                            if (enabled) {
+                                state.dispatchItemHover(item, onHover, parentKey = renderedItem.key)
+                                if (onHover) {
+                                    state.updateHoveredItem(item, position)
+                                } else if (
+                                    state.hoveredItem?.key == item.key &&
+                                    state.hoveredPosition == position
+                                ) {
+                                    state.updateHoveredItem(null, null)
+                                }
                             }
                         }
                         .focusRequester(childFocusRequesters.getValue(item.key))
                         .onFocusChanged { focusState ->
-                            isFocused = focusState.isFocused
-                            if (focusState.isFocused) {
-                                hoverExitJob.value?.cancel()
+                            if (focusState.isFocused && enabled) {
+                                state.hoverExitJob = null
                                 state.updateFocusedItem(item, position)
                             } else if (
                                 state.focusedItem?.key == item.key &&
                                 state.focusedPosition == position
                             ) {
                                 state.updateFocusedItem(null, null)
-                                hoverExitJob.value = scope.launch {
+                                state.hoverExitJob = scope.launch {
                                     delay(item.hoverCancelDurationMillis)
                                     if (state.focusedItem == null && state.hoveredItem == null) {
                                         state.updateExpandedItem(
@@ -476,7 +491,7 @@ private fun TinyGlideChildrenGroup(
                             }
                         }
                         .onPreviewKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) {
+                            if (!enabled || event.type != KeyEventType.KeyDown) {
                                 false
                             } else {
                                 when (event.key) {
@@ -528,12 +543,13 @@ private fun TinyGlideChildrenGroup(
                             role = Role.Button
                         }
                         .clickable(
+                            enabled = enabled,
                             interactionSource = interactionSource,
                             indication = null,
                             role = Role.Button,
                             onClick = activate,
                         )
-                        .focusable(interactionSource = interactionSource),
+                        .focusable(enabled = enabled, interactionSource = interactionSource),
                 ) {
                     childContent(
                         item,

@@ -6,8 +6,10 @@ public final class org/mejdi14/tinyGlide/animation/TinyGlideAnimationKt {
 public final class org/mejdi14/tinyGlide/bottombar/ComposableSingletons$TinyGlideBottomBarKt {
 	public static final field INSTANCE Lorg/mejdi14/tinyGlide/bottombar/ComposableSingletons$TinyGlideBottomBarKt;
 	public fun <init> ()V
-	public final fun getLambda$-1017477572$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
-	public final fun getLambda$-355984698$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
+	public final fun getLambda$-1754252073$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
+	public final fun getLambda$1120269645$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
+	public final fun getLambda$355576191$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
+	public final fun getLambda$950455477$io_github_mejdi14_tinyGlideBottomBar ()Lkotlin/jvm/functions/Function6;
 }
 
 public final class org/mejdi14/tinyGlide/bottombar/HoverAction_desktopKt {
@@ -15,7 +17,8 @@ public final class org/mejdi14/tinyGlide/bottombar/HoverAction_desktopKt {
 }
 
 public final class org/mejdi14/tinyGlide/bottombar/TinyGlideBottomBarKt {
-	public static final fun TinyGlideBottomBar-uuZZ4FU (Ljava/util/List;Landroidx/compose/ui/Modifier;Lorg/mejdi14/tinyGlide/listeners/TinyGlideActionListener;Lorg/mejdi14/tinyGlide/data/TinyGlideState;Lorg/mejdi14/tinyGlide/enum/TinyGlideOrientation;Lorg/mejdi14/tinyGlide/enum/TinyGlideVerticalSide;Lorg/mejdi14/tinyGlide/enum/TinyGlideChildrenPlacement;FZLorg/mejdi14/tinyGlide/data/TinyGlideChildrenLayout;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function6;Landroidx/compose/runtime/Composer;III)V
+	public static final fun TinyGlideBottomBar-BUBvxpI (Ljava/util/List;Landroidx/compose/ui/Modifier;Lorg/mejdi14/tinyGlide/listeners/TinyGlideActionListener;Lorg/mejdi14/tinyGlide/data/TinyGlideState;Lorg/mejdi14/tinyGlide/enum/TinyGlideOrientation;Lorg/mejdi14/tinyGlide/enum/TinyGlideVerticalSide;Lorg/mejdi14/tinyGlide/enum/TinyGlideChildrenPlacement;FZLorg/mejdi14/tinyGlide/data/TinyGlideChildrenLayout;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function6;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Lorg/mejdi14/tinyGlide/data/TinyGlideDockConfig;Lorg/mejdi14/tinyGlide/data/TinyGlideDockState;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final synthetic fun TinyGlideBottomBar-RnoHquI (Ljava/util/List;Landroidx/compose/ui/Modifier;Lorg/mejdi14/tinyGlide/listeners/TinyGlideActionListener;Lorg/mejdi14/tinyGlide/data/TinyGlideState;Lorg/mejdi14/tinyGlide/enum/TinyGlideOrientation;Lorg/mejdi14/tinyGlide/enum/TinyGlideVerticalSide;Lorg/mejdi14/tinyGlide/enum/TinyGlideChildrenPlacement;FZLorg/mejdi14/tinyGlide/data/TinyGlideChildrenLayout;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function6;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityState;Lorg/mejdi14/core/bottombar/visibility/BottomBarVisibilityConfig;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class org/mejdi14/tinyGlide/bottombar/TinyGlideItemContentKt {
@@ -79,6 +82,53 @@ public final class org/mejdi14/tinyGlide/data/TinyGlideChildrenLayout {
 	public final fun getLineSpacing-D9Ej5fM ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/tinyGlide/data/TinyGlideDockConfig {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public final fun component3-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun copy-t9lfQc4 (Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;)Lorg/mejdi14/tinyGlide/data/TinyGlideDockConfig;
+	public static synthetic fun copy-t9lfQc4$default (Lorg/mejdi14/tinyGlide/data/TinyGlideDockConfig;Ljava/util/Set;Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;Landroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lorg/mejdi14/tinyGlide/data/TinyGlideDockConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEdges ()Ljava/util/Set;
+	public final fun getPuckColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun getStyle ()Lorg/mejdi14/core/bottombar/dock/BottomBarDockStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/mejdi14/tinyGlide/data/TinyGlideDockEdge : java/lang/Enum {
+	public static final field BOTTOM Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+	public static final field Companion Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge$Companion;
+	public static final field END Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+	public static final field START Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getOrientation ()Lorg/mejdi14/tinyGlide/enum/TinyGlideOrientation;
+	public final fun getVerticalSide ()Lorg/mejdi14/tinyGlide/enum/TinyGlideVerticalSide;
+	public static fun valueOf (Ljava/lang/String;)Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+	public static fun values ()[Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+}
+
+public final class org/mejdi14/tinyGlide/data/TinyGlideDockEdge$Companion {
+	public final fun of (Lorg/mejdi14/tinyGlide/enum/TinyGlideOrientation;Lorg/mejdi14/tinyGlide/enum/TinyGlideVerticalSide;)Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+}
+
+public final class org/mejdi14/tinyGlide/data/TinyGlideDockKt {
+	public static final fun rememberTinyGlideDockState (Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;Landroidx/compose/runtime/Composer;II)Lorg/mejdi14/tinyGlide/data/TinyGlideDockState;
+}
+
+public final class org/mejdi14/tinyGlide/data/TinyGlideDockState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;)V
+	public synthetic fun <init> (Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun dockTo (Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;)V
+	public final fun getEdge ()Lorg/mejdi14/tinyGlide/data/TinyGlideDockEdge;
+	public final fun isDragging ()Z
 }
 
 public final class org/mejdi14/tinyGlide/data/TinyGlideItem : org/mejdi14/core/bottombar/data/BottomBarItem {

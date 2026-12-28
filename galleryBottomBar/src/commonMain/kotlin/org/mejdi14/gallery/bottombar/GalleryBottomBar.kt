@@ -8,15 +8,20 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,20 +33,34 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,17 +92,31 @@ fun <T> GalleryBottomBar(
 ) {
     if (items.isEmpty()) return
 
+    // Snapshot the data so replacement/reorder cancels the old gesture and its indices.
+    val itemSnapshot = items.toList()
     val selectedIndex = normalizedGalleryBarIndex(state.selectedIndex, items.size)
-    var carouselPosition by remember(items.size) {
+    var carouselPosition by remember(itemSnapshot) {
         mutableFloatStateOf((selectedIndex ?: 0).toFloat())
     }
-    var isDragging by remember { mutableStateOf(false) }
+    var revealIndex by remember(itemSnapshot) { mutableStateOf(selectedIndex ?: 0) }
+    var isDragging by remember(itemSnapshot, visibilityState.isVisible) { mutableStateOf(false) }
+    val focusRequesters = remember(itemSnapshot) { items.map { FocusRequester() } }
+    val layoutDirection = LocalLayoutDirection.current
+    val dragDirection = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+    val currentItems by rememberUpdatedState(itemSnapshot)
+    val currentVisible by rememberUpdatedState(visibilityState.isVisible)
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
-    LaunchedEffect(selectedIndex, isDragging, items.size) {
-        if (!isDragging && selectedIndex != null) {
+    // The most recent navigation action owns the viewport: programmatic selection
+    // reveals its destination, and focus movement/activation can reveal another.
+    LaunchedEffect(selectedIndex) {
+        if (selectedIndex != null) revealIndex = selectedIndex
+    }
+    LaunchedEffect(revealIndex, isDragging, itemSnapshot) {
+        if (!isDragging) {
             animate(
                 initialValue = carouselPosition,
-                targetValue = selectedIndex.toFloat(),
+                targetValue = revealIndex.coerceIn(items.indices).toFloat(),
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessMediumLow,
@@ -93,14 +126,7 @@ fun <T> GalleryBottomBar(
             }
         }
     }
-
     val nearestIndex = carouselPosition.roundToInt().coerceIn(items.indices)
-    LaunchedEffect(nearestIndex, isDragging) {
-        if (isDragging && state.selectedIndex != nearestIndex) {
-            state.select(nearestIndex)
-            onItemSelected(items[nearestIndex], nearestIndex)
-        }
-    }
 
     AnimatedVisibility(
         visible = visibilityState.isVisible,
@@ -119,23 +145,6 @@ fun <T> GalleryBottomBar(
             val itemSizePx = with(density) { config.itemSize.toPx() }
             val itemSpacingPx = with(density) { config.itemSpacing.toPx() }
             val selectedBottomOffsetPx = with(density) { config.selectedBottomOffset.toPx() }
-            val visibilitySlideDistancePx = with(density) {
-                (config.selectedItemSize + config.selectedBottomOffset).roundToPx()
-            }
-            val visibilityDurationMillis = if (
-                visibilityConfig.animation == BottomBarVisibilityAnimation.NONE
-            ) {
-                0
-            } else {
-                visibilityConfig.durationMillis
-            }
-            val visibilityStaggerMillis = if (
-                visibilityConfig.animation == BottomBarVisibilityAnimation.NONE
-            ) {
-                0
-            } else {
-                config.visibilityStaggerMillis
-            }
             val selectedScale = config.selectedItemSize.value / config.itemSize.value
             val itemScales = items.indices.map { index ->
                 galleryItemScale(
@@ -159,38 +168,64 @@ fun <T> GalleryBottomBar(
                 upperIndex != lowerIndex -> itemCentersPx[upperIndex] - itemCentersPx[lowerIndex]
                 else -> itemCentersPx[lowerIndex] - itemCentersPx[lowerIndex - 1]
             }
-            val draggableState = rememberDraggableState { delta ->
-                if (dragStepPx > 0f) {
-                    carouselPosition = (
-                        carouselPosition - delta / dragStepPx
-                        ).coerceIn(0f, items.lastIndex.toFloat())
-                }
-            }
+            val currentDragStepPx by rememberUpdatedState(dragStepPx)
 
+            // Changing the data/direction/visibility disposes this gesture scope. Cancellation
+            // never projects a fling or dispatches an index from the old list.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(config.selectedItemSize + config.selectedBottomOffset)
-                    .draggable(
-                        state = draggableState,
-                        orientation = Orientation.Horizontal,
-                        onDragStarted = { isDragging = true },
-                        onDragStopped = { velocity ->
-                            val projectedPosition = if (dragStepPx > 0f) {
-                                carouselPosition - velocity / (dragStepPx * 10f)
-                            } else {
-                                carouselPosition
+                    .selectableGroup()
+                    .pointerInput(itemSnapshot, visibilityState.isVisible, layoutDirection, state) {
+                        if (!visibilityState.isVisible) return@pointerInput
+                        val velocityTracker = VelocityTracker()
+                        fun selectFromDrag(index: Int) {
+                            // A pending end/cancel must never use a replacement list's indices.
+                            if (!currentVisible || currentItems != itemSnapshot) return
+                            revealIndex = index
+                            if (state.selectedIndex != index) {
+                                state.select(index)
+                                currentOnItemSelected(itemSnapshot[index], index)
                             }
-                            val targetIndex = projectedPosition
-                                .roundToInt()
-                                .coerceIn(items.indices)
-                            if (state.selectedIndex != targetIndex) {
-                                state.select(targetIndex)
-                                onItemSelected(items[targetIndex], targetIndex)
-                            }
+                        }
+                        try {
+                            detectDragGestures(
+                                orientationLock = Orientation.Horizontal,
+                                onDragStart = { down, _, _ ->
+                                    velocityTracker.resetTracking()
+                                    velocityTracker.addPosition(down.uptimeMillis, down.position)
+                                    isDragging = true
+                                },
+                                onDrag = { change, delta ->
+                                    change.consume()
+                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                    if (currentDragStepPx > 0f) {
+                                        carouselPosition = (carouselPosition -
+                                            dragDirection * delta.x / currentDragStepPx)
+                                            .coerceIn(0f, items.lastIndex.toFloat())
+                                        selectFromDrag(carouselPosition.roundToInt())
+                                    }
+                                },
+                                onDragEnd = { change ->
+                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                    val velocity = velocityTracker.calculateVelocity().x
+                                    val projectedPosition = if (currentDragStepPx > 0f) {
+                                        carouselPosition - dragDirection * velocity / (currentDragStepPx * 10f)
+                                    } else carouselPosition
+                                    selectFromDrag(projectedPosition.roundToInt().coerceIn(items.indices))
+                                    isDragging = false
+                                },
+                                onDragCancel = {
+                                    revealIndex = normalizedGalleryBarIndex(state.selectedIndex, items.size)
+                                        ?: carouselPosition.roundToInt().coerceIn(items.indices)
+                                    isDragging = false
+                                },
+                            )
+                        } finally {
                             isDragging = false
-                        },
-                    ),
+                        }
+                    },
             ) {
                 items.forEachIndexed { index, item ->
                     compositionKey(key?.invoke(item) ?: index) {
@@ -198,7 +233,7 @@ fun <T> GalleryBottomBar(
                         val selectionProgress = (1f - distanceSteps).coerceIn(0f, 1f)
                         val scale = itemScales[index]
                         val visibilityDelayMillis = abs(index - nearestIndex) *
-                            visibilityStaggerMillis
+                            config.visibilityStaggerMillis
                         val itemX = galleryItemOffsetPx(
                             itemCenterPx = itemCentersPx[index],
                             focusCenterPx = focusCenterPx,
@@ -209,12 +244,34 @@ fun <T> GalleryBottomBar(
                         GalleryBottomBarItem(
                             item = item,
                             index = index,
+                            visible = visibilityState.isVisible,
+                            state = state,
                             selected = index == selectedIndex,
                             selectionProgress = selectionProgress,
                             scale = scale,
                             config = config,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
+                                .focusRequester(focusRequesters[index])
+                                .focusProperties {
+                                    next = focusRequesters.getOrNull(index + 1) ?: FocusRequester.Default
+                                    previous = focusRequesters.getOrNull(index - 1) ?: FocusRequester.Default
+                                }
+                                .onPreviewKeyEvent { event ->
+                                    val step = if (layoutDirection == LayoutDirection.Rtl) -1 else 1
+                                    val target = when (event.key) {
+                                        Key.DirectionRight -> index + step
+                                        Key.DirectionLeft -> index - step
+                                        Key.MoveHome -> 0
+                                        Key.MoveEnd -> items.lastIndex
+                                        else -> return@onPreviewKeyEvent false
+                                    }.coerceIn(items.indices)
+                                    if (event.type == KeyEventType.KeyDown) {
+                                        revealIndex = target
+                                        focusRequesters[target].requestFocus()
+                                    }
+                                    true
+                                }
                                 .offset {
                                     IntOffset(
                                         x = itemX.roundToInt(),
@@ -223,27 +280,16 @@ fun <T> GalleryBottomBar(
                                     )
                                 }
                                 .animateEnterExit(
-                                    enter = slideInVertically(
-                                        animationSpec = tween(
-                                            durationMillis = visibilityDurationMillis,
-                                            delayMillis = visibilityDelayMillis,
-                                            easing = GalleryVisibilityEnterEasing,
-                                        ),
-                                        initialOffsetY = { visibilitySlideDistancePx },
-                                    ),
-                                    exit = slideOutVertically(
-                                        animationSpec = tween(
-                                            durationMillis = visibilityDurationMillis,
-                                            delayMillis = visibilityDelayMillis,
-                                        ),
-                                        targetOffsetY = { visibilitySlideDistancePx },
-                                    ),
+                                    enter = galleryVisibilityEnter(visibilityConfig, visibilityDelayMillis),
+                                    exit = galleryVisibilityExit(visibilityConfig, visibilityDelayMillis),
                                 ),
                             contentDescription = contentDescription(item),
                             onSelect = {
+                                revealIndex = index
                                 state.select(index)
                                 onItemSelected(item, index)
                             },
+                            onFocused = { revealIndex = index },
                             onItemHover = onItemHover,
                             itemContent = itemContent,
                         )
@@ -251,6 +297,46 @@ fun <T> GalleryBottomBar(
                 }
             }
         }
+    }
+}
+
+// Keep the Gallery stagger and slide entrance character while matching the shared
+// DOWN contract: distance is a fraction of the animated item's own height.
+private fun galleryVisibilityEnter(config: BottomBarVisibilityConfig, delayMillis: Int): EnterTransition {
+    if (config.animation == BottomBarVisibilityAnimation.NONE || config.durationMillis == 0) {
+        return EnterTransition.None
+    }
+    val spec = tween<Float>(config.durationMillis, delayMillis)
+    val slide = slideInVertically(
+        animationSpec = tween(config.durationMillis, delayMillis, GalleryVisibilityEnterEasing),
+        initialOffsetY = { (it * config.slideDistanceFraction).roundToInt() },
+    )
+    return when (config.animation) {
+        BottomBarVisibilityAnimation.NONE -> EnterTransition.None
+        BottomBarVisibilityAnimation.FADE -> fadeIn(spec)
+        BottomBarVisibilityAnimation.SLIDE -> slide
+        BottomBarVisibilityAnimation.SCALE -> scaleIn(spec, initialScale = config.initialScale)
+        BottomBarVisibilityAnimation.FADE_SLIDE -> fadeIn(spec) + slide
+        BottomBarVisibilityAnimation.SCALE_SLIDE -> scaleIn(spec, initialScale = config.initialScale) + slide
+    }
+}
+
+private fun galleryVisibilityExit(config: BottomBarVisibilityConfig, delayMillis: Int): ExitTransition {
+    if (config.animation == BottomBarVisibilityAnimation.NONE || config.durationMillis == 0) {
+        return ExitTransition.None
+    }
+    val spec = tween<Float>(config.durationMillis, delayMillis)
+    val slide = slideOutVertically(
+        animationSpec = tween(config.durationMillis, delayMillis),
+        targetOffsetY = { (it * config.slideDistanceFraction).roundToInt() },
+    )
+    return when (config.animation) {
+        BottomBarVisibilityAnimation.NONE -> ExitTransition.None
+        BottomBarVisibilityAnimation.FADE -> fadeOut(spec)
+        BottomBarVisibilityAnimation.SLIDE -> slide
+        BottomBarVisibilityAnimation.SCALE -> scaleOut(spec, targetScale = config.initialScale)
+        BottomBarVisibilityAnimation.FADE_SLIDE -> fadeOut(spec) + slide
+        BottomBarVisibilityAnimation.SCALE_SLIDE -> scaleOut(spec, targetScale = config.initialScale) + slide
     }
 }
 
@@ -264,6 +350,8 @@ private val GalleryVisibilityEnterEasing = Easing { fraction ->
 private fun <T> GalleryBottomBarItem(
     item: T,
     index: Int,
+    visible: Boolean,
+    state: GalleryBarState,
     selected: Boolean,
     selectionProgress: Float,
     scale: Float,
@@ -271,12 +359,13 @@ private fun <T> GalleryBottomBarItem(
     modifier: Modifier,
     contentDescription: String?,
     onSelect: () -> Unit,
+    onFocused: () -> Unit,
     onItemHover: (T, Int, Boolean) -> Unit,
     itemContent: @Composable BoxScope.(T, GalleryBarItemVisualState) -> Unit,
 ) {
     val interactionSource = remember(item) { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-    var wasHovered by remember(item) { mutableStateOf(false) }
+    val hovered by compositionKey(interactionSource) { interactionSource.collectIsHoveredAsState() }
+    val focused by compositionKey(interactionSource) { interactionSource.collectIsFocusedAsState() }
     val selectedScale = config.selectedItemSize.value / config.itemSize.value
     val localSelectedRadius = config.selectedCornerRadius / selectedScale
     val cornerRadius = lerp(config.cornerRadius, localSelectedRadius, selectionProgress)
@@ -289,12 +378,26 @@ private fun <T> GalleryBottomBarItem(
         Modifier.semantics { this.contentDescription = contentDescription }
     }
 
-    LaunchedEffect(hovered) {
-        if (hovered != wasHovered) {
-            wasHovered = hovered
-            onItemHover(item, index, hovered)
-            if (hovered && config.selectOnHover && !selected) onSelect()
+    // A keyed item can retain focus while its index changes after a reorder.
+    LaunchedEffect(focused, index) {
+        if (focused) onFocused()
+    }
+
+    val currentOnHover by rememberUpdatedState(onItemHover)
+    DisposableEffect(hovered && visible, item, index, state) {
+        val entered = hovered && visible
+        if (entered) {
+            currentOnHover(item, index, true)
         }
+        onDispose {
+            if (entered) {
+                currentOnHover(item, index, false)
+            }
+        }
+    }
+    // Selection responds to pointer entry, not index/state-owner lifecycle refreshes.
+    LaunchedEffect(hovered && visible) {
+        if (hovered && visible && config.selectOnHover && !selected) onSelect()
     }
 
     Box(
@@ -307,6 +410,7 @@ private fun <T> GalleryBottomBarItem(
                 transformOrigin = TransformOrigin(0.5f, 1f)
             }
             .clip(shape)
+            .then(if (focused) Modifier.border(2.dp / scale, config.frameColor, shape) else Modifier)
             .then(descriptionModifier)
             .hoverable(interactionSource)
             .selectable(

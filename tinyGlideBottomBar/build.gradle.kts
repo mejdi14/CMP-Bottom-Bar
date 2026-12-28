@@ -35,6 +35,8 @@ kotlin {
     
     sourceSets {
         commonMain.dependencies {
+            // Public transition functions return Compose animation types.
+            api(libs.compose.animation)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material)
@@ -45,6 +47,13 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinx.coroutines.get()}")
+        }
+        val desktopTest by getting {
+            dependencies {
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:${libs.versions.compose.plugin.get()}")
+                implementation(compose.desktop.currentOs)
+            }
         }
     }
 }
@@ -68,11 +77,14 @@ android {
 if ((project.findProperty("RELEASE_SIGNING_ENABLED")?.toString() ?: "false").toBoolean()) {
     signing {
         useGpgCmd()
-        sign(publishing.publications)
+        // Vanniktech 0.35.0 signs all publications when RELEASE_SIGNING_ENABLED is true.
     }
 }
 
 mavenPublishing {
+    // 0.35.0 uses Central Portal; stage for manual release in the Portal.
+    publishToMavenCentral(automaticRelease = false)
+
     coordinates(
         artifactId = "cmp-bottombar-tinyGlide",
     )

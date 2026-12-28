@@ -62,6 +62,9 @@ import org.mejdi14.tinyGlide.data.TinyGlideItemDecoration
 import org.mejdi14.tinyGlide.data.rememberTinyGlideState
 import org.mejdi14.tinyGlide.enum.AnimationType
 import org.mejdi14.tinyGlide.enum.TinyGlideChildrenPlacement
+import org.mejdi14.tinyGlide.data.TinyGlideDockConfig
+import org.mejdi14.tinyGlide.data.TinyGlideDockEdge
+import org.mejdi14.tinyGlide.data.rememberTinyGlideDockState
 import org.mejdi14.tinyGlide.enum.TinyGlideOrientation
 import org.mejdi14.tinyGlide.enum.TinyGlideVerticalSide
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
@@ -83,10 +86,12 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
     var decorations by remember { mutableStateOf("Off") }
     var itemCount by remember { mutableStateOf(10) }
     var palette by remember { mutableStateOf("Storybook") }
-    var orientation by remember { mutableStateOf(TinyGlideOrientation.HORIZONTAL) }
+    var dockEnabled by remember { mutableStateOf(true) }
+    val dockState = rememberTinyGlideDockState()
+    val orientation = dockState.edge.orientation
     var childrenPlacement by remember { mutableStateOf(TinyGlideChildrenPlacement.AUTO) }
     var edgePadding by remember { mutableStateOf(5f) }
-    var verticalSide by remember { mutableStateOf(TinyGlideVerticalSide.END) }
+    val verticalSide = dockState.edge.verticalSide
     var contentStyle by remember { mutableStateOf("Default") }
     var showcaseRows by remember { mutableStateOf(3) }
     var itemsPerLine by remember { mutableStateOf(3) }
@@ -177,10 +182,11 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                 },
                 onSelected = { selectedOrientation ->
                     tinyGlideState.dismiss()
-                    orientation = when (selectedOrientation) {
+                    val nextOrientation = when (selectedOrientation) {
                         "Vertical" -> TinyGlideOrientation.VERTICAL
                         else -> TinyGlideOrientation.HORIZONTAL
                     }
+                    dockState.dockTo(TinyGlideDockEdge.of(nextOrientation, verticalSide))
                 },
             )
             if (orientation == TinyGlideOrientation.VERTICAL) {
@@ -189,10 +195,24 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
                     options = listOf("Start", "End"),
                     selected = verticalSide.name.lowercase().replaceFirstChar { it.uppercase() },
                     onSelected = {
-                        verticalSide = TinyGlideVerticalSide.valueOf(it.uppercase())
+                        dockState.dockTo(
+                            TinyGlideDockEdge.of(
+                                TinyGlideOrientation.VERTICAL,
+                                TinyGlideVerticalSide.valueOf(it.uppercase()),
+                            ),
+                        )
                     },
                 )
             }
+            PlaygroundOptions(
+                label = "Drag to dock (long-press the bar)",
+                options = listOf("On", "Off"),
+                selected = if (dockEnabled) "On" else "Off",
+                onSelected = {
+                    tinyGlideState.dismiss()
+                    dockEnabled = it == "On"
+                },
+            )
             PlaygroundOptions(
                 label = "Children placement",
                 options = listOf("Auto", "Above", "Below", "Start", "End"),
@@ -328,15 +348,20 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
 
         TinyGlideBottomBar(
             bottomBarItems = items,
-            parentModifier = Modifier.align(
-                when (orientation) {
-                    TinyGlideOrientation.HORIZONTAL -> Alignment.BottomCenter
-                    TinyGlideOrientation.VERTICAL -> when (verticalSide) {
-                        TinyGlideVerticalSide.START -> Alignment.CenterStart
-                        TinyGlideVerticalSide.END -> Alignment.CenterEnd
-                    }
-                },
-            ),
+            // Docking places the bar itself, so it gets the whole demo area to move around in.
+            parentModifier = if (dockEnabled) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier.align(
+                    when (orientation) {
+                        TinyGlideOrientation.HORIZONTAL -> Alignment.BottomCenter
+                        TinyGlideOrientation.VERTICAL -> when (verticalSide) {
+                            TinyGlideVerticalSide.START -> Alignment.CenterStart
+                            TinyGlideVerticalSide.END -> Alignment.CenterEnd
+                        }
+                    },
+                )
+            },
             tinyGlideActionListener = object : TinyGlideActionListener {
                 override fun onClick(item: TinyGlideItem, index: Int?) = Unit
 
@@ -350,6 +375,9 @@ fun TinyGlideDemo(modifier: Modifier = Modifier) {
             childrenPlacement = childrenPlacement,
             edgePadding = edgePadding.dp,
             closeOnItemSelect = closeOnItemSelect,
+            dock = if (dockEnabled) TinyGlideDockConfig() else null,
+            dockState = dockState,
+            onDock = { tinyGlideState.dismiss() },
             childrenLayout = TinyGlideChildrenLayout(
                 itemsPerLine = itemsPerLine,
                 lineSpacing = childSpacing.dp,
