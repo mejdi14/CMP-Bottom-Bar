@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.mejdi14.core.bottombar.dock.BottomBarDockHost
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.tinyGlide.data.TinyGlideDockConfig
 import org.mejdi14.tinyGlide.data.TinyGlideDockEdge
 import org.mejdi14.tinyGlide.data.TinyGlideDockState
@@ -39,6 +40,7 @@ internal fun DockableTinyGlideBar(
     modifier: Modifier,
     dock: TinyGlideDockConfig,
     dockState: TinyGlideDockState,
+    visibilityState: BottomBarVisibilityState,
     onDock: (TinyGlideDockEdge) -> Unit,
     selectedItem: TinyGlideItem?,
     edgePadding: Dp,
@@ -52,11 +54,12 @@ internal fun DockableTinyGlideBar(
     }
     val puckIndex = bottomBarItems.indexOf(puckItem)
 
+    val visible = visibilityState.isVisible
     BottomBarDockHost(
         position = dockState.edge,
-        positions = TinyGlideDockEdge.entries.filter { it in dock.edges },
+        positions = if (visible) TinyGlideDockEdge.entries.filter { it in dock.edges } else emptyList(),
         onDock = { destination ->
-            if (destination != dockState.edge) {
+            if (visibilityState.isVisible && destination != dockState.edge) {
                 dockState.dockTo(destination)
                 onDock(destination)
             }
@@ -93,7 +96,7 @@ internal fun DockableTinyGlideBar(
                 ),
             )
         },
-        bar = bar,
+        bar = { edge, handle -> bar(edge, if (visible) handle else Modifier) },
     )
 }
 

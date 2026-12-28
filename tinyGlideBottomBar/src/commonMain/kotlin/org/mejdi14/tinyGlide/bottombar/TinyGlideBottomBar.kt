@@ -144,6 +144,7 @@ fun TinyGlideBottomBar(
         modifier = parentModifier,
         dock = dock,
         dockState = dockState,
+        visibilityState = visibilityState,
         onDock = onDock,
         selectedItem = state.selectedItem,
         edgePadding = edgePadding,

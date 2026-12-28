@@ -36,7 +36,10 @@ import org.mejdi14.core.bottombar.interaction.BottomBarInteraction
 import org.mejdi14.core.bottombar.interaction.BottomBarSelectionMode
 import org.mejdi14.core.bottombar.listener.BottomBarClickListener
 import org.mejdi14.core.bottombar.listener.BottomBarHoverListener
+import org.mejdi14.core.bottombar.visibility.BottomBarVisibilityState
 import org.mejdi14.tinyGlide.data.TinyGlideChildrenLayout
+import org.mejdi14.tinyGlide.data.TinyGlideDockConfig
+import org.mejdi14.tinyGlide.data.TinyGlideDockState
 import org.mejdi14.tinyGlide.data.TinyGlideItem
 import org.mejdi14.tinyGlide.data.TinyGlideState
 import org.mejdi14.tinyGlide.listeners.TinyGlideActionListener
@@ -69,10 +72,13 @@ class TinyGlideBottomBarInputTest {
 
     private fun show(
         close: Boolean = true,
+        visibility: BottomBarVisibilityState = BottomBarVisibilityState(),
+        dock: TinyGlideDockState? = null,
         children: Boolean = false,
         direction: LayoutDirection = LayoutDirection.Ltr,
         modifier: Modifier = Modifier.size(600.dp, 400.dp),
     ) {
+        val dockState = dock ?: TinyGlideDockState()
         items = if (children) listOf(item("parent", children = listOf(
             item("first"), item("disabled", enabled = false), item("last"),
         ))) else listOf(item("first"), item("disabled", enabled = false), item("last"))
@@ -88,6 +94,9 @@ class TinyGlideBottomBarInputTest {
                         }
                     },
                     state = state,
+                    visibilityState = visibility,
+                    dock = dock?.let { TinyGlideDockConfig() },
+                    dockState = dockState,
                     closeOnItemSelect = close,
                     childrenLayout = TinyGlideChildrenLayout(itemsPerLine = 3),
                     parentContent = { _, _, _ -> },
@@ -104,6 +113,20 @@ class TinyGlideBottomBarInputTest {
     private fun focus(key: String) = node(key).performSemanticsAction(SemanticsActions.RequestFocus) { it() }
     private fun key(key: String, input: Key) = node(key).performKeyInput { pressKey(input) }
     private fun semanticClick(key: String) = node(key).performSemanticsAction(SemanticsActions.OnClick) { it() }
+
+    @Test fun hiddenDockRejectsRetainedAccessibilityActions() {
+        val visibility = BottomBarVisibilityState()
+        val dock = TinyGlideDockState()
+        val original = dock.edge
+        show(visibility = visibility, dock = dock)
+        val move = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions].first()
+        rule.runOnIdle {
+            visibility.hide()
+            move.action()
+            assertEquals(original, dock.edge)
+        }
+    }
 
     @Test fun overflowingGridCanScrollToAndActivateTheLastCommand() {
         show(close = false, children = true, modifier = Modifier.size(175.dp, 200.dp))
